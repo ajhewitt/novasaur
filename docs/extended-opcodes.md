@@ -101,7 +101,7 @@ VFILL goes down the columns, eight rows per step. A tall, narrow block is quick,
 
 All registers stay as they are. The middle of the picture is always in the middle of the 56 rows, like something that stands on the floor at some distance.
 
-A bank is 32 pages in the program's own memory. It holds six pictures and, for each size, a table that says which row and column of the picture goes where. The header of `src/ext/vspr.nsa` describes every byte. Tables with mistakes draw nonsense, but they do no harm: VSPR stays inside of its rows and columns and always comes to an end.
+A bank is 32 pages in the program's own memory. It holds six pictures and, for each size, a table that says which row and column of the picture goes where. The header of `src/ext/vspr.nsa` describes every byte, and `bank` in `src/games/pestctrl/pictures.js` makes such a bank out of pictures. Tables with mistakes draw nonsense, but they do no harm: VSPR stays inside of its rows and columns and always comes to an end.
 
 Row B2 of video memory can hide columns. It has a size for every column of the screen, and where that size is larger than A something stands in front. The 3D library puts the sizes of its walls there. Without walls, clear it once:
 
@@ -153,7 +153,7 @@ The map has 32 × 32 cells. The view is 160 × 56 pixels in columns 5 to 164, in
 
 All walls together take about 50 ms. VEYE, VMAP and VSPR work in every context, so a program without walls can use them, too.
 
-The library needs tables in the program's own memory: the map, wall colors for every size, rays for every direction, logarithms. The headers of `view.nsa`, `veye.nsa` and `vmap.nsa` in `src/user` describe every table and every register. Like VSPR it uses the rows 00 to 7F of the zero page.
+The library needs tables in the program's own memory: the map, wall colors for every size, rays for every direction, logarithms. The headers of `view.nsa`, `veye.nsa` and `vmap.nsa` in `src/user` describe every table and every register, and `src/games/pestctrl/view` builds them. Like VSPR it uses the rows 00 to 7F of the zero page.
 
 The library belongs to the CP/M Novasaur. HWSTAT says platform 0 and firmware 1 or later where it can be used.
 

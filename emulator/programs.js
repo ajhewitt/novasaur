@@ -5,6 +5,10 @@
 //   'title'    the same, and then it goes on unpacking behind its first page
 module.exports = [
   {
+    file: 'PESTCTRL.COM', name: 'Pest Ctrl', loads: 'title',
+    about: 'Space starts. Arrows or WASD walk and turn, Q and E step sideways. Ctrl fires, and so does the right Shift key: use that one with WASD, because Ctrl+W closes the browser tab. Space opens doors and starts the elevator. You begin with your fists, the bug blaster stands straight ahead. Find the key on each floor, take it to the elevator and face its back wall to go up. 1 2 3 choose a gun, M turns the music off and on. 1 to 5 on the title start on that floor with all guns.'
+  },
+  {
     file: 'GRAZER.COM', name: 'Grazer',
     about: 'a maze chase. Space starts, arrows or WASD move, P pauses. Eat every seed and keep away from the beetles. After a pepper you can stomp on them.'
   },
