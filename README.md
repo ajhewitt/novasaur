@@ -29,7 +29,7 @@ src/        test/
 ### Key Directories
 
 - **build/** – Ruby and AWK utilities that convert source files into Intel HEX for ROM programming. Scripts such as `asm_hex.rb` form a small assembler for the project’s custom instruction set. `make_rom` assembles all firmware and prepares a ROM image. `asm8080.js` assembles the 8080 programs in `src` and gives the same bytes as ASM80.
-- **emulator/** – The whole machine in a web page, running the ROM from `make_rom`. The same code tests the firmware without a board. See [its README](emulator/README.md).
+- **emulator/** – The whole machine in a web page, running the ROM from `make_rom`. The same code tests the firmware without a board, and GitHub does that for every pull request. See [its README](emulator/README.md).
 - **src/** – The firmware itself. Subdirectories hold BASIC programs, demos, extended opcodes, hardware drivers and the operating system. The games in `src/games` have a README each: [Pest Ctrl](src/games/pestctrl/README.md) and [Grazer](src/games/grazer/README.md).
 - **docs/** – Architecture and timing diagrams (open with Draw.io) and the reference of the [extended opcodes](docs/extended-opcodes.md): multiplication, block copies, sprites, samples, and the space for your own, where a 3D library sits.
 - **fonts/** – Text versions of the PC fonts used by the video subsystem.

@@ -1,0 +1,30 @@
+# Builds the ROM and tests it in the emulator, for every pull request and every change on master.
+# The ROM image and the emulator's page of each run can be downloaded from its summary.
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the ROM
+        run: ./make_rom -n
+      - name: Test it in the emulator
+        run: node emulator/test/run.js
+      - name: Build the emulator's page
+        run: node emulator/build.js
+      - uses: actions/upload-artifact@v7
+        with:
+          name: novasaur
+          path: |
+            build/output/rom.hex
+            build/output/emulator.html
