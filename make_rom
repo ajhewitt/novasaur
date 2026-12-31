@@ -5,6 +5,8 @@
 #   ./make_rom       build/output/rom.hex, then burn_rom
 #   ./make_rom -n    only the image
 
+set -e               # an error leaves no image to burn
+
 # firmware
 echo "Assemble Firmware"
 mkdir -p build/output

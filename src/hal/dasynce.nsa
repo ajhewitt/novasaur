@@ -1,4 +1,5 @@
 # Delay of audio on execute
+INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
 PAGE DASYNCE_PG
 

@@ -1,5 +1,8 @@
 #!/usr/bin/env ruby
 
+# the comments in the sources have more than ASCII
+Encoding.default_external = Encoding::UTF_8
+
 DST = %w[N O1 O2 O3 O4 O5 O6 O7 X E S V Y HL PC PG]
 SRC = %w[I IZ E EZ I IZ E EZ A AZ M MZ A AZ D DZ]
 ALU = %w[MV ADD AF AND OR XOR WAV DIS MUL DIV COM VID FNC FND FNE FNF]

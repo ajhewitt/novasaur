@@ -1,4 +1,5 @@
 # Delay of audio on fetch1
+INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
 PAGE DASYNCF1_PG
 
