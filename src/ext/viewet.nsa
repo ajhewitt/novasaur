@@ -1,0 +1,29 @@
+# 3D view: exact upper edge
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VIEWET_PG
+# assume: Y = $VMS
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD Y, $V_COL
+ADDL DZ, X                # X = column on screen
+#10
+LDZ Y, $V_ECT
+FNH DZ, Y                 # Y = where the color is (stored -1)
+MULH DZ, NA
+LDZ Y, $V_ET
+FNH DZ, Y                 # row+1
+#21
+MULH A, ND
+LD Y, $V_ET
+ADDL DZ, Y                # row
+MULH A, ND
+#32
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+NOP
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43

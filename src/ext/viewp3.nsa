@@ -1,0 +1,145 @@
+# 3D view: size tables
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VIEWP3_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x02
+$VI2                    #6 - size tables
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_HHC
+ADDL DZ, X
+#16
+LD HL, $0
+LD Y, $0x91
+FNFH M, NA
+LD Y, $0x39
+FNFH AZ, ND
+#28
+LD Y, $0x92
+FNFH M, NA
+LD Y, $0x3A
+FNFH AZ, ND
+#38
+LD Y, $0x93
+FNFH M, NA
+LD Y, $0x3B
+FNFH AZ, ND
+#48
+LD Y, $0x94
+FNFH M, NA
+LD Y, $0x3C
+FNFH AZ, ND
+#58
+LD Y, $0x95
+FNFH M, NA
+LD Y, $0x3D
+FNFH AZ, ND
+#68
+LD Y, $0x96
+FNFH M, NA
+LD Y, $0x3E
+FNFH AZ, ND
+#78
+LD Y, $0x97
+FNFH M, NA
+LD Y, $0x3F
+FNFH AZ, ND
+#88
+LD Y, $0x98
+FNFH M, NA
+LD Y, $0x1F
+FNFH AZ, ND
+#98
+LD Y, $0x99
+FNFH M, NA
+LD Y, $0x20
+FNFH AZ, ND
+#108
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#115
+LD PC, $NEXT
+#117
+
+ADDR 0x61                 #4
+LD PC, $VI0
+#6
+
+ADDR 0x63                 #4
+LD PC, $VI2
+#6
+
+ADDR 0x65
+$VI0                    #6 - size tables
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_HHC
+ADDL DZ, X
+#16
+LD HL, $0
+LDZ Y, $V_ETP
+FNH DZ, Y
+FNFH M, NA
+LD Y, $0x21
+#27
+FNFH AZ, ND
+LDZ Y, $V_EBP
+FNH DZ, Y
+FNFH M, NA
+#37
+LD Y, $0x22
+FNFH AZ, ND
+LD Y, $0x80
+FNFH M, NA
+#47
+LD Y, $0x28
+FNFH AZ, ND
+LD Y, $0x81
+FNFH M, NA
+#57
+LD Y, $0x29
+FNFH AZ, ND
+LD Y, $0x82
+FNFH M, NA
+#67
+LD Y, $0x2A
+FNFH AZ, ND
+LD Y, $0x83
+FNFH M, NA
+#77
+LD Y, $0x2B
+FNFH AZ, ND
+LD Y, $0x84
+FNFH M, NA
+#87
+LD Y, $0x2C
+FNFH AZ, ND
+LD Y, $0x85
+FNFH M, NA
+#97
+LD Y, $0x2D
+FNFH AZ, ND
+LD Y, $0x86
+FNFH M, NA
+#107
+LD Y, $0x2E
+FNFH AZ, ND
+MVHL A, NA                # NOP
+NOP
+#117
+$NEXT
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

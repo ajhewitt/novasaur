@@ -153,6 +153,66 @@ $FILL_INST     0x55
 $BLIT_INST     0x56
 $SPRITE_INST   0x57
 $GRAB_INST     0x58
+$VIEW_INST     0x59
+$VDDX_INST     0x5A
+$VHX_INST      0x5B
+$VHY_INST      0x5D
+$VDDY_INST     0x5E
+$VI0_INST      0x61
+$VI1_INST      0x62
+$VI2_INST      0x63
+$VC0_INST      0x64
+$VC1_INST      0x65
+$VC2_INST      0x66
+$VHOME_INST    0x67
+$VD3_INST      0x68
+$VD2_INST      0x69
+$VD1_INST      0x6A
+$VTOP_INST     0x6B
+$VD0_INST      0x6C
+$VBOT_INST     0x6D
+$VRAY_INST     0x6E
+$VCOL_INST     0x6F
+
+# 3D view (game mode only): rows 00-57, the first 24 are the parameter block
+$V_NAL         0x00
+$V_NAH         0x01
+$V_DNAL        0x02
+$V_DNAH        0x03
+$V_BL          0x04
+$V_BH          0x05
+$V_DBL         0x06
+$V_DBH         0x07
+$V_D0L         0x08
+$V_D0H         0x09
+$V_D0S         0x0A
+$V_DDL         0x0B
+$V_DDH         0x0C
+$V_PX          0x0D
+$V_PY          0x0E
+$V_COL         0x0F
+$V_BUFPC       0x10
+$V_ETP         0x11
+$V_EBP         0x12
+$V_CEIL        0x13
+$V_FLOOR       0x14
+$V_HHC         0x15
+$V_MX          0x16
+$V_MY          0x17
+$V_TXC         0x18
+$V_CNT         0x19
+$V_D           0x1A
+$V_CELL        0x1B
+$V_LA          0x1C
+$V_NLN         0x1D
+$V_TXN         0x1E
+$V_ECT         0x1F
+$V_ECB         0x20
+$V_ET          0x21
+$V_EB          0x22
+$LNX_ROW       0xB0 # rows of video memory, off screen
+$LNY_ROW       0xB1
+# rows 28-3F: page and column numbers, 40-57: colors of the 24 pieces
 
 $KSBUFF        0xF8
 $KCBUFF        0xF9

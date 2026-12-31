@@ -1,0 +1,118 @@
+# 3D view: wall hit on a y line
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VIEWP2_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x02
+$VHY                    #6 - wall hit on a y line
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LD Y, $V_BH
+FNCH DZ, NA               # log of the ray component
+#18
+LD Y, $V_LA
+FNFH AZ, ND
+LD Y, $V_D
+FNCH DZ, NA               # log of what is left to the next line
+#28
+LD HL, $1COM$NULL
+FNH A, HL
+LD Y, $V_LA
+ADDHL DZ, XA              # X = log of the ratio: place on the wall
+#38
+LD HL, $INC$NULL          # y side: next page
+LDZ Y, $V_CELL
+FNH DZ, Y                 # the map cell is a page of columns
+MULH M, NA
+LD Y, $V_TXN
+#49
+MULH AZ, ND               # texture column
+LD Y, $V_MY
+ADDL DZ, X
+LD Y, $LNY_ROW
+#59
+MULH D, HLA               # - log of the distance to that grid line
+LD Y, $V_LA
+ADDHL DZ, XA              # X = log of the size
+LD HL, $0
+#70
+LD Y, $HHT_PAGE
+FNFH M, HLA               # size
+LD Y, $V_HHC
+XORHL DZ, NA              # same as the last column?
+#81
+LD HL, $IDEN$FORK1
+FNDL A, PC
+#86
+
+ADDR 0x40
+$NEWTEX
+LD HL, $0
+LDZ Y, $V_TXN
+FNH DZ, YA
+LD Y, $V_TXC
+FNFH AZ, ND
+#113
+LD HL, $VC0_INST
+LD Y, $INST
+MVHL AZ, ND
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x5D                 #4
+LD PC, $VHY
+#6
+
+ADDR 0x80                 # same size
+LDZ Y, $V_TXN
+FNH DZ, HL
+LD Y, $V_TXC
+XORHL DZ, NA              # same texture column?
+#96
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDN PC, $NEWTEX
+LD HL, $VHOME_INST
+LD Y, $INST
+MVHL AZ, ND
+#109
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+ADDR 0xC0                 # new size
+LDZ Y, $V_HHC
+FNH DZ, HL
+LD Y, $V_HHC
+XORHL AZ, ND              # old ^ (old ^ new)
+#96
+LD HL, $0
+LDZ Y, $V_TXN
+FNH DZ, YA
+LD Y, $V_TXC
+FNFH AZ, ND
+#107
+LD HL, $VI0_INST
+LD Y, $INST
+MVHL AZ, ND
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

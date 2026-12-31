@@ -1,0 +1,184 @@
+# 3D view: wall hit on an x line, back to the own cell, next column
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VIEWP1_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x02
+$VHX                    #6 - wall hit on an x line
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LD Y, $V_NAH
+FNDH DZ, NA               # log of the ray component
+#18
+LD Y, $V_LA
+FNFH AZ, ND
+LD Y, $V_D
+FNDH DZ, NA               # log of what is left to the next line
+#28
+LD HL, $1COM$NULL
+FNH A, HL
+LD Y, $V_LA
+ADDHL DZ, XA              # X = log of the ratio: place on the wall
+#38
+LD HL, $0
+LDZ Y, $V_CELL
+FNH DZ, Y                 # the map cell is a page of columns
+FNFH M, NA
+LD Y, $V_TXN
+#49
+FNFH AZ, ND               # texture column
+LD Y, $V_MX
+ADDL DZ, X
+LD Y, $LNX_ROW
+#59
+FNFH D, HLA               # - log of the distance to that grid line
+LD Y, $V_LA
+ADDHL DZ, XA              # X = log of the size
+LD HL, $0
+#70
+LD Y, $HHT_PAGE
+FNFH M, HLA               # size
+LD Y, $V_HHC
+XORHL DZ, NA              # same as the last column?
+#81
+LD HL, $IDEN$FORK1
+FNDL A, PC
+#86
+
+ADDR 0x40
+$NEWTEX
+LD HL, $0
+LDZ Y, $V_TXN
+FNH DZ, YA
+LD Y, $V_TXC
+FNFH AZ, ND
+#113
+LD HL, $VC0_INST
+LD Y, $INST
+MVHL AZ, ND
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x5B                 #4
+LD PC, $VHX
+#6
+
+ADDR 0x67                 #4
+LD PC, $VHOME
+#6
+
+ADDR 0x6F                 #4
+LD PC, $VCOL
+#6
+
+ADDR 0x71
+$DONE
+LD HL, $FETCH
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43
+
+ADDR 0x80                 # same size
+LDZ Y, $V_TXN
+FNH DZ, HL
+LD Y, $V_TXC
+XORHL DZ, NA              # same texture column?
+#96
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDN PC, $NEWTEX
+LD HL, $VHOME_INST
+LD Y, $INST
+MVHL AZ, ND
+#109
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+ADDR 0x9E
+$VCOL                    #6 - next column
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD Y, $V_COL
+FNFH DZ, ND               # next column
+#16
+LD Y, $V_CNT
+FNFH DZ, ND
+LDP PC, $DONE
+LD HL, $0
+LDZ Y, $V_D0S
+#26
+FNH DZ, YA                # which grid line comes first?
+LDP HL, $VDDY_INST
+LDN HL, $VDDX_INST
+LD Y, $INST
+MVHL AZ, ND
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43
+ADDR 0xC0                 # new size
+LDZ Y, $V_HHC
+FNH DZ, HL
+LD Y, $V_HHC
+XORHL AZ, ND              # old ^ (old ^ new)
+#96
+LD HL, $0
+LDZ Y, $V_TXN
+FNH DZ, YA
+LD Y, $V_TXC
+FNFH AZ, ND
+#107
+LD HL, $VI0_INST
+LD Y, $INST
+MVHL AZ, ND
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0xDE
+$VHOME                    #6 - back to the own cell
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD HL, $0
+LDZ Y, $V_PX
+FNH DZ, YA
+#17
+LD Y, $V_MX
+FNFH AZ, ND               # the next ray starts in the own cell again
+LDZ Y, $V_PY
+FNH DZ, YA
+LD Y, $V_MY
+#28
+FNFH AZ, ND               #
+#31
+$NEXT
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43

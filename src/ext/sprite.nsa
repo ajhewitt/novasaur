@@ -144,25 +144,15 @@ LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-$DONE0                    #29
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+$DONE0                    #29 - row finished
+LDZ HL, $DEC$NULL
+LDZ Y, $VMS
+FNH DZ, HLD               # VMS-1, cycle available
 NOP
 NOP
-NOP
-#80
-LD PC, $ROW82
-#82
+#37
+LD PC, $ROW82             # 39 = 82-43
+#39
 
 $SKIP0A                   # transparent: just as long
 MVHL A, NA                # NOP

@@ -136,22 +136,6 @@ NOP
 LD PC, $ROW82
 #82
 
-$DONE0                    #29
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
-#82
 $ROW82                    #82
 LDZ HL, $INC$NULL
 LDZ Y, $HREG
@@ -179,3 +163,13 @@ LDN HL, $BLIT_INST
 LD Y, $VMS
 DISHL DZ, PGA
 #129
+
+$DONE0                    #29 - row finished
+LDZ HL, $DEC$NULL
+LDZ Y, $VMS
+FNH DZ, HLD               # VMS-1, cycle available
+NOP
+NOP
+#37
+LD PC, $ROW82             # 39 = 82-43
+#39

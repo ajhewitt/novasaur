@@ -72,55 +72,57 @@ DISHL DZ, PGA
 #129
 
 $LESS19                   #19 - fewer than 8 rows left
-LD HL, $IDEN$IDEN
-LD Y, $LREG
-FNFL DZ, X                # X = column
 LD HL, $7
 LD Y, $TMPL
-#30
 ADDHL DZ, ND              # count-1
 LDN PC, $DONE0            # column finished
-LD HL, $0
+LD HL, $IDEN$IDEN
+#30
+LD Y, $LREG
+FNFL DZ, X                # X = column
 LD Y, $AREG
 FNFH DZ, NA               # A = color
-#42
+#40
 LD Y, $TMPH
 ADDL DZ, Y                # Y = row+0
 FNFH A, ND
 LDZ HL, $DEC$NULL
-#52
+#50
 LDZ Y, $TMPL
 FNH DZ, HLD               # count-1
 LDN PC, $DONE1            # column finished
+
+
 LD HL, $1
 LD Y, $AREG
 FNFH DZ, NA               # A = color
-#64
+#62
 LD Y, $TMPH
 ADDL DZ, Y                # Y = row+1
 FNFH A, ND
 LDZ HL, $DEC$NULL
-#74
+#72
 LDZ Y, $TMPL
 FNH DZ, HLD               # count-1
 LDN PC, $DONE2            # column finished
+
+
 LD HL, $2
 LD Y, $AREG
 FNFH DZ, NA               # A = color
-#86
+#84
 LD Y, $TMPH
 ADDL DZ, Y                # Y = row+2
 FNFH A, ND
 LD HL, $3
-#96
+#94
 LD Y, $TMPH
 ADDHL DZ, ND              # row+3
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-NOP
-NOP
+MVHL A, NA                # NOP
 NOP
 #121
 LD HL, $FILL_INST
@@ -128,8 +130,18 @@ LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-#36
-$DONE0                    #36
+$DONE0                    #29 - nothing left to draw
+LDZ HL, $DEC$NULL
+LDZ Y, $VMS
+FNH DZ, HLD               # VMS-1, cycle available
+NOP
+NOP
+#37
+LD PC, $COL82             # 39 = 82-43
+#39
+
+#56
+$DONE1                    #56
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
@@ -137,20 +149,11 @@ MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 NOP
 NOP
-#58
-$DONE1                    #58
+#78
+$DONE2                    #78
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
-NOP
-#80
-$DONE2                    #80
-NOP
-NOP
 #82
+$COL82
 LDZ HL, $INC$NULL
 LDZ Y, $LREG
 FNH DZ, HLD               # next column

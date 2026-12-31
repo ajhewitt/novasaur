@@ -20,7 +20,7 @@ $REVERSE   14 # reverse bits
 #AUDIO     15 # flip sign, reverse bits
 
 #FNE - HAL
-$RSVD       0 # reserved
+$SIGN9      0 # low 8 of 9 bits -> function that sets the sign
 $INCCYC     1 # cyc+1, ext=0 *** DO NOT MOVE
 $FORKJ      2 # feature fork (audio, rx, tx/kb)
 $FORKK      3 # keyboard fork
@@ -38,7 +38,7 @@ $FREQL     14 # MIDI->wave index delta L
 $FREQH     15 # MIDI->wave index delta H
 
 #FND - CPU
-$RSVD       0 # reserved
+$LOGN       0 # log2(255-A) in 1/40, modulo 256
 $FORK1      1 # 0->0x80,else->0xC0
 $FORK2      2 # 0xFF->0x40,0->0x80,else->0xC0
 $FORK3      3 # 0xFE->0x20,0xFF->0x58,0->0x90,else->0xC8
@@ -56,7 +56,7 @@ $EXTPC     14 # extended execute jump PC
 $EXTFCH    15 # extended fetch ok? INST : NOP
 
 #FNC - Extended
-$RSVD       0 # reserved
+$LOGP       0 # log2(A+1) in 1/40, modulo 256
 $SCAN1      1 # lower/upper scan code->ascii
 $SCAN2      2 # extended/control scan code->ascii
 $SCAN3      3 # alt/ext-ctrl-alt scan code->ascii

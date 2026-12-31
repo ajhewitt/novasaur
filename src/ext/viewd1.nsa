@@ -1,0 +1,141 @@
+# 3D view: rows 5-11 from the horizon
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VIEWD1_PG
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_COL
+ADDL DZ, X                # X = column on screen
+#10
+LD HL, $0
+LDZ Y, $V_BUFPC
+FNH DZ, PC                # fork on the buffer
+#16
+
+
+ADDR 0x10                 # buffer 0
+LDZ Y, $0x45
+FNH DZ, YA                # color
+LD Y, $0x16
+FNFH A, ND
+LD Y, $0x15
+#27
+FNFH A, ND
+LDZ Y, $0x46
+FNH DZ, YA                # color
+LD Y, $0x14
+FNFH A, ND
+#39
+LD Y, $0x13
+FNFH A, ND
+LDZ Y, $0x47
+FNH DZ, YA                # color
+LD Y, $0x12
+#50
+FNFH A, ND
+LD Y, $0x11
+FNFH A, ND
+LD Y, $0x10
+#60
+FNFH A, ND
+LDZ Y, $0x51
+FNH DZ, YA                # color
+LD Y, $0x21
+FNFH A, ND
+#72
+LD Y, $0x22
+FNFH A, ND
+LDZ Y, $0x52
+FNH DZ, YA                # color
+LD Y, $0x23
+#83
+FNFH A, ND
+LD Y, $0x24
+FNFH A, ND
+LDZ Y, $0x53
+#93
+FNH DZ, YA                # color
+LD Y, $0x25
+FNFH A, ND
+LD Y, $0x26
+FNFH A, ND
+#105
+LD Y, $0x27
+FNFH A, ND
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+ADDR 0x80                 # buffer 1
+LDZ Y, $0x45
+FNH DZ, YA                # color
+LD Y, $0x66
+FNFH A, ND
+LD Y, $0x65
+#27
+FNFH A, ND
+LDZ Y, $0x46
+FNH DZ, YA                # color
+LD Y, $0x64
+FNFH A, ND
+#39
+LD Y, $0x63
+FNFH A, ND
+LDZ Y, $0x47
+FNH DZ, YA                # color
+LD Y, $0x62
+#50
+FNFH A, ND
+LD Y, $0x61
+FNFH A, ND
+LD Y, $0x60
+#60
+FNFH A, ND
+LDZ Y, $0x51
+FNH DZ, YA                # color
+LD Y, $0x71
+FNFH A, ND
+#72
+LD Y, $0x72
+FNFH A, ND
+LDZ Y, $0x52
+FNH DZ, YA                # color
+LD Y, $0x73
+#83
+FNFH A, ND
+LD Y, $0x74
+FNFH A, ND
+LDZ Y, $0x53
+#93
+FNH DZ, YA                # color
+LD Y, $0x75
+FNFH A, ND
+LD Y, $0x76
+FNFH A, ND
+#105
+LD Y, $0x77
+FNFH A, ND
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

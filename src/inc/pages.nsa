@@ -55,6 +55,23 @@ $BLIT_PG       0x39 # ED56
 $SPRITE_PG     0x3A # ED57
 $GRAB_PG       0x3B # ED58
 
+# 3D view: DD59, inner steps DD5A-DD6F
+$VIEWDX_PG     0x14 # DD5A
+$VIEWDY_PG     0x15 # DD5E
+$VIEWD0_PG     0x16 # DD6C
+$VIEWD1_PG     0x17 # DD6A
+$VIEWD2_PG     0x2A # DD69
+$VIEWD3_PG     0x2B # DD68
+$VIEWET_PG     0x2C # DD6B
+$VIEWEB_PG     0x2D # DD6D
+$VIEWP0_PG     0x2E # DD59,DD62
+$VIEWP1_PG     0x2F # DD5B,DD67,DD6F
+$VIEWP2_PG     0x3C # DD5D
+$VIEWP3_PG     0x3D # DD61,DD63
+$VIEWP4_PG     0x3E # DD64,DD66
+$VIEWP5_PG     0x3F # DD65,DD6E
+$HHT_PAGE      0xD0 # program memory: wall size
+
 # 0x40-7F: user reserved (64) DD80-FF (128)
 
 # 0x80-0x8F: system

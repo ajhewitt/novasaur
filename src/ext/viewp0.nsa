@@ -1,0 +1,212 @@
+# 3D view: start, load the parameter block, size tables
+#
+# VIEW (DD59): HL = parameter block, L = 0. B = columns to draw, 1 to 128.
+# Draws the next B columns of a view 56 rows high: textured walls, floor, ceiling.
+# The first call copies the block to the zero page and leaves L = 19. With that HL
+# the next call goes on where the last one stopped. All other registers are kept.
+# For game mode: rows 00-57 of the zero page are not saved in a context switch.
+#
+# A ray goes in direction (a,b), as magnitudes in 8.8. A block covers columns where
+# both keep their sign. da, db: change per column. ux, uy: distance from the eye to
+# the next x line and y line in 1/256 cell, 1 to 255. D = (ux*b - uy*a)/256 tells
+# which line the ray meets first, the x line if D is negative.
+#
+#  0- 1  FEFF - a + da       (all values for the column before the first,
+#  2- 3  -da                  low byte first)
+#  4- 5  b - db
+#  6- 7  db
+#  8-10  D - step of D       24 bits
+# 11-12  step of D           (ux*db - uy*da)/256
+# 13     own map column      80 + x, looking left BF - x
+# 14     own map page - 1    7F + y, looking up BE - y
+# 15     screen column - 1
+# 16-18  10 9A 9B: rows 0-55 of video memory. 80 9C 9D: rows 80-135
+# 19-20  color of the ceiling and the floor at the edge of the picture
+# 21     FF
+# 22-23  same as 13-14
+#
+# Program memory:
+# 80-BF  columns 00-7F  colors of one wall piece: texture * 16 + place. Textures
+#                       4-7 are for y lines, so they can be darker
+#        columns 80-BF  map, 32x32 cells and its three mirror images (63 - x, 63 - y).
+#                       Below 80 is open, a wall is C0 + 4 * texture, + 2 where only
+#                       one axis is mirrored. Walls must enclose the map
+#        columns C0-FF  80-9D: color page of each piece for every wall size,
+#                       A0-BF: log of the distance to each grid line
+# C0-CF  place on the wall -> column of the color page.  D0  log height -> wall size
+# Video memory B0, B1: before each part, 32 bytes of the distance rows for ux and uy,
+# from [A0 + (256 - u)/8][C0] to the columns that 13 and 14 name
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VIEWP0_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x02
+$VIEW                    #6 - start, load the parameter block
+LD HL, $INC2$NULL
+FNFH DZ, ND               # inc state
+LD HL, $0x68
+LD Y, $LREG
+ADDHL DZ, NA              # L >= 18: loaded
+#19
+LDN PC, $LOADED
+LD HL, $0
+LD Y, $LREG
+ADDL DZ, X                # X = offset+0
+LDZ Y, $HREG
+#29
+FNH DZ, Y
+FNFH M, NA
+LD Y, $LREG
+ADDL DZ, Y
+#39
+FNFH AZ, ND               # block -> zero page, same offset
+LD HL, $1
+LD Y, $LREG
+ADDL DZ, X                # X = offset+1
+#49
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH M, NA
+LD Y, $LREG
+ADDL DZ, Y
+#61
+FNFH AZ, ND               # block -> zero page, same offset
+LD HL, $2
+LD Y, $LREG
+ADDHL DZ, ND              # L+2
+#72
+MVHL A, NA                # NOP
+NOP
+NOP
+#78
+LD HL, $VIEW_INST         # more
+LD Y, $VMS
+DISHL DZ, PGA
+#86
+ADDR 0x40
+$LOADED
+LD HL, $REVERSE$NULL
+FNH A, HLA
+LDN PC, $GOON             # L = 19: go on with B more columns
+LDZ HL, $INC$NULL
+LDZ Y, $LREG
+FNH DZ, HLD               # L = 19
+#32
+LD HL, $VRAY_INST
+LD Y, $INST
+MVHL AZ, ND
+LD HL, $1COM$NULL         # -B-1: the first ray counts too
+#42
+LDZ Y, $BREG
+FNH DZ, YA
+LD PC, $COUNT
+#48
+ADDR 0x59                 #4
+LD PC, $VIEW
+#6
+
+ADDR 0x62                 #4 - size tables
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_HHC
+ADDL DZ, X
+#14
+LD HL, $0
+LD Y, $0x87
+FNFH M, NA
+LD Y, $0x2F
+FNFH AZ, ND
+#26
+LD Y, $0x88
+FNFH M, NA
+LD Y, $0x30
+FNFH AZ, ND
+#36
+LD Y, $0x89
+FNFH M, NA
+LD Y, $0x31
+FNFH AZ, ND
+#46
+LD Y, $0x8A
+FNFH M, NA
+LD Y, $0x32
+FNFH AZ, ND
+#56
+LD Y, $0x8B
+FNFH M, NA
+LD Y, $0x33
+FNFH AZ, ND
+#66
+LD Y, $0x8C
+FNFH M, NA
+LD Y, $0x34
+FNFH AZ, ND
+#76
+LD Y, $0x8D
+FNFH M, NA
+LD Y, $0x35
+FNFH AZ, ND
+#86
+LD Y, $0x8E
+FNFH M, NA
+LD Y, $0x36
+FNFH AZ, ND
+#96
+LD Y, $0x8F
+FNFH M, NA
+LD Y, $0x37
+FNFH AZ, ND
+#106
+LD Y, $0x90
+FNFH M, NA
+LD Y, $0x38
+FNFH AZ, ND
+#116
+NOP
+#117
+$NEXT
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0xC6
+$GOON
+LD HL, $0
+LDZ Y, $V_D0S
+FNH DZ, YA                # the next ray is ready
+LDP HL, $VDDY_INST
+LDN HL, $VDDX_INST
+LD Y, $INST
+#38
+MVHL AZ, ND
+LD HL, $2COM$NULL         # -B
+LDZ Y, $BREG
+FNH DZ, YA
+#48
+
+$COUNT
+LD HL, $0
+LD Y, $V_CNT
+FNFH AZ, ND
+LDZ Y, $INST
+FNH DZ, HL
+#59
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#80
+LD Y, $VMS
+DISHL DZ, PGA
+#86

@@ -1,0 +1,147 @@
+# 3D view: colors of the units, ray for the next column
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VIEWP5_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x02
+$VC1                    #6 - colors of the units
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_TXC
+ADDL DZ, X
+#16
+LD HL, $0
+LDZ Y, $0x30
+FNH DZ, Y                 # page of unit 8
+FNFH M, NA
+LD Y, $0x48
+#27
+FNFH AZ, ND
+LDZ Y, $0x31
+FNH DZ, Y                 # page of unit 9
+FNFH M, NA
+#37
+LD Y, $0x49
+FNFH AZ, ND
+LDZ Y, $0x32
+FNH DZ, Y                 # page of unit 10
+FNFH M, NA
+#49
+LD Y, $0x4A
+FNFH AZ, ND
+LDZ Y, $0x33
+FNH DZ, Y                 # page of unit 11
+FNFH M, NA
+#61
+LD Y, $0x4B
+FNFH AZ, ND
+LDZ Y, $0x34
+FNH DZ, Y                 # page of unit 12
+FNFH M, NA
+#73
+LD Y, $0x4C
+FNFH AZ, ND
+LDZ Y, $0x35
+FNH DZ, Y                 # page of unit 13
+FNFH M, NA
+#85
+LD Y, $0x4D
+FNFH AZ, ND
+LDZ Y, $0x36
+FNH DZ, Y                 # page of unit 14
+FNFH M, NA
+#97
+LD Y, $0x4E
+FNFH AZ, ND
+LDZ Y, $0x37
+FNH DZ, Y                 # page of unit 15
+FNFH M, NA
+#109
+LD Y, $0x4F
+FNFH AZ, ND
+NOP
+NOP
+NOP
+#117
+$NEXT
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x65                 #4
+LD PC, $VC1
+#6
+
+ADDR 0x6E                 #4
+LD PC, $VRAY
+#6
+
+ADDR 0x70
+$VRAY                    #6 - ray for the next column
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LDZ Y, $V_DNAL
+FNH DZ, HL                # HL = step, low
+#17
+LD Y, $V_NAL
+ADDHL DZ, ND
+AFHL A, NA                # carry?
+#27
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+LDZ Y, $V_DNAH
+FNH DZ, HL                # HL = step, high + carry
+LD Y, $V_NAH
+ADDHL DZ, ND
+#40
+LD HL, $0
+LDZ Y, $V_DBL
+FNH DZ, HL                # HL = step, low
+LD Y, $V_BL
+ADDHL DZ, ND
+#52
+AFHL A, NA                # carry?
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+LDZ Y, $V_DBH
+FNH DZ, HL                # HL = step, high + carry
+#63
+LD Y, $V_BH
+ADDHL DZ, ND
+LD HL, $0
+LDZ Y, $V_DDL
+#73
+FNH DZ, HL                # HL = step, low
+LD Y, $V_D0L
+ADDHL DZ, ND
+AFHL A, NA                # carry?
+#85
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+LDZ Y, $V_DDH
+FNH DZ, HL                # HL = step, high + carry
+LD Y, $V_D0H
+ADDHL DZ, ND
+#98
+LD HL, $0
+LD Y, $V_D
+FNFH AZ, ND               # difference of the two crossings, low 8 bits
+FNEH A, HLA               # 0x: positive, Fx: negative, else as before
+#108
+LD Y, $V_D0S
+FNFH DZ, ND               # its sign
+NOP
+NOP
+#115
+LD PC, $NEXT
+#117

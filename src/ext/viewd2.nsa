@@ -1,0 +1,139 @@
+# 3D view: rows 12-19 from the horizon
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VIEWD2_PG
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_COL
+ADDL DZ, X                # X = column on screen
+#10
+LD HL, $0
+LDZ Y, $V_BUFPC
+FNH DZ, PC                # fork on the buffer
+#16
+
+
+ADDR 0x10                 # buffer 0
+LDZ Y, $0x48
+FNH DZ, YA                # color
+LD Y, $0x0F
+FNFH A, ND
+LD Y, $0x0E
+#27
+FNFH A, ND
+LD Y, $0x0D
+FNFH A, ND
+LD Y, $0x0C
+#37
+FNFH A, ND
+LDZ Y, $0x49
+FNH DZ, YA                # color
+LD Y, $0x0B
+FNFH A, ND
+#49
+LD Y, $0x0A
+FNFH A, ND
+LD Y, $0x09
+FNFH A, ND
+#59
+LD Y, $0x08
+FNFH A, ND
+LDZ Y, $0x54
+FNH DZ, YA                # color
+LD Y, $0x28
+#70
+FNFH A, ND
+LD Y, $0x29
+FNFH A, ND
+LD Y, $0x2A
+#80
+FNFH A, ND
+LD Y, $0x2B
+FNFH A, ND
+LDZ Y, $0x55
+#90
+FNH DZ, YA                # color
+LD Y, $0x2C
+FNFH A, ND
+LD Y, $0x2D
+FNFH A, ND
+#102
+LD Y, $0x2E
+FNFH A, ND
+LD Y, $0x2F
+FNFH A, ND
+#112
+MVHL A, NA                # NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+ADDR 0x80                 # buffer 1
+LDZ Y, $0x48
+FNH DZ, YA                # color
+LD Y, $0x5F
+FNFH A, ND
+LD Y, $0x5E
+#27
+FNFH A, ND
+LD Y, $0x5D
+FNFH A, ND
+LD Y, $0x5C
+#37
+FNFH A, ND
+LDZ Y, $0x49
+FNH DZ, YA                # color
+LD Y, $0x5B
+FNFH A, ND
+#49
+LD Y, $0x5A
+FNFH A, ND
+LD Y, $0x59
+FNFH A, ND
+#59
+LD Y, $0x58
+FNFH A, ND
+LDZ Y, $0x54
+FNH DZ, YA                # color
+LD Y, $0x78
+#70
+FNFH A, ND
+LD Y, $0x79
+FNFH A, ND
+LD Y, $0x7A
+#80
+FNFH A, ND
+LD Y, $0x7B
+FNFH A, ND
+LDZ Y, $0x55
+#90
+FNH DZ, YA                # color
+LD Y, $0x7C
+FNFH A, ND
+LD Y, $0x7D
+FNFH A, ND
+#102
+LD Y, $0x7E
+FNFH A, ND
+LD Y, $0x7F
+FNFH A, ND
+#112
+MVHL A, NA                # NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
