@@ -522,7 +522,7 @@ BELON:  LXI     H, BELC
 SETNOTE:DW      NOTE1
         DW      GON1
         XRA     A       ;A=0 SO INTERNAL (BC=CALL ADDR)
-        MVI     E, 2    ;GATE OFF AFTER 2 TICKS
+        MVI     E, 3    ;GATE OFF AFTER 2 FULL TICKS
         LXI     B, BELOFF
         CALL    TADD
         MVI     E, 12   ;AUDIO OFF AFTER 12 TICKS
