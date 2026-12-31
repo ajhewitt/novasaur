@@ -1,7 +1,58 @@
 #!/bin/sh
 
-# ATMEL OTP - AT27C020@DIP32
+# Burns build/output/rom.hex. Finds out which chip is in the programmer, erases it, checks that
+# it is really blank, then writes and verifies. (minipro says "Erasing... OK" without looking at
+# the chip.)
+#
 # SST NOR FLASH - SST39SF020A
 # GLS NOR FLASH - SST27SF020@DIP32
+# ATMEL OTP - AT27C020@DIP32 (can only be written once)
+#
+# For a chip that doesn't tell its type, name it: ./burn_rom SST39SF020A
 
-minipro -p "SST39SF020A" -w "build/output/rom.hex" -f ihex
+ROM="build/output/rom.hex"
+CHIP="$1"
+ANY_ID=""
+
+if ! command -v minipro > /dev/null; then
+  echo "minipro is not installed, so $ROM was not burned."
+  exit 1
+fi
+
+if ! grep -qs "^:00000001FF" "$ROM"; then
+  echo "$ROM is missing or not complete, run make_rom. The chip was not touched."
+  exit 1
+fi
+
+if [ -n "$CHIP" ]; then
+  ANY_ID="-y"
+else
+  for TYPE in "SST39SF020A" "SST27SF020@DIP32" "AT27C020@DIP32"; do
+    if minipro -p "$TYPE" -D > /dev/null 2>&1; then
+      CHIP="$TYPE"
+      break
+    fi
+  done
+fi
+
+if [ -z "$CHIP" ]; then
+  minipro -p "SST39SF020A" -z -D
+  echo "The chip doesn't tell its type, so it was not touched. Check the contacts and"
+  echo "the marking. To burn it anyway: $0 SST39SF020A"
+  exit 1
+fi
+
+echo "== $CHIP: erase"
+case "$CHIP" in
+  AT27C020*) echo "Can't be erased, it has to be a new one" ;;
+  *) minipro -p "$CHIP" $ANY_ID -E || exit 1 ;;
+esac
+
+echo "== $CHIP: is it blank?"
+if ! minipro -p "$CHIP" $ANY_ID -b; then
+  echo "The chip is not blank. Nothing was written."
+  exit 1
+fi
+
+echo "== $CHIP: write"
+minipro -p "$CHIP" $ANY_ID -w "$ROM" -f ihex

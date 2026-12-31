@@ -33,7 +33,7 @@ function version() {
 }
 
 if (!fs.existsSync(romFile)) {
-  console.error(`${path.relative('.', romFile)} is missing. Run make_rom first (it writes the file before it looks for the programmer).`);
+  console.error(`${path.relative('.', romFile)} is missing. Run ./make_rom -n first.`);
   process.exit(1);
 }
 

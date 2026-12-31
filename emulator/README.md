@@ -5,11 +5,11 @@ The whole machine in one web page: keyboard, picture, sound, serial port and the
 ## The page
 
 ```
-./make_rom                  # writes build/output/rom.hex, then looks for the programmer
+./make_rom -n               # writes build/output/rom.hex
 node emulator/build.js      # writes build/output/emulator.html
 ```
 
-You need Ruby for the first step and Node 18 or later for the second. It doesn't matter if `make_rom` stops at the end because there is no programmer: the image is complete by then.
+You need Ruby for the first step and Node 18 or later for the second.
 
 `emulator.html` is a single file with the ROM and the programs from `programs.js` in it. Open it in a browser, or put it on any web server. It needs nothing from the server. The only thing it asks from elsewhere is its two typefaces from Google Fonts, and without them it uses those of the system.
 
