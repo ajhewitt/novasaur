@@ -5,6 +5,10 @@
 //   'title'    the same, and then it goes on unpacking behind its first page
 module.exports = [
   {
+    file: 'GRAZER.COM', name: 'Grazer',
+    about: 'a maze chase. Space starts, arrows or WASD move, P pauses. Eat every seed and keep away from the beetles. After a pepper you can stomp on them.'
+  },
+  {
     file: 'LINEZ.COM', name: 'Linez',
     about: 'colored lines, the first demo for the machine.'
   },
