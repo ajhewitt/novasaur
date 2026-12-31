@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novasaur emulator</title>
+<meta name="description" content="The Novasaur, a computer built from TTL chips, in the browser. It runs the real firmware: CP/M, games and a debugger.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#191817;--pan:#262422;--line:#3b3835;--ink:#f1ede8;--dim:#b3aca3;--hot:#f2561d;--on:#191817;--lit:#ffd9c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:24px}
+pre,code,.m{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+button,select,input{font:inherit;color:inherit}
+button,.file{background:var(--pan);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center}
+button:hover,.file:hover{border-color:var(--hot)}
+button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:600}
+:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+input[type=text],select{background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 10px;font-size:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--hot);color:var(--on);display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;padding:10px 20px}
+.top h1{font-size:34px}
+#stat{font-weight:600;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;max-width:1500px;margin:0 auto;padding:20px}
+.tv{background:#0b0a0a;border-radius:10px;padding:14px;position:relative;max-width:calc((100vh - 200px)*1.333 + 28px);margin:0 auto;width:100%}
+.tv.over{outline:4px dashed var(--hot);outline-offset:-4px}
+#scr{display:block;width:100%;aspect-ratio:4/3;background:#000;border-radius:3px;outline:none;cursor:pointer;touch-action:manipulation}
+.tv:focus-within{box-shadow:0 0 0 3px var(--hot)}
+#hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;pointer-events:none}
+#hint span{background:var(--hot);color:var(--on);font-weight:600;padding:6px 14px;border-radius:4px}
+#soft{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px auto 0;justify-content:center;align-items:center}
+.bar button,.bar select{padding:8px 11px}
+.bar label{display:inline-flex;gap:8px;align-items:center;color:var(--dim)}
+#vol{width:88px;accent-color:var(--hot)}
+#pad{display:none;gap:8px;justify-content:center;margin-top:12px;user-select:none;-webkit-user-select:none}
+#pad button{min-width:52px;min-height:52px;justify-content:center;touch-action:none}
+@media(pointer:coarse){#pad{display:flex;flex-wrap:wrap}}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}.tv{max-width:none}}
+@media(max-width:600px){main{padding:12px}.top{padding:10px 12px}.top h1{font-size:28px}.tv{padding:8px}}
+</style>
+<header class="top"><h1>Novasaur</h1><div id="stat">Starting</div></header>
+<main>
+<section aria-label="Computer">
+  <div class="tv" id="tv">
+    <canvas id="scr" width="656" height="592" tabindex="0" role="img" aria-label="Novasaur screen. Focus it to type."></canvas>
+    <textarea id="soft" tabindex="-1" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Phone keyboard input"></textarea>
+    <div id="hint"><span id="hintT">Click the screen to type</span></div>
+  </div>
+  <div id="pad" aria-label="Touch keys"><button data-k="ArrowLeft">Left</button><button data-k="ArrowRight">Right</button><button data-k="ArrowUp">Up</button><button data-k="ArrowDown">Down</button><button data-k="ControlLeft">Ctrl</button><button data-k="Space">Space</button><button data-k="Enter">Enter</button><button data-k="Escape">Esc</button></div>
+  <div class="bar">
+    <button id="reset" title="Restart the machine. Drive A: is kept.">Restart</button>
+    <button id="pause" aria-pressed="false">Pause</button>
+    <button id="mon" title="Ctrl-Alt-Home">Monitor</button>
+    <button id="mdn" title="Ctrl-Alt-Page Down">Mode −</button>
+    <button id="mup" title="Ctrl-Alt-Page Up">Mode +</button>
+    <label>Speed <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+    <button id="snd" aria-pressed="false">Sound off</button>
+    <label><input id="vol" type="range" aria-label="Volume" min="0" max="1" step="0.02" value="0.5"></label>
+    <button id="full">Full screen</button>
+  </div>
+</section>
+
+<style>
+aside{display:flex;flex-direction:column;gap:20px}
+aside section{background:var(--pan);border-radius:8px;padding:16px}
+aside p{margin:8px 0;color:var(--dim)}
+.file{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:600;width:100%;justify-content:center;margin-top:12px}
+.file:focus-within{outline:3px solid var(--lit);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+#files{list-style:none;margin:12px 0 0;padding:0}
+#files li{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);gap:8px}
+#files button{background:none;border:0;padding:8px 0;flex:1;font-family:"IBM Plex Mono",monospace;text-align:left}
+#files button:hover{color:var(--hot)}
+#files span{color:var(--dim);font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row button{background:var(--bg)}
+#msg{min-height:1.5em;color:var(--lit);margin:10px 0 0;overflow-wrap:anywhere}
+.pick{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;color:var(--dim);margin-top:12px}
+.pick select{flex:1;min-width:0;padding:8px 11px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--hot);flex:none;margin-top:3px}
+</style>
+<aside>
+  <section aria-label="Programs">
+    <h2>Run a program</h2>
+    <label class="file">Load file<input id="file" type="file" multiple></label>
+    <p>Or drop it on the screen. A .com or Intel .hex file is saved to A: and started. Any other file is just saved.</p>
+    <div class="row" id="programsRow"></div>
+    <p id="msg" role="status"></p>
+    <h2 style="margin-top:16px">Drive A:</h2>
+    <ul id="files"></ul>
+    <div class="row"><button id="fmt" title="Same result as B:FORMAT A:">Format A:</button></div>
+  </section>
+  <section aria-label="ROM">
+    <h2>ROM</h2>
+    <p id="romN"></p>
+    <p>Load a <code>rom.hex</code> from <code>make_rom</code> to use your own build.</p>
+    <div class="row"><button id="stock" hidden>Back to the built-in ROM</button></div>
+  </section>
+</aside>
+</main>
+
+<style>
+.low{border-top:1px solid var(--line);background:#201e1c}
+.low>div{max-width:1500px;margin:0 auto;padding:24px 20px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px}
+.low pre{margin:0;font-size:14px;line-height:1.55;white-space:pre;overflow-x:auto}
+#mem{font-size:13px}
+.dbg{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}
+.dbg label{color:var(--dim);display:grid;gap:2px;font-size:14px}
+.dbg input{width:92px}
+#ser{background:#0b0a0a;border-radius:6px;padding:12px;height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{color:var(--dim);max-width:70ch}
+.ops{border-collapse:collapse;margin-top:10px;font-size:15px}
+.ops th,.ops td{text-align:left;vertical-align:top;padding:5px 14px 5px 0;border-top:1px solid var(--line);font-weight:400}
+.ops th,.ops td:nth-child(2){font-family:"IBM Plex Mono",monospace;color:var(--lit)}
+footer{color:var(--dim);max-width:1500px;margin:0 auto;padding:20px;font-size:14px}
+footer a,.note a{color:var(--lit)}
+@media(max-width:980px){.low>div{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#mem{font-size:10.5px}.low>div{padding:20px 12px}}
+</style>
+<div class="low"><div>
+  <section aria-label="Debugger">
+    <h2>8080 debugger</h2>
+    <div class="dbg">
+      <label>Processor<select id="cpu"><option value="1">1 Kernel, games</option><option value="2">2 CP/M serial</option><option value="3">3 CP/M screen</option><option value="4">4 Disk</option><option value="5">5 Disk</option><option value="6">6 Disk</option><option value="7">7 Disk</option></select></label>
+      <button id="step">Step</button><button id="go">Continue</button>
+      <label>Break at<input id="bp" type="text" class="m" placeholder="0100" maxlength="4"></label>
+    </div>
+    <pre id="regs"></pre>
+    <pre id="code" style="margin-top:12px"></pre>
+    <label class="chk"><input type="checkbox" id="over"><span>Show the full scan line, including the borders</span></label>
+  </section>
+  <section aria-label="Memory">
+    <h2>Memory</h2>
+    <div class="dbg">
+      <label>Bank<select id="bank"><option value="0">0 Video, zero page</option><option value="1" selected>1 Kernel, games</option><option value="2">2 CP/M serial</option><option value="3">3 CP/M screen</option><option value="4">4 Disk</option><option value="5">5 Disk</option><option value="6">6 Disk</option><option value="7">7 Disk</option></select></label>
+      <label>Address<input id="addr" type="text" class="m" value="0100" maxlength="4"></label>
+      <button id="mprev">Back</button><button id="mnext">Next</button>
+    </div>
+    <pre id="mem"></pre>
+  </section>
+  <section aria-label="Serial port">
+    <h2>Serial port</h2>
+    <p class="note">Processor 2 runs its own CP/M session here. From a game, <code>OUT 8</code> prints to this window, which is handy for tracing.</p>
+    <pre id="ser" tabindex="0" aria-label="Serial output"></pre>
+    <form class="dbg" id="serF"><input id="serI" type="text" class="m" style="flex:1;width:auto" aria-label="Send to serial port" placeholder="Type a line for the serial port"><button>Send</button><button type="button" id="serC">Clear</button></form>
+  </section>
+  <section aria-label="Notes">
+    <h2>Extended opcodes</h2>
+    <p class="note">The firmware has more instructions than an 8080. The <a href="/*REPO*//blob/master/docs/extended-opcodes.md">reference</a> describes them all. These are for graphics and arithmetic. A color is one byte per pixel, a place in video memory is H row, L column.</p>
+    <table class="ops"><tbody>
+      <tr><th>DD51</th><td>HWSTAT</td><td>A = keyboard, platform, firmware ID</td></tr>
+      <tr><th>FD52</th><td>MUL</td><td>HL = D × E</td></tr>
+      <tr><th>FD53</th><td>MULS</td><td>HL = D × E, signed</td></tr>
+      <tr><th>DD54</th><td>SIN</td><td>A = sine of A, −128 to 127. 256 is a full turn</td></tr>
+      <tr><th>ED55</th><td>VFILL</td><td>Video at HL, B rows, C columns = color A</td></tr>
+      <tr><th>ED56</th><td>BLIT</td><td>Same block, copied from memory at DE</td></tr>
+      <tr><th>ED57</th><td>SPRITE</td><td>Like BLIT, zero bytes are transparent</td></tr>
+      <tr><th>ED58</th><td>GRAB</td><td>Video at HL to memory at DE</td></tr>
+      <tr><th>DD59</th><td>VSPR</td><td>A picture of 32 × 32 pixels in size A, column HL</td></tr>
+    </tbody></table>
+    <p class="note">DDC0 to DDFF are for instructions of your own. This ROM has a 3D library there:</p>
+    <table class="ops"><tbody>
+      <tr><th>DDC1</th><td>VEYE</td><td>Sets up the view for a player on the map</td></tr>
+      <tr><th>DDC2</th><td>VIEW</td><td>Walls of the view, the next B columns</td></tr>
+      <tr><th>DDC3</th><td>VMAP</td><td>Where in the view is a point of the map?</td></tr>
+    </tbody></table>
+  </section>
+</div></div>
+<footer>© Solid State Machines LLC. The firmware and this emulator are free software under the GPL v3: <a href="/*REPO*/">source code</a>. CP/M by Digital Research, BASIC by IMSAI, screen fonts by VileR (CC BY-SA 4.0). Drive A: is kept in this browser, like the board keeps it with its coin cell.</footer>
+
+<script>
+/*CORE*/
+</script>
+<script>
+/*PS2*/
+/*DISASM*/
+</script>
+<script type="text/plain" id="rom64">/*ROM*/</script>
+<script type="text/plain" id="programs">/*PROGRAMS*/</script>
+<script>
+{
+'use strict';
+const $ = i => document.getElementById(i), hex = (n, w) => n.toString(16).toUpperCase().padStart(w, '0');
+const b64 = s => Uint8Array.from(atob(s.trim()), c => c.charCodeAt(0));
+const programs = JSON.parse($('programs').textContent);           // { file, name, about, data } from programs.js
+const rom = b64($('rom64').textContent), stock = rom.slice();
+let own = null;                          // a ROM file from the user: { bytes, name }
+
+// --- Firmware -----------------------------------------------------------------
+function applyRom() {
+  rom.set(own ? own.bytes : stock);
+  $('romN').textContent = own ? 'Your ROM: ' + own.name : 'Built from the repository: /*VERSION*/';
+  $('stock').hidden = !own;
+}
+applyRom();
+
+const nova = createNovasaur(rom);
+window.nova = nova;                      // to try things in the browser's console
+
+// --- Drive A: persistence ----------------------------------------------------
+const DISK = 0x40000; let saved = null;
+const idb = (mode, f) => new Promise((ok, no) => {
+  const r = indexedDB.open('novasaur', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('ram');
+  r.onerror = () => no(r.error);
+  r.onsuccess = () => { const q = f(r.result.transaction('ram', mode).objectStore('ram')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); };
+});
+function saveDisk() {
+  if (!booted) return;
+  const now = nova.ram.subarray(DISK);
+  if (saved) { let i = 0; while (i < now.length && now[i] === saved[i]) i++; if (i === now.length) return; }
+  saved = now.slice();
+  try { idb('readwrite', s => s.put(saved, 'disk')).catch(() => {}); } catch (e) { /* storage blocked */ }
+}
+setInterval(saveDisk, 5000);
+addEventListener('pagehide', saveDisk);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveDisk(); });
+
+// --- Display -----------------------------------------------------------------
+const cv = $('scr'), cx = cv.getContext('2d', { alpha: false }), off = document.createElement('canvas'), ox = off.getContext('2d', { alpha: false });
+let img = null, shown = -1;
+function draw() {
+  if (nova.frames === shown) return; shown = nova.frames;
+  const all = $('over').checked, v = all ? { x: 0, w: nova.FW, h: Math.max(1, nova.rows) } : nova.view();
+  if (!img || img.width !== v.w || img.height !== v.h) {
+    off.width = v.w; off.height = v.h; img = new ImageData(v.w, v.h);
+    img.u = new Uint32Array(img.data.buffer);
+  }
+  const fb = nova.fb, u = img.u;
+  for (let y = 0; y < v.h; y++) { const o = y * nova.FW + v.x; u.set(fb.subarray(o, o + v.w), y * v.w); }
+  ox.putImageData(img, 0, 0);
+  const k = Math.min(3, Math.max(1, Math.ceil(cv.clientHeight * devicePixelRatio / v.h)));
+  if (cv.width !== v.w * k || cv.height !== v.h * k) { cv.width = v.w * k; cv.height = v.h * k; }
+  cx.imageSmoothingEnabled = false;
+  cx.drawImage(off, 0, 0, cv.width, cv.height);
+}
+
+// --- Sound -------------------------------------------------------------------
+// One level per scan line from the core, resampled to the sound card's rate.
+let ac = null, node = null, gain = null, fill = 0, outBuf = [], ar = 0, frac = 0, dc = 0, lp1 = 0, lp2 = 0, soundOn = false;
+const WORK = `registerProcessor('nova',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(32768);this.r=0;this.w=0;this.l=0;this.n=0;
+this.port.onmessage=e=>{const d=e.data;for(let i=0;i<d.length;i++)this.b[this.w++&32767]=d[i];if(this.w-this.r>16384)this.r=this.w-4096}}
+process(i,o){const c=o[0][0];for(let k=0;k<c.length;k++){if(this.r<this.w)this.l=this.b[this.r++&32767];else this.l*=.995;c[k]=this.l}
+for(let x=1;x<o[0].length;x++)o[0][x].set(c);if(++this.n%16===0)this.port.postMessage(this.w-this.r);return true}})`;
+async function startSound() {
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    gain = ac.createGain(); gain.gain.value = $('vol').value ** 2; gain.connect(ac.destination);
+    try {
+      const u = URL.createObjectURL(new Blob([WORK], { type: 'text/javascript' }));
+      await ac.audioWorklet.addModule(u); URL.revokeObjectURL(u);
+      node = new AudioWorkletNode(ac, 'nova', { numberOfInputs: 0, outputChannelCount: [2] });
+      node.port.onmessage = e => { fill = e.data; };
+    } catch (e) {                        // older browsers: same ring on the main thread
+      node = ac.createScriptProcessor(1024, 0, 2); const q = []; let l = 0;
+      node.port = { postMessage: d => { for (const s of d) q.push(s); if (q.length > 16384) q.splice(0, q.length - 4096); fill = q.length; } };
+      node.onaudioprocess = e => { const a = e.outputBuffer.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = l = q.length ? q.shift() : l * .995; e.outputBuffer.getChannelData(1).set(a); };
+    }
+    node.connect(gain);
+  }
+  await ac.resume(); ar = nova.aw; soundOn = true;
+}
+function pumpSound(speed) {
+  if (!soundOn || speed !== 1) { ar = nova.aw; return; }
+  if (nova.aw - ar > nova.AN) ar = nova.aw - nova.AN + 64;
+  const target = ac.sampleRate * 0.06;
+  const per = nova.HZ / ac.sampleRate * (1 + Math.max(-.01, Math.min(.01, (fill - target) / target * .01)));
+  const mask = nova.AN - 1, a = 1 - Math.exp(-2 * Math.PI * 6000 / ac.sampleRate), h = 2 * Math.PI * 20 / ac.sampleRate;
+  while (ar < nova.aw) {
+    const v = nova.abuf[ar & mask]; frac += nova.alen[ar & mask]; ar++;
+    // -128 is the firmware's mute level. Follow it with the DC estimate so that
+    // switching voices on and off does not thump.
+    const x = v / 128; if (v === -128) dc = x; else if (dc < -.9) dc = 0;
+    while (frac >= per) { frac -= per; dc += (x - dc) * h; lp1 += (x - dc - lp1) * a; lp2 += (lp1 - lp2) * a; outBuf.push(lp2); }
+  }
+  if (outBuf.length) { node.port.postMessage(Float32Array.from(outBuf)); outBuf.length = 0; }
+}
+$('snd').onclick = async () => {
+  if (soundOn) { soundOn = false; ac.suspend(); } else await startSound();
+  $('snd').textContent = soundOn ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', soundOn); focus();
+};
+$('vol').oninput = () => { if (gain) gain.gain.value = $('vol').value ** 2; };
+
+// --- Keyboard ----------------------------------------------------------------
+// Keys go in by position, like a US PS/2 keyboard. Where the character on the
+// key differs (other layouts, Caps Lock), the key that types it is sent instead.
+const held = new Map(), focus = () => cv.focus({ preventScroll: true });
+function press(code, e) {
+  let c = PS2[code], wrap = false;
+  const w = e && e.key.length === 1 && !e.ctrlKey && !e.altKey && !/^Numpad/.test(code) && CHARS[e.key];
+  if (w) { c = w[0]; wrap = !!w[1] !== e.shiftKey && code !== 'Space'; }
+  if (c === undefined) return false;
+  held.set(code, c);
+  if (!wrap) nova.key(ps2Make(c));
+  else if (w[1]) nova.key([0x12, ...ps2Make(c), 0xF0, 0x12]);
+  else nova.key([0xF0, 0x12, 0xF0, 0x59, ...ps2Make(c), 0x12]);
+  return true;
+}
+function release(code) { const c = held.get(code); if (held.delete(code)) nova.key(ps2Break(c)); }
+function releaseAll() { for (const c of [...held.keys()]) release(c); }
+function chord(...codes) { for (const c of codes) nova.key(ps2Make(PS2[c])); for (const c of codes.reverse()) nova.key(ps2Break(PS2[c])); }
+cv.addEventListener('keydown', e => {
+  if (e.metaKey || /^F(5|11|12)$/.test(e.code) && !e.altKey) return;   // leave these to the browser
+  if (press(e.code, e)) { e.preventDefault(); wantSound(); }
+});
+cv.addEventListener('keyup', e => { release(e.code); if (!e.metaKey) e.preventDefault(); });
+cv.addEventListener('focus', () => { $('hint').hidden = true; });
+// Ctrl is a fire button, W walks: ask before Ctrl+W closes the tab in the middle of a game
+addEventListener('beforeunload', e => { if (held.has('ControlLeft') || held.has('ControlRight')) { e.preventDefault(); e.returnValue = ''; } });
+cv.addEventListener('blur', () => { releaseAll(); hint(); });
+let offered = false;
+function wantSound() { if (!offered) { offered = true; if (!soundOn) $('snd').click(); } }   // first key press may start audio
+cv.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'touch') { e.preventDefault(); $('soft').focus({ preventScroll: true }); $('hint').hidden = true; } else { e.preventDefault(); focus(); }
+  wantSound();
+});
+$('soft').addEventListener('input', e => { typeText(e.target.value); e.target.value = ''; });
+$('soft').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === 'Backspace') { e.preventDefault(); typeText(e.key === 'Enter' ? '\r' : '\b'); }
+});
+$('soft').addEventListener('blur', hint);
+document.querySelectorAll('#pad button').forEach(b => {
+  b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b.dataset.k); wantSound(); };
+  b.onpointerup = b.onpointercancel = () => release(b.dataset.k);
+});
+
+// Text typed on the machine's behalf: one key every 60 ms of machine time.
+const script = []; let nextKey = 0;
+function typeText(t) { for (const ch of t) { const c = CHARS[ch]; if (c) script.push(c); } }
+function pumpScript() {
+  if (!script.length || nova.cyc < nextKey) return;
+  const [c, sh, ctl] = script.shift(), m = ctl ? 0x14 : sh ? 0x12 : 0;
+  nova.key([...(m ? [m] : []), c, 0xF0, c, ...(m ? [0xF0, m] : [])]);
+  nextKey = nova.cyc + nova.HZ * .06;
+}
+
+// --- Loading and running -----------------------------------------------------
+let job = null;                          // command waiting for a CP/M prompt
+const say = t => { $('msg').textContent = t; };
+function atPromptThen(cmd, fresh) {
+  resume();
+  if (!fresh && nova.atPrompt() && !script.length) { script.push([0x21, 0, 1]); job = { cmd, at: nova.cyc + nova.HZ * .4 }; }  // ^C: re-read the disk
+  else { restart(); job = { cmd, at: nova.cyc + nova.HZ }; }
+}
+function restart() { script.length = 0; job = null; held.clear(); nova.reset(); resume(); }
+function runCmd(name, fresh) { atPromptThen(/\.COM$/i.test(name) ? name.replace(/\.COM$/i, '') + '\r' : 'DIR ' + name + '\r', fresh); }
+function intelHex(text) {
+  const recs = []; let ext = false;
+  for (const l of text.split(/\r?\n/)) {
+    if (l[0] !== ':') continue;
+    const b = Uint8Array.from(l.slice(1).match(/../g) || [], x => parseInt(x, 16));
+    if (b.length < 5 || b.length < b[0] + 5 || b.reduce((a, c) => a + c, 0) & 255) throw new Error('Bad line in the hex file: ' + l.slice(0, 24));
+    if (b[3] === 4) ext = true;
+    recs.push(b);
+  }
+  if (!recs.length) throw new Error('No Intel hex records found');
+  return { recs, ext };
+}
+function useRom(bytes, name) {
+  own = { bytes, name }; applyRom(); restart(); say(name + ' is now the ROM. Machine restarted.');
+}
+async function loadFiles(list) {
+  let last = null;
+  for (const f of list) try {
+    let data = new Uint8Array(await f.arrayBuffer()), name = f.name;
+    if (data.length === 0x40000 && /\.(bin|rom)$/i.test(name)) { useRom(data, name); continue; }
+    if (/\.(hex|ihx)$/i.test(name)) {
+      const { recs, ext } = intelHex(new TextDecoder().decode(data));
+      if (ext) {
+        const r = new Uint8Array(0x40000).fill(0xFF); let hi = 0;
+        for (const b of recs) if (b[3] === 4) hi = (b[4] << 8 | b[5]) * 65536; else if (b[3] === 0) r.set(b.subarray(4, 4 + b[0]), hi + (b[1] << 8 | b[2]));
+        useRom(r, name); continue;
+      }
+      const img = new Uint8Array(65536); let end = 0;
+      for (const b of recs) if (b[3] === 0) { const a = b[1] << 8 | b[2]; if (a < 0x100) throw new Error(name + ' has code below 0100, so it is not a CP/M program'); img.set(b.subarray(4, 4 + b[0]), a); end = Math.max(end, a + b[0]); }
+      data = img.slice(0x100, end); name = name.replace(/\.\w+$/, '.COM');
+    } else if (/\.(asm|txt|bas|sub|inc)$/i.test(name)) {
+      const t = new TextDecoder('latin1').decode(data).replace(/\r?\n/g, '\r\n'); data = Uint8Array.from(t + '\x1a', c => c.charCodeAt(0) & 255);
+    }
+    if (data.length > 0xE300 && /\.com$/i.test(name)) throw new Error(name + ' is too big for the CP/M program area');
+    last = nova.writeFile(name, data); say(last + ' saved to A:');
+  } catch (e) { say(e.message); }
+  if (last) { runCmd(last); saveDisk(); focus(); }
+}
+$('file').onchange = e => { loadFiles([...e.target.files]); e.target.value = ''; };
+for (const ev of ['dragover', 'dragenter']) addEventListener(ev, e => { e.preventDefault(); $('tv').classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('tv').classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); $('tv').classList.remove('over'); loadFiles([...e.dataTransfer.files]); });
+for (const p of programs) {
+  const b = document.createElement('button'); b.textContent = p.name; $('programsRow').append(b);
+  b.onclick = () => {
+    try { runCmd(nova.writeFile(p.file, b64(p.data))); saveDisk(); say(p.name + ': ' + p.about); } catch (e) { say(e.message); }
+    focus(); wantSound();
+  };
+}
+let fkey = '';
+function listFiles() {
+  const l = nova.listA(), k = JSON.stringify(l); if (k === fkey) return; fkey = k;
+  $('files').replaceChildren(...l.map(f => {
+    const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
+    b.textContent = f.name; b.title = /\.COM$/.test(f.name) ? 'Run' : 'Show in DIR'; b.onclick = () => { runCmd(f.name); focus(); };
+    s.textContent = (f.size / 1024).toFixed(1) + ' KB'; li.append(b, s); return li;
+  }));
+  if (!l.length) { const li = document.createElement('li'); li.textContent = 'No files yet'; $('files').append(li); }
+}
+let sure = 0;
+$('fmt').onclick = () => {
+  if (Date.now() - sure > 4000) { sure = Date.now(); $('fmt').textContent = 'Erase everything?'; setTimeout(() => { $('fmt').textContent = 'Format A:'; }, 4000); return; }
+  sure = 0; $('fmt').textContent = 'Format A:'; nova.formatA(); say('A: formatted'); restart(); saveDisk();
+};
+
+// --- Machine controls --------------------------------------------------------
+let paused = false;
+function setPause(p) { paused = p; $('pause').setAttribute('aria-pressed', p); $('pause').textContent = p ? 'Paused' : 'Pause'; hint(); if (p) debug(); }
+function resume() { if (paused) setPause(false); }
+function hint() {
+  const f = document.activeElement === cv || document.activeElement === $('soft');
+  $('hintT').textContent = paused ? 'Paused' : matchMedia('(pointer:coarse)').matches ? 'Tap the screen to type' : 'Click the screen to type';
+  $('hint').hidden = f && !paused;
+}
+$('pause').onclick = () => setPause(!paused);
+$('reset').onclick = () => { restart(); focus(); };
+$('mon').onclick = () => { resume(); chord('ControlLeft', 'AltLeft', 'Home'); focus(); };
+$('mup').onclick = () => { resume(); chord('ControlLeft', 'AltLeft', 'PageUp'); focus(); };
+$('mdn').onclick = () => { resume(); chord('ControlLeft', 'AltLeft', 'PageDown'); focus(); };
+$('full').onclick = () => { try { const p = $('tv').requestFullscreen(); if (p) p.catch(() => say('Full screen is not available here')); } catch (e) { say('Full screen is not available here'); } focus(); };
+$('stock').onclick = () => { own = null; applyRom(); restart(); say('Built-in ROM. Machine restarted.'); focus(); };
+$('over').onchange = () => { shown = -1; draw(); };
+
+// --- Debugger ----------------------------------------------------------------
+const num = s => /^[0-9a-f]{1,4}$/i.test(s.trim()) ? parseInt(s, 16) : -1;
+function debug() {
+  const r = nova.regs(), B = r.cpu << 16, rd = a => nova.ram[B | a & 65535], f = r.f;
+  const fl = (f & 0x40 ? 'S' : '-') + (f & 0x20 ? 'Z' : '-') + (f & 8 ? 'H' : '-') + (f & 0x10 ? 'P' : '-') + (f & 0x80 ? 'C' : '-');
+  $('regs').textContent = `PC ${hex(r.pc, 4)}  SP ${hex(r.sp, 4)}  A ${hex(r.a, 2)}  ${fl}\nBC ${hex(r.bc, 4)}  DE ${hex(r.de, 4)}  HL ${hex(r.hl, 4)}  ${r.live ? 'running' : 'waiting'}`;
+  let pc = r.pc, o = [];
+  for (let i = 0; i < 8; i++) { const [t, n] = disasm(rd, pc); o.push((i ? '  ' : '> ') + hex(pc, 4) + '  ' + [0, 1, 2].map(k => k < n ? hex(rd(pc + k), 2) : '  ').join(' ') + '  ' + t); pc = pc + n & 65535; }
+  $('code').textContent = o.join('\n');
+  memory();
+}
+function memory() {
+  const b = $('bank').value << 16; let a = num($('addr').value); if (a < 0) return; a &= 0xFFF0; const o = [];
+  for (let y = 0; y < 16; y++) {
+    let h = '', c = '';
+    for (let x = 0; x < 16; x++) { const v = nova.ram[b | a + y * 16 + x & 65535]; h += hex(v, 2) + (x === 7 ? '  ' : ' '); c += v > 31 && v < 127 ? String.fromCharCode(v) : '.'; }
+    o.push(hex(a + y * 16 & 65535, 4) + '  ' + h + ' ' + c);
+  }
+  $('mem').textContent = o.join('\n');
+}
+$('cpu').onchange = () => { nova.cpu = +$('cpu').value; $('bank').value = $('cpu').value; debug(); };
+$('step').onclick = () => { setPause(true); nova.step(); nova.run(nova.cyc + nova.HZ); shown = -1; draw(); debug(); };
+$('go').onclick = () => { nova.breakpoint = $('bp').value.trim() ? num($('bp').value) : -1; resume(); focus(); };
+$('bp').onchange = () => { nova.breakpoint = num($('bp').value); };
+$('bank').onchange = $('addr').oninput = memory;
+const page = d => { const a = num($('addr').value); if (a >= 0) { $('addr').value = hex(a + d & 65535, 4); memory(); } };
+$('mprev').onclick = () => page(-256); $('mnext').onclick = () => page(256);
+
+// --- Serial ------------------------------------------------------------------
+let serT = '';
+nova.onSerial = b => { if (b === 8) serT = serT.slice(0, -1); else if (b === 10 || b === 9 || b > 31 && b < 127) serT += String.fromCharCode(b); };
+let serS = null;
+function serial() { if (serT === serS) return; if (serT.length > 20000) serT = serT.slice(-16000); serS = serT; const p = $('ser'), end = p.scrollTop + p.clientHeight > p.scrollHeight - 30; p.textContent = serT; if (end) p.scrollTop = p.scrollHeight; }
+$('serF').onsubmit = e => { e.preventDefault(); for (const c of $('serI').value + '\r') nova.serial(c.charCodeAt(0)); $('serI').value = ''; };
+$('serC').onclick = () => { serT = ''; };
+
+// --- Main loop ---------------------------------------------------------------
+let last = 0, tick = 0, booted = false, mCyc = 0, mT = 0, mF = 0;
+function run(cycles) {                   // in slices, so typed text and prompts are seen in time
+  const end = nova.cyc + cycles, t0 = performance.now(), quick = job;
+  while (nova.cyc < end) {
+    nova.run(Math.min(end, nova.cyc + 40000));
+    if (nova.stopped) { setPause(true); return; }
+    pumpScript();
+    if (job && job.cmd && nova.cyc > job.at && nova.atPrompt()) {
+      const p = programs.find(p => p.file === job.cmd.trim() + '.COM');
+      typeText(job.cmd); job = { at: nova.cyc, seq: nova.mode.seq, own: 0, loads: p && p.loads };
+    } else if (job && job.warm) {        // it unpacks behind its first page (rows 80-159): stay fast until the title (rows 0-79)
+      const v = nova.ram[0xB0FF];
+      if (v === 79) job.warm = 2;
+      if (job.warm === 2 && v === 255 || nova.cyc > job.at + nova.HZ * 25) { job = null; if (quick) return; }
+    } else if (job && job.loads && nova.mode.seq !== job.seq) {
+      job = job.loads === 'title' ? { at: nova.cyc, warm: 1 } : null; if (!job && quick) return;
+    } else if (job && !job.cmd) {        // loading: stay fast until the program is really running
+      const c = (nova.native.E & 7) === 3 ? 0xFF : 0xF3, pc = nova.ram[0xFA00 | c] << 8 | nova.ram[0xFB00 | c];
+      if (pc >= 0x100 && pc < 0xE400 && nova.cyc > job.at + nova.HZ * .6) job.own++;
+      if (nova.mode.seq !== job.seq || job.own > 4 && !job.loads || nova.cyc > job.at + nova.HZ * 30 || nova.cyc > job.at + nova.HZ && nova.atPrompt()) { job = null; if (quick) return; }
+    }
+    if (performance.now() - t0 > 40) return;                         // slow computer: fall behind, don't hang
+  }
+}
+function loop(t) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(100, t - last || 16); last = t;
+  const speed = +$('speed').value, hurry = job && job.at !== undefined;
+  if (!paused) {
+    run(dt / 1000 * nova.HZ * (hurry ? 40 : speed));                 // boot fast when a program is waiting
+    pumpSound(hurry ? 0 : speed);
+  }
+  draw();
+  if (++tick % 15 === 0) { listFiles(); serial(); if (!paused && $('regs').getBoundingClientRect().top < innerHeight) debug(); }
+  if (t - mT > 1000) {
+    const m = nova.mode, x = nova.timing, sp = (nova.cyc - mCyc) / nova.HZ / ((t - mT) / 1000); mCyc = nova.cyc; mT = t;
+    $('stat').textContent = `Mode ${m.n}: ${m.vdac && !m.text ? m.w * 2 : m.w}×${m.h} ${m.text ? 'text' : m.vdac ? '8 colors' : '256 colors'}, ${x.hz.toFixed(1)} Hz, ${(x.lineHz / 1000).toFixed(1)} kHz${paused ? ', paused' : ', ' + Math.round(sp * 100) + '% speed'}`;
+  }
+}
+(async () => {
+  let d = null; try { d = await idb('readonly', s => s.get('disk')); } catch (e) { /* storage blocked */ }
+  if (d && d.length === 0x40000) nova.ram.set(d, DISK);
+  if (!nova.formatted()) nova.formatA();
+  nova.reset(); booted = true; hint(); listFiles(); debug();
+  focus(); hint();
+  requestAnimationFrame(loop);
+})();
+}
+</script>
+</body>
+</html>
