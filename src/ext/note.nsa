@@ -49,12 +49,12 @@ LD PC, $EXIT74
 $ESC9                     # overload NOTE0 to set WAVE3 level when no ADSR
 LD HL, $SWAP$NULL
 LD Y, $AREG
-FNFH DZ, NA               # A=wave,old level
+FNFH DZ, NA               # A=new level,-
 LDZ Y, $WAVE3
-FNH DZ, HL                # H=new level
+FNH DZ, HL                # HL=wave,old level
 #20
-MVH A, NA                 # A=wave,new level
-LD HL, $SWAP$NULL
+MVH A, NA                 # A=new level,wave
+LD HL, $IDEN$NULL
 FNH AZ, HLD               # new level,wave->WAVE3
 NOP
 NOP

@@ -137,7 +137,7 @@ To start, write the mode to port 0A, then the last row to port 0C, then the firs
 | DD 1C | SAA | | Sexagesimal adjust, like DAA for minutes and seconds |
 | DD 40 to 43 | VOICE | | Wave A and envelope BCDE for voice 0 to 3 |
 | DD 44 to 47 | GATE | | Voice 0 to 3 off |
-| DD 48 | LEVEL | | Level of voice 3 from the lower half of A, for audio modes without envelope. At the moment it leaves level and wave exchanged in the register |
+| DD 48 | LEVEL | | Level of voice 3 from the lower half of A, for audio modes without envelope |
 | DD 49 to 4B | NOTE | | MIDI note A for voice 1 to 3 |
 | DD 4C to 4F | GATE | | Voice 0 to 3 on |
 | DD 50 | GLYPH | | A = row B of character C in the font |
