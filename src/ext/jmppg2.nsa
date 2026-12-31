@@ -1,0 +1,65 @@
+# Jump page 2 for extended dispatch, 2 cycles
+# Start of the block instructions: set up the first row or column
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE JMPPG2_PG
+
+#assume A=inst
+LD HL, $IDEN$EXTPC
+FNDL A, PC                # fork within jump page
+#34
+
+
+# FILL goes down the columns
+ADDR 0x04
+LD Y, $INST
+FNFH AZ, ND               # inst -> cache
+LD Y, $HREG
+FNFH DZ, NA
+#44
+LD Y, $TMPH
+FNFH AZ, ND               # TMPH = row
+LD Y, $BREG
+FNFH DZ, NA
+#54
+LD Y, $TMPL
+FNFH AZ, ND               # TMPL = rows left
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#76
+LDZ Y, $INST
+FNH DZ, HL                # HL = inst cache
+LD Y, $VMS                # set Y = $VMS on exit
+DISHL DZ, PGA             # jump to next VMC
+#86
+
+
+# BLIT, SPRITE and GRAB go along the rows
+ADDR 0x50
+LD Y, $INST
+FNFH AZ, ND               # inst -> cache
+LD Y, $LREG
+FNFH DZ, NA
+#44
+LD Y, $TMPH
+FNFH AZ, ND               # TMPH = column
+LD Y, $CREG
+FNFH DZ, NA
+#54
+LD Y, $TMPL
+FNFH AZ, ND               # TMPL = columns left
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#76
+LDZ Y, $INST
+FNH DZ, HL                # HL = inst cache
+LD Y, $VMS                # set Y = $VMS on exit
+DISHL DZ, PGA             # jump to next VMC
+#86

@@ -18,6 +18,8 @@ $RECRECV_PG    0x0F # ED0C
 # Jump page for ext instr
 $JMPPG0_PG     0x10
 $JMPPG1_PG     0x11
+$JMPPG2_PG     0x12 # ED55-ED58
+$JMPPG3_PG     0x13 # FD52-FD53
 
 # 0x18-0x1F: os/kernel looped
 $SERSEND_PG    0x18 # DD10
@@ -44,6 +46,14 @@ $VOICE_PG      0x30 # DD40-DD43
 $NOTE_PG       0x31 # DD48-DD4B
 $GATE_PG       0x32 # DD44-DD47,DD4C-DD4F
 $GLYPH_PG      0x33 # DD50
+$XID_PG        0x34 # DD51
+$MUL_PG        0x35 # FD52
+$MULS_PG       0x36 # FD53
+$SIN_PG        0x37 # DD54
+$FILL_PG       0x38 # ED55
+$BLIT_PG       0x39 # ED56
+$SPRITE_PG     0x3A # ED57
+$GRAB_PG       0x3B # ED58
 
 # 0x40-7F: user reserved (64) DD80-FF (128)
 

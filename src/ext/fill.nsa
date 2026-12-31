@@ -1,0 +1,179 @@
+# Fill: Acc color, video [HL] = top left, B rows, C columns (started by ED55)
+# TMPH: row, TMPL: rows left in this column. Up to 8 bytes per step
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE FILL_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0xF8              # -8
+LD Y, $TMPL
+ADDHL DZ, ND              # count-8
+#13
+AFHL A, NA                # carry if count >= 8
+LDP PC, $LESS19
+LD HL, $IDEN$IDEN
+LD Y, $LREG
+FNFL DZ, X                # X = column
+#25
+LD Y, $AREG
+FNFH DZ, NA               # A = color
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row
+#35
+FNFH A, ND                # color -> [Y,X]
+LD HL, $1
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row+1
+#45
+FNFH A, ND
+LD HL, $2
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row+2
+#55
+FNFH A, ND
+LD HL, $3
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row+3
+#65
+FNFH A, ND
+LD HL, $4
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row+4
+#75
+FNFH A, ND
+LD HL, $5
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row+5
+#85
+FNFH A, ND
+LD HL, $6
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row+6
+#95
+FNFH A, ND
+LD HL, $7
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row+7
+#105
+FNFH A, ND
+LD HL, $8
+LD Y, $TMPH
+ADDHL DZ, ND              # row+8
+#116
+MVHL A, NA                # NOP
+NOP
+#121
+LD HL, $FILL_INST         # more
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+$LESS19                   #19 - fewer than 8 rows left
+LD HL, $IDEN$IDEN
+LD Y, $LREG
+FNFL DZ, X                # X = column
+LD HL, $7
+LD Y, $TMPL
+#30
+ADDHL DZ, ND              # count-1
+LDN PC, $DONE0            # column finished
+LD HL, $0
+LD Y, $AREG
+FNFH DZ, NA               # A = color
+#42
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row+0
+FNFH A, ND
+LDZ HL, $DEC$NULL
+#52
+LDZ Y, $TMPL
+FNH DZ, HLD               # count-1
+LDN PC, $DONE1            # column finished
+LD HL, $1
+LD Y, $AREG
+FNFH DZ, NA               # A = color
+#64
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row+1
+FNFH A, ND
+LDZ HL, $DEC$NULL
+#74
+LDZ Y, $TMPL
+FNH DZ, HLD               # count-1
+LDN PC, $DONE2            # column finished
+LD HL, $2
+LD Y, $AREG
+FNFH DZ, NA               # A = color
+#86
+LD Y, $TMPH
+ADDL DZ, Y                # Y = row+2
+FNFH A, ND
+LD HL, $3
+#96
+LD Y, $TMPH
+ADDHL DZ, ND              # row+3
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#121
+LD HL, $FILL_INST
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+#36
+$DONE0                    #36
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#58
+$DONE1                    #58
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#80
+$DONE2                    #80
+NOP
+NOP
+#82
+LDZ HL, $INC$NULL
+LDZ Y, $LREG
+FNH DZ, HLD               # next column
+LD HL, $IDEN$NULL
+LD Y, $HREG
+#92
+FNFH DZ, NA
+LD Y, $TMPH
+FNFH AZ, ND               # row = H
+LD Y, $BREG
+#102
+FNFH DZ, NA
+LD Y, $TMPL
+FNFH AZ, ND               # rows left = B
+LDZ HL, $DEC$NULL
+#112
+LDZ Y, $CREG
+FNH DZ, HLD               # columns-1
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDP HL, $FETCH            # done
+LDN HL, $FILL_INST        # more
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

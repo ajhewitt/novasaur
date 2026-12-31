@@ -1,0 +1,50 @@
+# Multiply, second part: HL = D*E unsigned (started by FD52)
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE MUL_PG
+
+# assume: Y = $VMS
+LD HL, $INC2$NULL
+FNFH DZ, ND               # inc state
+LD HL, $IDEN$NULL
+LDZ Y, $TMPH
+FNH DZ, HL                # HL = dh*el
+#11
+LD Y, $TMPL
+ADDHL DZ, ND              # middle = dh*el + dl*eh (9 bits)
+AFHL A, NA                # carry is worth 16 in H
+#21
+LDP HL, $0
+LDN HL, $0x10
+LD Y, $HREG
+ADDHL DZ, ND
+LD HL, $IDEN$NULL
+#32
+LDZ Y, $TMPL
+FNH DZ, HL                # H nibble = middle/16
+LD Y, $HREG
+ADDH DZ, ND               # H + middle/16
+LD HL, $0x80
+#43
+LD Y, $TMPL
+MULH DZ, NA               # middle*8
+LD HL, $LSL$NULL
+FNH A, HL                 # middle*16
+LD Y, $LREG
+#54
+ADDHL DZ, ND              # L + middle*16
+AFHL A, NA                # carry?
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+#65
+LDZ Y, $HREG
+FNH DZ, HLD               # H + carry
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#78
+LD HL, $FETCH
+LD Y, $VMS                # set Y = $VMS on exit
+DISHL DZ, PGA             # jump to next VMC
+#86
