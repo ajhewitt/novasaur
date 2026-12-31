@@ -1,0 +1,195 @@
+# 3D view: u * ray. Points: angle to the view
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VEYE2_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LDZ Y, $E_PH
+FNH DZ, PC                # which round? The cell holds the address + 1
+#9
+
+ADDR 0x07
+$P3                    #9 - angle to the view
+LD HL, $LSR$NULL
+LDZ Y, $DREG
+FNH DZ, HL
+LD Y, $BREG
+XORHL DZ, ND              # bits 5-7: octant from the signs of x and y
+#21
+LD HL, $0
+LDZ Y, $P_SW
+FNH DZ, YA
+LDP HL, $0x20
+LDN HL, $0
+LD Y, $BREG
+#32
+XORHL DZ, NA
+LD HL, $0xE0
+LD Y, $P_OC
+ANDHL AZ, ND              # octant * 32
+#44
+LD HL, $0x40
+MULH A, NA
+LDP HL, $IDEN$NULL
+LDN HL, $1COM$NULL
+LD Y, $P_AL
+#54
+FNFH DZ, ND               # odd octants count backwards
+LD HL, $0
+LDZ Y, $E_NANG
+FNH DZ, HL
+LD Y, $P_OC
+#65
+ADDHL DZ, ND              # - direction of the view + 32
+LD HL, $8
+LD Y, $P_AL
+DIVL DZ, HL
+#76
+ADDHL A, NA               # angle to the left edge, 64 = 90 degrees
+LDN PC, $SIDE
+LD HL, $LSL$NULL
+FNH A, HLA
+LDN PC, $SIDE2
+#86
+LD HL, $0x40
+LD Y, $P_OC
+MULH DZ, NA
+LD HL, $LSR$NULL
+LDZ Y, $P_AL
+#97
+FNH DZ, HL
+LD Y, $P_IX
+ADDHL AZ, ND              # the same with two bits more
+LD PC, $REST_P3
+#107
+
+ADDR 0x58
+$E2                    #9 - floor, column
+LD HL, $7
+LD Y, $LREG
+ADDL DZ, X                # X = L+7
+LDZ Y, $HREG
+FNH DZ, Y
+#20
+FNFH M, NA                # color of the floor
+LD Y, $V_FLOOR
+FNFH AZ, ND
+LD HL, $1COM$NULL
+#30
+LDZ Y, $E_ANG
+FNH DZ, YA
+LD HL, $0x21
+LD Y, $E_NANG
+ADDHL AZ, ND              # 32 - direction
+#42
+LD HL, $5
+LD Y, $V_COL
+MVHL AZ, ND               # the view starts at column 5
+LDZ HL, $DEC$NULL
+#52
+LDZ Y, $VMS
+FNH DZ, HLD               # one cycle not needed
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#62
+LD PC, $END3
+
+ADDR 0x84
+# all ends: cycles counted back from the last one
+$END4
+NOP
+#107
+$END3
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#117
+$END1
+MVHL A, NA                # NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x94
+$SIDE                     #82
+MVHL A, NA                # NOP
+NOP
+#87
+$SIDE2                    # not in the picture, A is still 0
+LD HL, $0xF8              # no longer an extended instruction
+LD Y, $VMS
+ADDHL DZ, ND
+NOP
+#96
+LD PG, $PREFETCH_PG       # time to fetch
+#98
+
+ADDR 0xA3
+$REST_P3
+LD HL, $VP4_INST
+LD Y, $INST
+MVHL AZ, ND
+LD PC, $END1
+#117
+
+ADDR 0xAE
+$E8                    #9 - uy * -a
+LD HL, $INC$NULL
+LDZ Y, $V_NAH
+FNH DZ, HL
+LD Y, $E_UYL
+MULH DZ, NA
+#20
+MULL DZ, HL
+ADDH A, NA
+LD HL, $SWAP$NULL
+LDZ Y, $V_NAL
+#30
+FNH DZ, HL
+LD Y, $E_UYH
+MULL DZ, HL
+ADDH A, NA
+#40
+LD HL, $INC$NULL
+LDZ Y, $V_NAH
+FNH DZ, HL
+LD Y, $E_UYH
+MULL DZ, HL
+#51
+LD Y, $E_M2
+ADDHL AZ, ND              # the middle: 16 * 16
+AFHL A, NA                # carry?
+#61
+LDP HL, $0
+LDN HL, $0x10
+LD Y, $E_H2
+MVHL AZ, ND
+LD HL, $0
+#72
+LDZ Y, $E_M2
+FNH DZ, HL
+LD Y, $E_H2
+ADDH DZ, ND
+LD HL, $INC$NULL
+#83
+LDZ Y, $V_NAH
+FNH DZ, HL
+LD Y, $E_UYH
+MULH DZ, HLA
+LD Y, $E_H2
+#94
+ADDHL DZ, ND              # u * ray / 256
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#104
+LD PC, $END4

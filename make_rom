@@ -8,8 +8,9 @@
 echo "Assemble Firmware"
 echo ":020000040000FA" > build/output/rom.hex
 
-for f in src/sys src/hal src/intel src/ext
+for f in src/sys src/hal src/intel src/ext src/user
 do
+  [ -d $f ] || continue      # src/user may be empty
   echo $f
   build/asm_hex.rb $f >> build/output/rom.hex
 done

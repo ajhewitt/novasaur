@@ -1,0 +1,163 @@
+# 3D view: the x lines, step from column to column
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VEYE4_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LDZ Y, $E_PH
+FNH DZ, PC                # which round? The cell holds the address + 1
+#9
+
+ADDR 0x07
+# all ends: cycles counted back from the last one
+$END2
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x21
+$REST_E4
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x2D
+$NONE                     #32
+LD HL, $0xFE
+LD Y, $VMS
+ADDHL DZ, ND              # VMS-2
+NOP
+#41
+LD PG, $FETCH1_PG         # cycle available, goto fetch
+#43
+
+ADDR 0x36
+$REST_E10
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+LD PC, $END2
+
+ADDR 0x58
+$E4                    #9 - x: own column, distance to the next line
+LD HL, $0
+LD Y, $E_XT
+ADDL DZ, X
+LD Y, $R_N_PAGE
+FNFH M, NA
+#21
+LD Y, $BREG
+FNFH AZ, ND               # columns
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDP PC, $NONE             # no second part
+#31
+LD HL, $0
+LD Y, $R_SIGN_PAGE
+FNFH M, NA
+LDZ Y, $E_TURN
+FNH DZ, HL
+#42
+LD Y, $E_SG
+XORHL AZ, ND              # bit 7: looking left, bit 6: looking up
+LDP HL, $0x7F
+LDN HL, $0x40
+LD Y, $E_NXC
+#53
+XORHL DZ, NA
+LD HL, $0
+LD Y, $V_PX
+FNFH AZ, ND               # own map column
+#64
+LD Y, $V_MX
+FNFH AZ, ND
+LD Y, $E_DX
+FNFH AZ, ND
+#74
+LDZ Y, $E_SG
+FNH DZ, YA
+LDP HL, $INC$NULL
+LDN HL, $1COM$NULL
+LD Y, $E_NXF
+FNFH DZ, NA
+#86
+LD HL, $0
+LD Y, $E_UX
+FNFH AZ, ND               # distance to the next line
+LD HL, $2COM$NULL
+FNH A, HLA
+#97
+LD HL, $0x80
+DIVH A, NA
+LD HL, $0xA0
+LD Y, $E_PGX
+ADDHL AZ, ND              # page of the distance table
+#110
+LD PC, $REST_E4
+
+ADDR 0xAE
+$E10                    #9 - u * half the step
+LD HL, $0
+LD Y, $E_XT
+ADDL DZ, X
+LD Y, $R_DB2_PAGE
+FNFH M, HLA
+#21
+LD Y, $E_UXH
+MULH DZ, NA
+MULL DZ, HL
+ADDH A, NA
+#32
+LD HL, $NULL$SWAP
+LD Y, $R_DB2_PAGE
+FNFL M, HL                # nibbles swapped
+LD Y, $E_UXL
+MULL DZ, HL
+#44
+ADDH A, NA                # u * half the step
+LD HL, $0
+LD Y, $V_DDL
+FNFH AZ, ND
+#54
+LDZ Y, $V_DBH
+FNH DZ, YA
+LDP HL, $INC$NULL
+LDN HL, $1COM$NULL
+LD Y, $V_DDL
+FNFH DZ, ND               # with its sign
+#66
+LD HL, $0
+LD Y, $R_DA2_PAGE
+FNFH M, HLA
+LD Y, $E_UYH
+MULH DZ, NA
+#78
+MULL DZ, HL
+ADDH A, NA
+LD HL, $NULL$SWAP
+LD Y, $R_DA2_PAGE
+#88
+FNFL M, HL                # nibbles swapped
+LD Y, $E_UYL
+MULL DZ, HL
+ADDH A, NA                # u * half the step
+#99
+LD HL, $0
+LD Y, $E_H2
+FNFH AZ, ND
+LD PC, $REST_E10

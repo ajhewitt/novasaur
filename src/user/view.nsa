@@ -1,0 +1,203 @@
+# 3D view: start, next column
+#
+# VIEW (DDC2): HL = parameter block, L = 0. B = columns to draw, 1 to 128.
+# Draws the next B columns of a view 56 rows high: textured walls, floor, ceiling.
+# The first call copies the block to the zero page and leaves L = 19. With that HL
+# the next call goes on where the last one stopped. All other registers are kept.
+# For game mode: rows 00-57 of the zero page are not saved in a context switch. Only the
+# kernel can use it, because the block says where in video memory to draw.
+#
+# A ray goes in direction (a,b), as magnitudes in 8.8. A block covers columns where
+# both keep their sign. da, db: change per column. ux, uy: distance from the eye to
+# the next x line and y line in 1/256 cell, 1 to 255. D = (ux*b - uy*a)/256 tells
+# which line the ray meets first, the x line if D is negative.
+#
+#  0- 1  FEFF - a + da       (all values for the column before the first,
+#  2- 3  -da                  low byte first)
+#  4- 5  b - db
+#  6- 7  db
+#  8-10  D - step of D       24 bits
+# 11-12  step of D           (ux*db - uy*da)/256
+# 13     own map column      80 + x, looking left BF - x
+# 14     own map page - 1    7F + y, looking up BE - y
+# 15     screen column - 1
+# 16-18  10 9A 9B: rows 0-55 of video memory. 80 9C 9D: rows 80-135
+# 19-20  color of the ceiling and the floor at the edge of the picture
+# 21     FF
+# 22-23  same as 13-14
+#
+# Row B2 of video memory keeps the size of the wall in every column (for VSPR).
+#
+# Program memory:
+# 80-BF  columns 00-7F  colors of one wall piece: texture * 16 + place. Textures
+#                       4-7 are for y lines, so they can be darker
+#        columns 80-BF  map, 32x32 cells and its three mirror images (63 - x, 63 - y).
+#                       Below 80 is open, a wall is C0 + 4 * texture, + 2 where only
+#                       one axis is mirrored. Walls must enclose the map
+#        columns C0-FF  80-9D: color page of each piece for every wall size,
+#                       A0-BF: log of the distance to each grid line
+# C0-CF  place on the wall -> column of the color page.  D0  log height -> wall size
+# Video memory B0, B1: before each part, 32 bytes of the distance rows for ux and uy,
+# from [A0 + (256 - u)/8][C0] to the columns that 13 and 14 name
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VIEW_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x02
+$VIEW                    #6 - start, load the parameter block
+LD HL, $INC2$NULL
+FNFH DZ, ND               # inc state
+LD HL, $0xE8
+LD Y, $LREG
+ADDHL DZ, NA
+AFHL A, NA                # carry: L >= 18, loaded. Nothing but rows 00-19 may be written here
+#23
+LDN PC, $LOADED
+LD HL, $0
+LD Y, $LREG
+ADDL DZ, X                # X = offset+0
+LDZ Y, $HREG
+#33
+FNH DZ, Y
+FNFH M, NA
+LD Y, $LREG
+ADDL DZ, Y
+#43
+FNFH AZ, ND               # block -> zero page, same offset
+LD HL, $1
+LD Y, $LREG
+ADDL DZ, X                # X = offset+1
+#53
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH M, NA
+LD Y, $LREG
+ADDL DZ, Y
+#65
+FNFH AZ, ND               # block -> zero page, same offset
+LD HL, $2
+LD Y, $LREG
+ADDHL DZ, ND              # L+2
+#76
+NOP
+NOP
+#78
+LD HL, $VIEW_INST         # more
+LD Y, $VMS
+DISHL DZ, PGA
+#86
+
+ADDR 0x40
+$LOADED
+LD HL, $REVERSE$NULL
+LDZ Y, $LREG
+FNH DZ, HLA
+LDN PC, $GOON             # L = 19: go on with B more columns
+LDZ HL, $INC$NULL
+LDZ Y, $LREG
+#36
+FNH DZ, HLD               # L = 19
+LD HL, $VRAY_INST
+LD Y, $INST
+MVHL AZ, ND
+#46
+LD HL, $1COM$NULL         # -B-1: the first ray counts too
+LDZ Y, $BREG
+FNH DZ, YA
+LD PC, $COUNT
+#54
+
+ADDR 0x5A
+$DONE
+LD HL, $FETCH
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43
+
+ADDR 0x66
+$GOON
+LD HL, $0
+LDZ Y, $V_D0S
+FNH DZ, YA                # the next ray is ready
+LDP HL, $VDDY_INST
+LDN HL, $VDDX_INST
+LD Y, $INST
+#44
+MVHL AZ, ND
+LD HL, $2COM$NULL         # -B
+LDZ Y, $BREG
+FNH DZ, YA
+#54
+
+$COUNT
+LD HL, $0
+LD Y, $V_CNT
+FNFH AZ, ND
+LD HL, $KERN?$NULL
+#63
+LDZ Y, $EO
+FNH DZ, HLA               # A=0 if kern
+LDN PC, $DENY69           # the block says where to draw: only for the kernel
+LD HL, $0
+#70
+LDZ Y, $INST
+FNH DZ, HL
+MVHL A, NA                # NOP
+NOP
+NOP
+#80
+LD Y, $VMS
+DISHL DZ, PGA
+#86
+
+ADDR 0x92
+$VCOL                    #6 - next column
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD Y, $V_COL
+FNFH DZ, ND               # next column
+#16
+LD Y, $V_CNT
+FNFH DZ, ND
+LDP PC, $DONE
+LD HL, $0
+LDZ Y, $V_D0S
+#26
+FNH DZ, YA                # which grid line comes first?
+LDP HL, $VDDY_INST
+LDN HL, $VDDX_INST
+LD Y, $INST
+MVHL AZ, ND
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43
+
+ADDR 0xB2
+$DENY69                   #69
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#78
+LD HL, $FETCH
+LD Y, $VMS
+DISHL DZ, PGA
+#86
+
+ADDR 0xC2                 #4
+LD PC, $VIEW
+#6
+
+ADDR 0xD6                 #4
+LD PC, $VCOL
+#6

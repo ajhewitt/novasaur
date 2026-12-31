@@ -1,0 +1,147 @@
+# Scaled sprites: which row of the picture for each piece of the screen. Pieces 0-25 come from the
+# table for this size, 26-39 are a mirror of them, counted from the other end of the picture
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRU0_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x21                 #4
+LD PC, $VSU1
+#6
+
+ADDR 0x23                 #4
+LD PC, $VSU3
+#6
+
+ADDR 0x25
+$VSU1                     #6 - pieces 0-4 and 37-39
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $AREG
+ADDL DZ, X                # X = size
+#16
+LD HL, $0x00
+LD Y, $DREG
+ADDL DZ, Y
+FNFH M, NA
+#26
+LD Y, $0x20
+FNFH AZ, ND               # page of piece 0
+LD HL, $0x1F
+LD Y, $0x47
+XORHL AZ, ND              # page of piece 39
+#39
+LD HL, $0x01
+LD Y, $DREG
+ADDL DZ, Y
+FNFH M, NA
+#49
+LD Y, $0x21
+FNFH AZ, ND               # page of piece 1
+LD HL, $0x1F
+LD Y, $0x46
+XORHL AZ, ND              # page of piece 38
+#62
+LD HL, $0x02
+LD Y, $DREG
+ADDL DZ, Y
+FNFH M, NA
+#72
+LD Y, $0x22
+FNFH AZ, ND               # page of piece 2
+LD HL, $0x03
+LD Y, $DREG
+ADDL DZ, Y
+#84
+FNFH M, NA
+LD Y, $0x23
+FNFH AZ, ND               # page of piece 3
+LD HL, $0x1F
+#94
+LD Y, $0x45
+XORHL AZ, ND              # page of piece 37
+LD HL, $0x04
+LD Y, $DREG
+#104
+ADDL DZ, Y
+FNFH M, NA
+LD Y, $0x24
+FNFH AZ, ND               # page of piece 4
+#115
+NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+$VSU3                     #6 - pieces 10-13, 15 and 31-33
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $AREG
+ADDL DZ, X                # X = size
+#16
+LD HL, $0x0A
+LD Y, $DREG
+ADDL DZ, Y
+FNFH M, NA
+#26
+LD Y, $0x2A
+FNFH AZ, ND               # page of piece 10
+LD HL, $0x0B
+LD Y, $DREG
+ADDL DZ, Y
+#38
+FNFH M, NA
+LD Y, $0x2B
+FNFH AZ, ND               # page of piece 11
+LD HL, $0x1F
+#48
+LD Y, $0x41
+XORHL AZ, ND              # page of piece 33
+LD HL, $0x0C
+LD Y, $DREG
+#58
+ADDL DZ, Y
+FNFH M, NA
+LD Y, $0x2C
+FNFH AZ, ND               # page of piece 12
+#69
+LD HL, $0x0D
+LD Y, $DREG
+ADDL DZ, Y
+FNFH M, NA
+#79
+LD Y, $0x2D
+FNFH AZ, ND               # page of piece 13
+LD HL, $0x1F
+LD Y, $0x40
+XORHL AZ, ND              # page of piece 32
+#92
+LD HL, $0x0F
+LD Y, $DREG
+ADDL DZ, Y
+FNFH M, NA
+#102
+LD Y, $0x2F
+FNFH AZ, ND               # page of piece 15
+LD HL, $0x1F
+LD Y, $0x3F
+XORHL AZ, ND              # page of piece 31
+#115
+NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+LD Y, $VMS
+DISHL DZ, PGA
+#129

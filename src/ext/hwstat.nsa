@@ -1,0 +1,51 @@
+# Hardware status -> accumulator (with fetch), see $HWSTAT in zpage.nsa
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE HWSTAT_PG
+
+# assume: Y = $VMS
+LD HL, $INCCYC$FORK1      # INC has the same number as INCCYC
+FNEH DZ, ND               # inc state, clear ext flag
+LD Y, $PCL
+FNFH DZ, XD               # X,PCL = PCL+1
+FNDL A, PC                # fork on PCL
+#13
+
+ADDR 0x80                 # PCL = 0, no time left to fetch
+LDZ Y, $PCH
+FNH DZ, HLD               # PCH = PCH+1      *** inc PCH ***
+LD HL, $IDEN$NULL
+LDZ Y, $HWSTAT
+FNH DZ, YA                # A = status
+#23
+LD Y, $AREG
+FNH AZ, HLD               # A -> Acc
+LD HL, $FETCH2
+LD Y, $INST
+MVHL AZ, ND               # HL -> inst cache
+#35
+NOP
+NOP
+LD Y, $VMS                # set Y = $VMS on exit
+DISHL DZ, PGA             # jump to next VMC
+#43
+
+ADDR 0xC0                 # else
+NOP
+NOP
+LD HL, $IDEN$NULL
+LDZ Y, $HWSTAT
+FNH DZ, YA                # A = status
+#21
+LD Y, $AREG
+FNFH AZ, ND               # A -> Acc
+LDZ Y, $PCH
+FNH DZ, Y                 # Y = PCH
+#30
+FNFH M, NA                # A = [PC]
+LD Y, $INST
+FNH AZ, HLD               # A -> inst cache,HL
+LD Y, $VMS                # set Y = $VMS on exit
+DISHL DZ, PGA             # jump to next VMC
+#43

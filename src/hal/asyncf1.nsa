@@ -180,12 +180,12 @@ LD Y, $PCMPGH
 ADDHL DZ, NA          # A=PCM_PG_high - PCM_PG_low
 #52/17
 LDP PG, $PCME_PG      # output PCM if more pages
-LD HL, $0x0F
+LD HL, $ZERO?$0xF
 LD Y, $AMODE
 ANDHL DZ, ND          # clear AMODE counts
 #61/25
 LD Y, $HALTMPA
-MULH AZ, ND           # 0->byte index
+FNFH AZ, ND           # FF->byte index
 LD HL, $INC$NULL
 LDZ Y, $VMS
 #70/33

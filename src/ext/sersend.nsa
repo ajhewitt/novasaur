@@ -96,44 +96,11 @@ FNH DZ, HLD               # VMS+1
 LD PG, $FETCH1_PG         # Done in 1 cycle, fetch
 #43
 
-$EXIT44
+$EXIT44                   # buffer full
+LD HL, $0xFA              # VMS+2, clear ext flag
+LD Y, $VMS
+ADDHL DZ, ND
 NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-#50
-NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-#60
-NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-NOP
-#70
-NOP
-NOP
-NOP
-NOP
-LD HL, $INC2$NULL
-LDZ Y, $VMS               # set Y = $VMS on exit
-FNH DZ, HLD               # VMS+2
-#80
-LD HL, $FETCH
-DISHL DZ, PGA             # jump to next VMC
-#86
+#53
+LD PG, $PREFETCH_PG       # cycle available, fetch
+#55

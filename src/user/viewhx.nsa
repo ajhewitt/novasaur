@@ -1,0 +1,118 @@
+# 3D view: wall hit on an x line
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VIEWHX_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $LOGN$NULL
+LD Y, $V_NAH
+FNCH DZ, NA               # log of the ray component
+#12
+LD HL, $IDEN$NULL
+LDZ Y, $V_LA
+FNH AZ, HLD
+LD HL, $LOGN$NULL
+LD Y, $V_D
+FNCH DZ, NA               # log of what is left to the next line
+#25
+LD HL, $1COM$NULL
+FNH A, HL
+LD Y, $V_LA
+ADDHL DZ, XA              # X = log of the ratio: place on the wall
+#35
+LD HL, $0
+LDZ Y, $V_CELL
+FNH DZ, Y                 # the map cell is a page of columns
+FNFH M, NA
+LD Y, $V_TXN
+#46
+FNFH AZ, ND               # texture column
+LD Y, $V_MX
+ADDL DZ, X
+LD Y, $LNX_ROW
+#56
+FNFH D, HLA               # - log of the distance to that grid line
+LD Y, $V_LA
+ADDHL DZ, XA              # X = log of the size
+LD HL, $0
+#67
+LD Y, $HHT_PAGE
+FNFH M, HLA               # size
+LD Y, $V_HHC
+XORHL DZ, NA              # same as the last column?
+#78
+LD HL, $IDEN$FORK1
+FNDL A, PC
+#83
+
+
+ADDR 0x80                 # same size
+LDZ Y, $V_TXN
+FNH DZ, HL
+LD Y, $V_TXC
+XORHL DZ, NA              # same texture column?
+#93
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDN PC, $NEWTEX
+LD HL, $VHOME_INST
+LD Y, $INST
+MVHL AZ, ND
+#106
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+$NEWTEX
+LD HL, $0
+LDZ Y, $V_TXN
+FNH DZ, YA
+LD Y, $V_TXC
+FNFH AZ, ND
+#110
+LD HL, $VC0_INST
+LD Y, $INST
+MVHL AZ, ND
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+ADDR 0xC0                 # new size
+LDZ Y, $V_HHC
+FNH DZ, HL
+LD Y, $V_HHC
+XORHL AZ, ND              # old ^ (old ^ new)
+#93
+LD HL, $0
+LDZ Y, $V_TXN
+FNH DZ, YA
+LD Y, $V_TXC
+FNFH AZ, ND
+#104
+LD HL, $VI0_INST
+LD Y, $INST
+MVHL AZ, ND
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

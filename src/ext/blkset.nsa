@@ -1,0 +1,30 @@
+# First step of BLIT and GRAB, after the guard: sets the counters for the first row. Then their own steps go on,
+# four columns each. They want E and the column one less than the next one, and the number of steps
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE BLKSET_PG
+
+# assume: Y = $VMS, TMPH = L, TMPL = C
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD HL, $0x40
+LD Y, $TMPL
+DIVH DZ, ND               # columns/4
+#12
+LD HL, $DEC$NULL
+LD Y, $EREG
+FNFH DZ, ND               # source-1 (GRAB: destination-1)
+LD Y, $TMPH
+FNFH DZ, ND               # column-1
+#24
+LD HL, $0xD6              # inst 56 -> 2C (BLIT4), 58 -> 2E (GRAB4)
+LD Y, $INST
+ADDHL DZ, ND
+LD HL, $IDEN$NULL
+FNH A, HL                 # HL = inst
+#36
+NOP
+LD Y, $VMS
+DISHL DZ, PGA
+#43

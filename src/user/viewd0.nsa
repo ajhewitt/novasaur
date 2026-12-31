@@ -1,0 +1,147 @@
+# 3D view: draw the rows next to the horizon
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VIEWD0_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_COL
+ADDL DZ, X                # X = column on screen
+#10
+LD HL, $0
+LDZ Y, $V_BUFPC
+FNH DZ, PC                # fork on the buffer
+#16
+
+
+ADDR 0x10                 # buffer 0
+LDZ Y, $0x40
+FNH DZ, YA                # color
+LD Y, $0x1B
+FNFH A, ND
+LDZ Y, $0x41
+#27
+FNH DZ, YA                # color
+LD Y, $0x1A
+FNFH A, ND
+LDZ Y, $0x42
+FNH DZ, YA                # color
+#38
+LD Y, $0x19
+FNFH A, ND
+LDZ Y, $0x43
+FNH DZ, YA                # color
+LD Y, $0x18
+#49
+FNFH A, ND
+LDZ Y, $0x44
+FNH DZ, YA                # color
+LD Y, $0x17
+FNFH A, ND
+#61
+LDZ Y, $0x4C
+FNH DZ, YA                # color
+LD Y, $0x1C
+FNFH A, ND
+LDZ Y, $0x4D
+#72
+FNH DZ, YA                # color
+LD Y, $0x1D
+FNFH A, ND
+LDZ Y, $0x4E
+FNH DZ, YA                # color
+#83
+LD Y, $0x1E
+FNFH A, ND
+LDZ Y, $0x4F
+FNH DZ, YA                # color
+LD Y, $0x1F
+#94
+FNFH A, ND
+LDZ Y, $0x50
+FNH DZ, YA                # color
+LD Y, $0x20
+FNFH A, ND
+#106
+LDZ Y, $V_HHC
+FNH DZ, YA                # size of the wall: sprites compare theirs
+LD Y, $DEPTH_ROW
+FNFH A, ND
+NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+ADDR 0x80                 # buffer 1
+LDZ Y, $0x40
+FNH DZ, YA                # color
+LD Y, $0x6B
+FNFH A, ND
+LDZ Y, $0x41
+#27
+FNH DZ, YA                # color
+LD Y, $0x6A
+FNFH A, ND
+LDZ Y, $0x42
+FNH DZ, YA                # color
+#38
+LD Y, $0x69
+FNFH A, ND
+LDZ Y, $0x43
+FNH DZ, YA                # color
+LD Y, $0x68
+#49
+FNFH A, ND
+LDZ Y, $0x44
+FNH DZ, YA                # color
+LD Y, $0x67
+FNFH A, ND
+#61
+LDZ Y, $0x4C
+FNH DZ, YA                # color
+LD Y, $0x6C
+FNFH A, ND
+LDZ Y, $0x4D
+#72
+FNH DZ, YA                # color
+LD Y, $0x6D
+FNFH A, ND
+LDZ Y, $0x4E
+FNH DZ, YA                # color
+#83
+LD Y, $0x6E
+FNFH A, ND
+LDZ Y, $0x4F
+FNH DZ, YA                # color
+LD Y, $0x6F
+#94
+FNFH A, ND
+LDZ Y, $0x50
+FNH DZ, YA                # color
+LD Y, $0x70
+FNFH A, ND
+#106
+LDZ Y, $V_HHC
+FNH DZ, YA                # size of the wall: sprites compare theirs
+LD Y, $DEPTH_ROW
+FNFH A, ND
+NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

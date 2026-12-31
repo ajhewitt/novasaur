@@ -1,0 +1,121 @@
+# Scaled sprites: next column: cut off at the walls, choose what to do
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRC_PG
+
+# assume: Y = $VMS
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD Y, $S_COL
+FNFH DZ, XD               # X = next column
+#10
+LD Y, $S_NSKIP
+FNFH DZ, ND
+LD Y, $S_CNT
+FNFH DZ, ND
+#20
+LDP PC, $DONE
+LD HL, $0
+LDZ Y, $S_DUL
+FNH DZ, HL
+LD Y, $S_UL
+ADDHL DZ, ND
+#33
+AFHL A, NA                # carry?
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+LDZ Y, $S_DUH
+FNH DZ, HL                # HL = step, high + carry
+#44
+LD Y, $S_UH
+ADDHL DZ, ND              # column of the picture
+LD HL, $0
+LDZ Y, $S_NSKIP
+#54
+FNH DZ, YA
+LDN PC, $SKIP             # left of the view
+LDZ Y, $S_NSIZE
+FNH DZ, HL
+LD Y, $DEPTH_ROW
+ADDHL D, NA               # wall size - own size - 1
+#67
+LDP PC, $HIDDEN           # the wall is nearer
+LD HL, $INC2$NULL
+LD Y, $VMS
+FNFH DZ, ND               # inc state
+LD HL, $0
+#77
+LDZ Y, $S_TX
+FNH DZ, HL
+LD Y, $S_UH
+XORHL DZ, NA
+#87
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDP PC, $SAME             # the colors are still there
+LD HL, $0
+LDZ Y, $S_UH
+FNH DZ, YA
+#98
+LD Y, $S_TX
+FNFH AZ, ND
+LD HL, $VSCLS_INST
+LD Y, $INST
+MVHL AZ, ND
+#111
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+$SAME                     #93
+LD HL, $0xE0
+LD Y, $S_RSTEP
+ANDH DZ, HLA              # last bit 0: the step that draws
+LD Y, $INST
+MVHL AZ, ND               # draw
+#106
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+$SKIP                     #58
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#69
+$HIDDEN
+MVHL A, NA                # NOP
+LD HL, $INC$NULL
+LD Y, $VMS
+FNFH DZ, ND               # inc state
+#80
+LD HL, $VSCOL_INST
+DISHL DZ, PGA
+#86
+
+
+$DONE                     #22
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#39
+LD Y, $VMS
+LD PG, $FETCH1_PG         # cycle available, goto fetch
+#43

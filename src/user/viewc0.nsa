@@ -1,0 +1,148 @@
+# 3D view: new texture column: colors of pieces 0-7 and 16-23
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VIEWC0_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x02
+$VC0                    #6 - pieces 0-7
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_TXC
+ADDL DZ, X
+#16
+LD HL, $0
+LDZ Y, $0x28
+FNH DZ, Y                 # page of unit 0
+FNFH M, NA
+LD Y, $0x40
+#27
+FNFH AZ, ND
+LDZ Y, $0x29
+FNH DZ, Y                 # page of unit 1
+FNFH M, NA
+#37
+LD Y, $0x41
+FNFH AZ, ND
+LDZ Y, $0x2A
+FNH DZ, Y                 # page of unit 2
+FNFH M, NA
+#49
+LD Y, $0x42
+FNFH AZ, ND
+LDZ Y, $0x2B
+FNH DZ, Y                 # page of unit 3
+FNFH M, NA
+#61
+LD Y, $0x43
+FNFH AZ, ND
+LDZ Y, $0x2C
+FNH DZ, Y                 # page of unit 4
+FNFH M, NA
+#73
+LD Y, $0x44
+FNFH AZ, ND
+LDZ Y, $0x2D
+FNH DZ, Y                 # page of unit 5
+FNFH M, NA
+#85
+LD Y, $0x45
+FNFH AZ, ND
+LDZ Y, $0x2E
+FNH DZ, Y                 # page of unit 6
+FNFH M, NA
+#97
+LD Y, $0x46
+FNFH AZ, ND
+LDZ Y, $0x2F
+FNH DZ, Y                 # page of unit 7
+FNFH M, NA
+#109
+LD Y, $0x47
+FNFH AZ, ND
+NOP
+NOP
+NOP
+#117
+$NEXT
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x60
+$VC2                    #6 - pieces 16-23
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_TXC
+ADDL DZ, X
+#16
+LD HL, $0
+LDZ Y, $0x38
+FNH DZ, Y                 # page of unit 16
+FNFH M, NA
+LD Y, $0x50
+#27
+FNFH AZ, ND
+LDZ Y, $0x39
+FNH DZ, Y                 # page of unit 17
+FNFH M, NA
+#37
+LD Y, $0x51
+FNFH AZ, ND
+LDZ Y, $0x3A
+FNH DZ, Y                 # page of unit 18
+FNFH M, NA
+#49
+LD Y, $0x52
+FNFH AZ, ND
+LDZ Y, $0x3B
+FNH DZ, Y                 # page of unit 19
+FNFH M, NA
+#61
+LD Y, $0x53
+FNFH AZ, ND
+LDZ Y, $0x3C
+FNH DZ, Y                 # page of unit 20
+FNFH M, NA
+#73
+LD Y, $0x54
+FNFH AZ, ND
+LDZ Y, $0x3D
+FNH DZ, Y                 # page of unit 21
+FNFH M, NA
+#85
+LD Y, $0x55
+FNFH AZ, ND
+LDZ Y, $0x3E
+FNH DZ, Y                 # page of unit 22
+FNFH M, NA
+#97
+LD Y, $0x56
+FNFH AZ, ND
+LDZ Y, $0x3F
+FNH DZ, Y                 # page of unit 23
+FNFH M, NA
+#109
+LD Y, $0x57
+FNFH AZ, ND
+NOP
+#115
+LD PC, $NEXT
+#117
+
+ADDR 0xCB                 #4
+LD PC, $VC0
+#6
+
+ADDR 0xCD                 #4
+LD PC, $VC2
+#6

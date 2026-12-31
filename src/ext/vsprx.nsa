@@ -1,0 +1,143 @@
+# Scaled sprites: cut off at the edges of the view
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRX_PG
+
+# assume: Y = $VMS
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD HL, $0
+LDZ Y, $S_TX
+FNH DZ, YA
+#11
+LDN PC, $LEFT
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDN PC, $OUT18            # far to the right
+LD HL, $0x60
+LD Y, $S_COL
+#21
+ADDHL DZ, NA
+AFHL A, NA
+LDN PC, $OUT31            # 160 or more: right of the view
+LD HL, $2COM$NULL
+#32
+LDZ Y, $S_COL
+FNH DZ, HLA
+LD HL, $0xA0
+ADDHL A, NA               # columns up to the right edge
+#42
+LD HL, $2COM$NULL
+FNH A, HL
+LD Y, $S_CNT
+ADDHL DZ, NA
+#52
+AFHL A, NA                # carry: the picture is as wide as that
+LDN PC, $CUT
+LD HL, $1COM$NULL
+LDZ Y, $S_CNT
+FNH DZ, HL                # -width-1
+#63
+NOP
+LD PC, $COUNT
+#66
+
+
+$CUT
+MVHL A, NA                # A = HL
+LD HL, $DEC$NULL
+FNH A, HL                 # -columns-1
+#66
+
+$COUNT
+LD Y, $S_CNT
+MVHL AZ, ND
+LD HL, $0
+LD Y, $S_NSKIP
+MULH AZ, ND               # nothing cut off at the left
+#79
+
+$READY
+LD HL, $INC2$NULL
+LD Y, $VMS
+FNFH DZ, ND               # inc state
+LD HL, $4
+LD Y, $S_COL
+#90
+ADDHL DZ, ND              # column before the first
+LD HL, $0x10
+LD Y, $DREG
+ADDHL DZ, NA
+#102
+LD Y, $S_BANKH
+MULH AZ, ND               # bank+16
+LD HL, $0xFF
+LD Y, $S_TX
+MVHL AZ, ND               # no column of the picture read yet
+#115
+LD HL, $VSPP_INST
+LD Y, $INST
+MVHL AZ, ND
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+$LEFT
+LD HL, $INC$NULL
+FNH A, HLA
+LDN PC, $OUT19            # far to the left
+LD HL, $0
+LDZ Y, $S_COL
+FNH DZ, HL                # HL = - columns to the left of the view
+#24
+LD Y, $S_CNT
+ADDHL DZ, NA
+AFHL A, NA
+#34
+LDP PC, $OUT36            # that is all of them
+LD HL, $DEC$NULL
+LDZ Y, $S_COL
+FNH DZ, HL                # one more: 0 is the first column of the view
+LD Y, $S_NSKIP
+#43
+MVHL AZ, ND               # counts up to 0
+LD HL, $1COM$NULL
+LDZ Y, $S_CNT
+FNH DZ, HL
+#53
+LD Y, $S_CNT
+MVHL AZ, ND
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#77
+LD PC, $READY
+#79
+
+
+# nothing of it is in the view: done in one cycle
+$OUT18
+NOP
+$OUT19
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#31
+$OUT31
+MVHL A, NA                # NOP
+NOP
+#36
+$OUT36
+NOP
+NOP
+NOP
+#39
+LD Y, $VMS
+LD PG, $FETCH1_PG         # cycle available, goto fetch
+#43

@@ -1,0 +1,149 @@
+# 3D view: before the second round. Points: scale
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VEYE6_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LDZ Y, $E_PH
+FNH DZ, PC                # which round? The cell holds the address + 1
+#9
+
+ADDR 0x07
+$P1                    #9 - scale, logarithms
+LD HL, $SWAP$NULL
+LD Y, $P_XH
+FNFH DZ, ND
+LD Y, $P_YH
+FNFH DZ, ND               # cells * 16
+#21
+LD HL, $0
+LD Y, $AREG
+MULH AZ, ND               # A = 0: not in the picture, until the last step has its size
+#28
+LD Y, $P_N
+FNFH DZ, XA
+LD HL, $0x71
+ADDHL A, NA
+#39
+LDN PC, $FAR              # 15 cells or more
+LD HL, $0
+LD Y, $SCALE_PAGE
+FNFH M, HLA
+LD Y, $P_YH
+#49
+MULH DZ, NA
+LD Y, $CREG
+DIVL DZ, HL
+ADDHL A, XA               # X = 128 to 255 for the larger one
+#61
+LD HL, $0
+LD Y, $LOG_PAGE
+FNFH M, NA
+LD Y, $P_LY
+FNFH AZ, ND               # its logarithm
+#73
+LD Y, $P_N
+ADDL DZ, X
+LD Y, $SCALE_PAGE
+FNFH M, HLA
+#83
+LD Y, $P_XH
+MULH DZ, NA
+LD Y, $EREG
+DIVL DZ, HL
+#93
+ADDHL A, XA               # X = 128 to 255 for the larger one
+LD HL, $0
+LD Y, $LOG_PAGE
+FNFH M, NA
+#104
+LD PC, $REST_P1
+#106
+
+ADDR 0x58
+$E6                    #9 - number of distances to copy
+LD HL, $0x0F
+LD Y, $E_UY
+ANDHL DZ, NA
+LD Y, $E_UYL
+#19
+FNFH AZ, ND
+LD HL, $0x44
+LD Y, $E_UY
+DIVH DZ, NA
+#29
+DIVL A, HL
+LD Y, $E_UYH
+MVHL AZ, ND               # u / 16
+LD HL, $0xFF
+#40
+LD Y, $V_HHC
+MVHL AZ, ND               # no size known yet
+LD HL, $0x19
+LD Y, $LREG
+#50
+MVHL AZ, ND               # VIEW goes on with this
+LD HL, $0xC0
+LD Y, $E_SRC
+MVHL AZ, ND
+#62
+LD HL, $0
+LDZ Y, $V_PX
+FNH DZ, HL
+LD Y, $V_PY
+ANDHL DZ, NA
+#74
+LD HL, $0xE0
+LD Y, $E_CN
+ORHL AZ, ND               # - number of distances to copy
+LD HL, $0xAF
+#84
+LD Y, $E_PH
+MVHL AZ, ND
+LD HL, $KERN?$NULL
+LDZ Y, $EO
+#94
+FNH DZ, HLA               # A=0 if kern
+LDP HL, $VE7_INST
+LDN HL, $FETCH            # the rest is for VIEW and writes into video memory: not for others
+LD Y, $INST
+MVHL AZ, ND
+#105
+LD PC, $END4
+
+ADDR 0xA4
+# all ends: cycles counted back from the last one
+$END4                     #107
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+$END1                     #119
+MVHL A, NA                # NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0xBB
+$FAR                      #41
+LD HL, $0xF7              # one cycle less, and no longer an extended instruction
+LD Y, $VMS
+ADDHL DZ, ND
+MVHL A, NA                # NOP
+#53
+LD PG, $PREFETCH_PG       # time to fetch
+#55
+
+ADDR 0xC8
+$REST_P1
+LD Y, $P_LX
+FNFH AZ, ND               # its logarithm
+#111
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+LD PC, $END1

@@ -1,0 +1,74 @@
+# 3D view: new wall size: color pages of pieces 7-16
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VIEWI1_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_HHC
+ADDL DZ, X
+#10
+LD HL, $0
+LD Y, $0x87
+FNFH M, NA
+LD Y, $0x2F
+FNFH AZ, ND
+#22
+LD Y, $0x88
+FNFH M, NA
+LD Y, $0x30
+FNFH AZ, ND
+#32
+LD Y, $0x89
+FNFH M, NA
+LD Y, $0x31
+FNFH AZ, ND
+#42
+LD Y, $0x8A
+FNFH M, NA
+LD Y, $0x32
+FNFH AZ, ND
+#52
+LD Y, $0x8B
+FNFH M, NA
+LD Y, $0x33
+FNFH AZ, ND
+#62
+LD Y, $0x8C
+FNFH M, NA
+LD Y, $0x34
+FNFH AZ, ND
+#72
+LD Y, $0x8D
+FNFH M, NA
+LD Y, $0x35
+FNFH AZ, ND
+#82
+LD Y, $0x8E
+FNFH M, NA
+LD Y, $0x36
+FNFH AZ, ND
+#92
+LD Y, $0x8F
+FNFH M, NA
+LD Y, $0x37
+FNFH AZ, ND
+#102
+LD Y, $0x90
+FNFH M, NA
+LD Y, $0x38
+FNFH AZ, ND
+#112
+MVHL A, NA                # NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

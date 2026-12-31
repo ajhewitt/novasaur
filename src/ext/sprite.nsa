@@ -1,0 +1,31 @@
+# Block copy to video, zero is transparent: program memory [DE], video [HL] = top left, B rows, C columns (started by ED57)
+# At most 128 columns. A row must not cross a page of [DE]
+# This is the first step, it sets the counters for the first row. sprcol1.nsa and sprcol2.nsa draw two columns per step.
+# They want E = source-1, TMPH = column-3, TMPL = -columns-1
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE SPRITE_PG
+
+# assume: Y = $VMS, TMPH = L, TMPL = C
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LDZ HL, $DEC$NULL
+LDZ Y, $EREG
+FNH DZ, HLD               # source-1
+#11
+LDZ HL, $1COM$NULL
+LDZ Y, $TMPL
+FNH DZ, HLD               # -columns-1
+LD HL, $0xFD              # -3
+LD Y, $TMPH
+ADDHL DZ, ND              # column-3
+#25
+MVHL A, NA                # NOP
+#29
+LD HL, $SPRCOL_INST       # two columns per step
+LD Y, $INST
+MVHL AZ, ND
+LD Y, $VMS
+DISHL DZ, PGA
+#43

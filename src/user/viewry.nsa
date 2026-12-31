@@ -1,0 +1,104 @@
+# 3D view: next ray, back to the own cell
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VIEWRY_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x02
+$VRAY                    #6 - next ray
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LDZ Y, $V_DNAL
+FNH DZ, HL                # HL = step, low
+#17
+LD Y, $V_NAL
+ADDHL DZ, ND
+AFHL A, NA                # carry?
+#27
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+LDZ Y, $V_DNAH
+FNH DZ, HL                # HL = step, high + carry
+LD Y, $V_NAH
+ADDHL DZ, ND
+#40
+LD HL, $0
+LDZ Y, $V_DBL
+FNH DZ, HL                # HL = step, low
+LD Y, $V_BL
+ADDHL DZ, ND
+#52
+AFHL A, NA                # carry?
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+LDZ Y, $V_DBH
+FNH DZ, HL                # HL = step, high + carry
+#63
+LD Y, $V_BH
+ADDHL DZ, ND
+LD HL, $0
+LDZ Y, $V_DDL
+#73
+FNH DZ, HL                # HL = step, low
+LD Y, $V_D0L
+ADDHL DZ, ND
+AFHL A, NA                # carry?
+#85
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+LDZ Y, $V_DDH
+FNH DZ, HL                # HL = step, high + carry
+LD Y, $V_D0H
+ADDHL DZ, ND
+#98
+LD HL, $IDEN$SIGN9
+LD Y, $V_D
+FNFH AZ, ND               # difference of the two crossings, low 8 bits
+FNCL A, HL                # 0x: positive, Fx: negative, else as before
+#108
+LD Y, $V_D0S
+FNFH DZ, ND               # its sign
+NOP
+NOP
+#115
+LD PC, $NEXT
+#117
+
+ADDR 0x58
+$VHOME                    #6 - back to the own cell
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD HL, $0
+LDZ Y, $V_PX
+FNH DZ, YA
+#17
+LD Y, $V_MX
+FNFH AZ, ND               # the next ray starts in the own cell again
+LDZ Y, $V_PY
+FNH DZ, YA
+LD Y, $V_MY
+#28
+FNFH AZ, ND               #
+#31
+$NEXT
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43
+
+ADDR 0xCE                 #4
+LD PC, $VHOME
+#6
+
+ADDR 0xD5                 #4
+LD PC, $VRAY
+#6

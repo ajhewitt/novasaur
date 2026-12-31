@@ -1,0 +1,168 @@
+# Block copy from video: program memory [DE], video [HL] = top left, B rows, C columns (started by ED58)
+# Four columns per step. A row must not cross a page of [DE]. The first step is in blkset.nsa
+# E: destination-1, TMPH: column-1, TMPL: steps of four columns left in this row
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE GRAB_PG
+
+# assume: Y = $VMS
+LD HL, $DEC$NULL
+ADDH DZ, ND               # inc state (DEC = 3)
+LDZ Y, $TMPL
+FNH DZ, HLD               # steps-1
+LDN PC, $REST11           # less than four columns are left
+#10
+LD HL, $1
+LD Y, $TMPH
+ADDL DZ, X                # X = column+1
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH D, NA                # A = byte
+LD Y, $EREG
+ADDL DZ, X                # X = destination+1
+LDZ Y, $DREG
+FNH DZ, Y
+FNFH A, NM
+#36
+LD HL, $2
+LD Y, $TMPH
+ADDL DZ, X                # X = column+2
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH D, NA                # A = byte
+LD Y, $EREG
+ADDL DZ, X                # X = destination+2
+LDZ Y, $DREG
+FNH DZ, Y
+FNFH A, NM
+#62
+$COLS62
+LD HL, $3
+LD Y, $TMPH
+ADDL DZ, X                # X = column+3
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH D, NA                # A = byte
+LD Y, $EREG
+ADDL DZ, X                # X = destination+3
+LDZ Y, $DREG
+FNH DZ, Y
+FNFH A, NM
+#88
+LD HL, $4
+LD Y, $TMPH
+ADDHL DZ, XD              # X = TMPH = column+4
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH D, NA                # A = byte
+LD Y, $EREG
+ADDL DZ, X                # X = destination+4
+LDZ Y, $DREG
+FNH DZ, Y
+FNFH A, NM
+#115
+LD Y, $EREG
+ADDHL DZ, ND              # destination+4
+#121
+$NEXT121
+LD HL, $GRAB4_INST
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+$REST11                   #11 - HL = FF the first time, FD when two columns of the rest are done
+LD Y, $CREG
+ANDHL DZ, NA              # columns, without these two
+LD HL, $0x80
+MULH A, NA
+MULH A, NA                # x 64: bit 7 and 6 are the rest, 0 to 3
+#25
+LDN PC, $TWO27            # 2 or 3
+LD HL, $LSL$NULL
+FNH A, HLA
+LDP HL, $0                # 0: the last column again, that takes no longer
+LDN HL, $1                # 1
+#33
+LD Y, $TMPH
+ADDL DZ, X                # X = column+0 or column+1
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH D, NA                # A = byte
+LD Y, $EREG
+ADDL DZ, X                # X = destination+0 or destination+1
+LDZ Y, $DREG
+FNH DZ, Y
+FNFH A, NM
+#57
+LD Y, $EREG
+ADDHL DZ, ND              # destination+0 or destination+1
+#63
+LD HL, $FORK2$NULL        # the row is done
+LD Y, $EREG
+FNDH DZ, NA               # 40 if E = FF: it ended with its page
+LDP HL, $INC$NULL
+LDN HL, $IDEN$NULL
+#73
+LDZ Y, $DREG
+FNH DZ, HLD               # then D+1
+LDZ HL, $INC$NULL
+LDZ Y, $HREG
+FNH DZ, HLD               # next row
+#83
+LDZ HL, $DEC$NULL
+LDZ Y, $BREG
+FNH DZ, HLD               # rows-1
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDP PC, $DONE95
+#94
+LDZ HL, $DEC$NULL
+LDZ Y, $LREG
+FNH DZ, HL
+LD Y, $TMPH
+MVHL AZ, ND               # TMPH = column-1
+#106
+LD HL, $4
+LD Y, $CREG
+DIVL DZ, HL
+LD Y, $TMPL
+MVHL AZ, ND               # TMPL = columns/4
+#119
+LD PC, $NEXT121
+#121
+
+$DONE95                   #95 - that was the last row
+LDZ HL, $INC$NULL
+LDZ Y, $EREG
+FNH DZ, HLD               # DE = behind the last byte
+#101
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#121
+LD HL, $FETCH
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+$TWO27                    #27 - go back by two columns, then into the middle of a whole step
+LD HL, $0xFE              # -2
+LD Y, $EREG
+ADDHL DZ, ND
+LD Y, $TMPH
+ADDHL DZ, ND
+#41
+LDZ HL, $DEC$NULL
+LDZ Y, $TMPL
+FNH DZ, HLD               # FE, the next step makes it FD
+#47
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#60
+LD PC, $COLS62            # copy two of the rest
+#62

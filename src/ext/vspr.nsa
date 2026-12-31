@@ -1,0 +1,133 @@
+# Scaled sprites: registers, left edge of the picture
+#
+# VSPR (DD59): draws a picture of 32 x 32 pixels in one of 52 sizes. All registers are kept.
+#   A   size, C0 (small) to F3 (large). The tables below say how large each one is
+#   B   0: into rows 0-55 of video memory, else into rows 80-135. The middle of the
+#       picture is always in the middle of the 56 rows
+#   HL  screen column of the middle of the picture, signed. Only columns 5 to 164 are
+#       used, their middle is 85. What lies outside is cut off
+#   DE  the picture in program memory: D = first page of its bank, E = its first
+#       column 0, 20, 40 ... A0. The last column instead (1F, 3F ...) mirrors it
+# For game mode: rows 00-0F and 20-77 of the zero page are not saved in a context switch.
+#
+# Row B2 of video memory has a size for every column of the screen: something as large as
+# that stands there already. Where it is larger than A the picture is behind it, and the
+# column is left out. VIEW fills the row with the sizes of the walls, a program may do
+# that, too. C0 in columns 5-164: nothing is in front. Row B3 is used for scratch.
+#
+# A bank is 32 pages and starts at 20, 40 or 60:
+#   columns 00-BF  six pictures of 32 x 32, one page per row. A pixel is color/2 - 2
+#                  (the lowest bit of red is lost) or 80 for transparent. The first and
+#                  the last row cannot be used: the last is all 80, the first tells for
+#                  each column which row of the table below to use, as FF - page
+#   columns C0-F3  for each size. Page 0-19: page of the picture row for rows 0-2
+#                  (page 0) and 3-27 of the view; below the middle it is the mirror
+#                  image. 1A: columns on the screen, 2 to 126, even. 1B: column of the
+#                  picture (signed) before the first one. 1C: column of the table.
+#                  1E 1F: columns of the picture per screen column, 8.8, up to 0EFF,
+#                  low byte not 0
+#   columns F4-FF  table of first steps, so that empty rows cost no time: 30 if there
+#                  is something in rows 0-9 or 48-55 of the view, else 50 (10-17),
+#                  70 (38-47), 90 (18-27), B0 (28-37), D0 (nothing). 30 is always right.
+#                  Only the upper half counts
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPR_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x02
+$VSL1                     #6 - the last piece
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD HL, $0x1F
+LD Y, $0x39
+XORHL DZ, NA
+#19
+LD Y, $0x3A
+MULH AZ, ND               # page of piece 26, the mirror of 25
+LD HL, $VSCOL_INST
+LD Y, $INST
+MVHL AZ, ND
+#32
+MVHL A, NA                # NOP
+NOP
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43
+
+ADDR 0x26                 #4
+LD PC, $VSL1
+#6
+
+ADDR 0x59                 #4
+LD PC, $VSPR
+#6
+
+$VSPR                     #6 - registers, left edge
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $AREG
+ADDL DZ, X                # X = size
+#16
+LD HL, $1COM$NULL
+LDZ Y, $AREG
+FNH DZ, HL
+LD Y, $S_NSIZE
+MVHL AZ, ND
+#28
+LD HL, $0
+LDZ Y, $LREG
+FNH DZ, YA
+LD Y, $S_COL
+FNFH AZ, ND
+#39
+LD HL, $0x1C
+LD Y, $DREG
+ADDHL DZ, YA
+MULH M, NA                # times 1
+#50
+LD Y, $S_GROUP
+MULH AZ, ND               # column of the table of first steps
+LD HL, $0x1A
+LD Y, $DREG
+ADDHL DZ, YA
+#63
+LD HL, $0x7E
+ANDHL M, NA               # never more than 126 columns, whatever the table says
+LD Y, $S_CNT
+ANDHL AZ, ND              # columns in all
+#75
+LD HL, $LSR$NULL
+FNH A, HLA
+LD HL, $5
+ADDHL A, NA
+#85
+LD HL, $2COM$NULL
+FNH A, HL                 # - half the width - 5
+LD Y, $S_COL
+ADDHL DZ, ND              # first column, counted from the edge of the view
+#95
+AFHL A, NA                # carry: no borrow
+LDP HL, $DEC$NULL
+LDN HL, $IDEN$NULL
+LDZ Y, $HREG
+FNH DZ, HL
+#106
+LD Y, $S_TX
+MVHL AZ, ND               # its high byte
+LD HL, $VSCLP_INST
+LD Y, $INST
+#116
+MVHL AZ, ND
+NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

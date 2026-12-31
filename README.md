@@ -30,7 +30,7 @@ test/
 
 - **build/** – Ruby and AWK utilities that convert source files into Intel HEX for ROM programming. Scripts such as `asm_hex.rb` form a small assembler for the project’s custom instruction set. `make_rom` assembles all firmware and prepares a ROM image.
 - **src/** – The firmware itself. Subdirectories hold BASIC programs, demos, extended opcodes, hardware drivers and the operating system.
-- **docs/** – Architecture and timing diagrams (open with Draw.io).
+- **docs/** – Architecture and timing diagrams (open with Draw.io) and the reference of the [extended opcodes](docs/extended-opcodes.md): multiplication, block copies, sprites, samples, and the space for your own, where a 3D library sits.
 - **fonts/** – Text versions of the PC fonts used by the video subsystem.
 - **cad/** – Hardware design files including CUPL logic equations and KiCad schematics.
 - **test/** – Ruby scripts for experimenting with the CPU and video/audio timing.

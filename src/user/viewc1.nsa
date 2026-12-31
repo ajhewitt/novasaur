@@ -1,0 +1,73 @@
+# 3D view: new texture column: colors of pieces 8-15
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VIEWC1_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $V_TXC
+ADDL DZ, X
+#10
+LD HL, $0
+LDZ Y, $0x30
+FNH DZ, Y                 # page of unit 8
+FNFH M, NA
+LD Y, $0x48
+#21
+FNFH AZ, ND
+LDZ Y, $0x31
+FNH DZ, Y                 # page of unit 9
+FNFH M, NA
+#31
+LD Y, $0x49
+FNFH AZ, ND
+LDZ Y, $0x32
+FNH DZ, Y                 # page of unit 10
+FNFH M, NA
+#43
+LD Y, $0x4A
+FNFH AZ, ND
+LDZ Y, $0x33
+FNH DZ, Y                 # page of unit 11
+FNFH M, NA
+#55
+LD Y, $0x4B
+FNFH AZ, ND
+LDZ Y, $0x34
+FNH DZ, Y                 # page of unit 12
+FNFH M, NA
+#67
+LD Y, $0x4C
+FNFH AZ, ND
+LDZ Y, $0x35
+FNH DZ, Y                 # page of unit 13
+FNFH M, NA
+#79
+LD Y, $0x4D
+FNFH AZ, ND
+LDZ Y, $0x36
+FNH DZ, Y                 # page of unit 14
+FNFH M, NA
+#91
+LD Y, $0x4E
+FNFH AZ, ND
+LDZ Y, $0x37
+FNH DZ, Y                 # page of unit 15
+FNFH M, NA
+#103
+LD Y, $0x4F
+FNFH AZ, ND
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

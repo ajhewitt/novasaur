@@ -1,0 +1,155 @@
+# 3D view: the y lines, step from column to column
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VEYE5_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LDZ Y, $E_PH
+FNH DZ, PC                # which round? The cell holds the address + 1
+#9
+
+ADDR 0x07
+$REST_E5
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x13
+# all ends: cycles counted back from the last one
+$END1
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x1E
+$REST_E11
+LD HL, $VEC_INST
+LD Y, $INST
+MVHL AZ, ND
+LD PC, $END1
+#112
+
+ADDR 0x58
+$E5                    #9 - y: the same
+LD HL, $LSL$NULL
+LDZ Y, $E_SG
+FNH DZ, YA
+LDP HL, $0x7F
+LDN HL, $0x40
+LD Y, $E_NYC
+#20
+XORHL DZ, NA
+LD HL, $DEC$NULL
+LD Y, $V_PY
+FNFH AZ, ND               # own map page - 1
+#31
+LD HL, $0
+LD Y, $V_MY
+FNFH AZ, ND
+LD Y, $E_DY
+FNFH AZ, ND
+#43
+LD HL, $LSL$NULL
+LDZ Y, $E_SG
+FNH DZ, YA
+LDP HL, $INC$NULL
+LDN HL, $1COM$NULL
+LD Y, $E_NYF
+#54
+FNFH DZ, NA
+LD HL, $0
+LD Y, $E_UY
+FNFH AZ, ND               # distance to the next line
+#64
+LD HL, $2COM$NULL
+FNH A, HLA
+LD HL, $0x80
+DIVH A, NA
+LD HL, $0xA0
+#75
+LD Y, $E_PGY
+ADDHL AZ, ND              # page of the distance table
+LD HL, $0x0F
+LD Y, $E_UX
+#85
+ANDHL DZ, NA
+LD Y, $E_UXL
+FNFH AZ, ND
+LD HL, $0x44
+#96
+LD Y, $E_UX
+DIVH DZ, NA
+DIVL A, HL
+LD Y, $E_UXH
+#106
+MVHL AZ, ND               # u / 16
+LD PC, $REST_E5
+
+ADDR 0xAE
+$E11                    #9 - step
+LD HL, $0
+LDZ Y, $V_DBH
+FNH DZ, YA
+LDP HL, $0
+LDN HL, $0xFF
+LD Y, $V_DDH
+#20
+MVHL AZ, ND
+LD HL, $0
+LDZ Y, $V_DNAH
+FNH DZ, YA
+#30
+LDP HL, $INC$NULL
+LDN HL, $1COM$NULL
+LDZ Y, $E_H2
+FNH DZ, HL
+LD Y, $V_DDL
+ADDHL DZ, ND
+#43
+AFHL A, NA                # carry?
+LDP HL, $0
+LDN HL, $1
+LD Y, $V_DDH
+ADDHL DZ, ND
+#56
+LD HL, $0
+LDZ Y, $V_DNAH
+FNH DZ, YA
+LDP HL, $0
+LDN HL, $0xFF
+LD Y, $V_DDH
+#67
+ADDHL DZ, ND
+LD HL, $LSL$NULL          # * 2
+LD Y, $V_DDH
+FNFH DZ, ND
+#78
+LD HL, $0
+LDZ Y, $V_DDL
+FNH DZ, YA
+LDP HL, $0
+LDN HL, $1
+LD Y, $V_DDH
+#89
+ADDHL DZ, ND
+LD HL, $LSL$NULL
+LD Y, $V_DDL
+FNFH DZ, ND
+#100
+LD PC, $REST_E11

@@ -1,0 +1,62 @@
+# Jump page 3 for extended dispatch, 3 cycles
+# MUL/MULS: H=dh*eh, L=dl*el, TMPH=dh*el, TMPL=dl*eh (d,e = D,E; h,l = nibbles)
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE JMPPG3_PG
+
+#assume A=inst
+LD HL, $IDEN$EXTPC
+FNDL A, PC                # fork within jump page
+#34
+
+
+ADDR 0x04
+LD Y, $INST
+FNFH AZ, ND               # inst -> cache
+LD HL, $0x0F
+LD Y, $DREG
+ANDHL DZ, NA              # A = dl
+#47
+LD Y, $TMPL
+FNFH AZ, ND
+LD Y, $LREG
+FNFH AZ, ND
+#57
+LD HL, $SWAP$NULL
+LD Y, $DREG
+FNFH DZ, NA
+LD HL, $0x0F
+ANDHL A, NA               # A = dh
+#70
+LD Y, $TMPH
+FNFH AZ, ND
+LD Y, $HREG
+FNFH AZ, ND
+#80
+LD HL, $IDEN$NULL
+LDZ Y, $EREG
+FNH DZ, HL                # H nibble = eh
+LD Y, $HREG
+MULH DZ, ND               # dh*eh
+#91
+LD Y, $TMPL
+MULH DZ, ND               # dl*eh
+LD HL, $SWAP$NULL
+LDZ Y, $EREG
+FNH DZ, HL                # H nibble = el
+#102
+LD Y, $TMPH
+MULH DZ, ND               # dh*el
+LD Y, $LREG
+MULH DZ, ND               # dl*el
+#112
+MVHL A, NA                # NOP
+NOP
+#117
+LD HL, $IDEN$NULL
+LDZ Y, $INST
+FNH DZ, HL                # HL = inst cache
+LD Y, $VMS                # set Y = $VMS on exit
+DISHL DZ, PGA             # jump to next VMC
+#129

@@ -33,7 +33,6 @@ TO2     EQU     30      ;2 SECONDS
 TO15    EQU     225     ;15 SECONDS
 
 CMDSND  EQU     05DDH   ;SLAVE: SEND COMMAND
-CRC16   EQU     1BDDH   ;CRC16: A=DATA, BC=CHECKSUM
 
 ;-------------------------------------------
 ;CP/M 2 BDOS Equates
@@ -202,7 +201,7 @@ SEND_CHAR1:
         ORA     A               ;C-FLAG SET?
         MOV     A,M             ;READ BYTE
         JZ      CHKSUM1         ;NO
-        DW      CRC16           ;CALC CRC16
+        CALL    CRC16           ;CALC CRC16
         JMP     SEND_CHAR2
 CHKSUM1:ADD     C               ;UPDATE CHECKSUM
         MOV     C,A
@@ -222,6 +221,39 @@ CHKSUM2:MOV     A,C
         CALL    GET_ACK
 	JZ      READ_SECTOR     ;NEXT RECORD
 	JMP     SEND_BLOCK      ;RESEND
+;
+; Add byte to CRC-16: A=DATA, BC=CHECKSUM, uses DE
+;
+; X = A^B, X = X^(X>>4)
+; B = C^(X>>3)^(X<<4)
+; C = X^(X<<5)
+;
+CRC16:  XRA     B
+        MOV     D,A
+        RRC
+        RRC
+        RRC
+        RRC
+        ANI     0FH
+        XRA     D
+        MOV     D,A             ;D=X
+        RRC
+        RRC
+        RRC
+        MOV     E,A             ;E=X>>3|X<<5
+        ANI     1FH
+        XRA     C
+        MOV     B,A             ;B=C^(X>>3)
+        MOV     A,E
+        RRC
+        ANI     0F0H
+        XRA     B
+        MOV     B,A             ;B=B^(X<<4)
+        MOV     A,E
+        ANI     0E0H
+        XRA     D
+        MOV     C,A             ;C=X^(X<<5)
+        RET
 ;
 ; Wait for ACK
 ;

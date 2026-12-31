@@ -1,0 +1,125 @@
+# 3D view: walk the grid, x line first. Up to two cells per step
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VIEWDX_PG
+
+# assume: Y = $VMS
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD Y, $V_MX
+FNFH DZ, XD               # X = next column
+#10
+LDZ Y, $V_MY
+FNH DZ, Y                 # Y = row page (stored -1)
+MULH M, NA                # map cell
+LDN PC, $HIT19            # wall: only one cycle used
+LDZ Y, $V_BH
+#20
+FNH DZ, HL                # HL = b (stored -1)
+LD Y, $V_D
+ADDHL DZ, ND              # difference + b
+AFHL A, NA                # carry: y is next
+#32
+LDN PC, $Y34
+NOP
+#34
+LD HL, $INC$NULL
+LD Y, $VMS
+FNFH DZ, ND               # inc state
+LD Y, $V_MX
+#43
+FNFH DZ, XD               # X = next column
+LDZ Y, $V_MY
+FNH DZ, Y                 # Y = row page (stored -1)
+MULH M, NA                # map cell
+#53
+LDN PC, $HITX55
+LDZ Y, $V_BH
+FNH DZ, HL                # HL = b (stored -1)
+LD Y, $V_D
+ADDHL DZ, ND              # difference + b
+#64
+AFHL A, NA                # carry: y is next
+$NEXT68
+LDN HL, $VDDY_INST
+LDP HL, $VDDX_INST
+LD Y, $INST
+MVHL AZ, ND
+#77
+NOP
+NOP
+NOP
+#80
+LD Y, $VMS
+DISHL DZ, PGA
+#86
+
+
+$HIT19                    #19
+LD Y, $V_CELL
+MULH AZ, ND
+LDZ Y, $INST
+FNH DZ, HLD               # -> hit, x side
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43
+
+
+$HITX55                   #55
+LD Y, $V_CELL
+MULH AZ, ND
+LDZ Y, $INST
+FNH DZ, HLD
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#80
+LD Y, $VMS
+DISHL DZ, PGA
+#86
+
+
+$Y34                      #34
+LD HL, $INC$NULL
+LD Y, $VMS
+FNFH DZ, ND               # inc state
+LD Y, $V_MY
+FNFH DZ, ND               # next row
+#46
+FNH A, Y                  # Y = row page
+MULH M, NA                # map cell
+LDN PC, $HITY53
+LDZ Y, $V_NAH
+FNH DZ, HL                # HL = -a (stored -1)
+#56
+LD Y, $V_D
+ADDHL DZ, ND              # difference - a
+AFHL A, NA                # carry: y is next
+#66
+LD PC, $NEXT68
+#68
+
+
+$HITY53                   #53
+LD Y, $V_CELL
+MULH AZ, ND
+LD HL, $VHY_INST
+LD Y, $INST
+MVHL AZ, ND
+#66
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#80
+LD Y, $VMS
+DISHL DZ, PGA
+#86

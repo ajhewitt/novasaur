@@ -1,0 +1,138 @@
+# SPRITE: two columns per step of two cycles. This is the first one, sprcol2.nsa has the second one
+# E: source-1, TMPH: column-3, TMPL: -columns left-1
+# FORK1 and FORK2 find the zero in A, so every byte is read once. Their numbers are also the columns
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE SPRCOL1_PG
+
+# assume: Y = $VMS
+LD HL, $INC2$NULL
+FNFH DZ, ND               # inc state
+LD Y, $TMPH
+FNFH DZ, ND               # column+2
+#10
+LDZ Y, $TMPL
+FNH DZ, HLD               # two columns less
+LDP PC, $ROW16            # less than two are left
+LD HL, $IDEN$FORK1
+LD Y, $EREG
+#19
+ADDL DZ, X                # X = source+1
+LDZ Y, $DREG
+FNH DZ, Y
+FNFH M, NA                # A = first byte
+#29
+FNDL A, PC                # fork on zero
+#32
+
+$ROW16                    #16 - A = 0: one column is left, else the row is done
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDP PC, $LAST22
+LD HL, $FORK2$NULL
+LD Y, $EREG
+FNDH DZ, NA               # 40 if E = FF: the row ended with its page
+#28
+LDP HL, $INC$NULL
+LDN HL, $IDEN$NULL
+LDZ Y, $DREG
+FNH DZ, HLD               # then D+1
+LDZ HL, $INC$NULL
+LDZ Y, $HREG
+FNH DZ, HLD               # next row
+#41
+LDZ HL, $DEC$NULL
+LDZ Y, $BREG
+FNH DZ, HLD               # rows-1
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDP PC, $DONE53
+#52
+LDZ HL, $1COM$NULL
+LDZ Y, $CREG
+FNH DZ, HL
+LD Y, $TMPL
+MVHL AZ, ND               # TMPL = -columns-1
+#64
+LD HL, $0xFD              # -3
+LD Y, $LREG
+ADDHL DZ, NA
+LD Y, $TMPH
+ANDH AZ, ND               # TMPH = column-3 (AND F: no change)
+NOP
+#78
+$NEXT78
+LD HL, $SPRCOL_INST
+LD Y, $VMS
+DISHL DZ, PGA
+#86
+
+$DONE53                   #53 - that was the last row
+LDZ HL, $INC$NULL
+LDZ Y, $EREG
+FNH DZ, HLD               # DE = behind the last byte
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#78
+LD HL, $FETCH
+LD Y, $VMS
+DISHL DZ, PGA
+#86
+
+ADDR 0x80                 #32 - transparent: just as long
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+LD PG, $SPRCOL2_PG
+#46
+
+$LAST22                   #22 - the last column of an odd number
+LD HL, $1
+LD Y, $EREG
+ADDHL DZ, XD              # X = E = source+1
+LDZ Y, $DREG
+FNH DZ, Y
+#34
+LD HL, $ZERO?$NULL
+FNFH M, NA                # 0 if transparent
+LDP PC, $SKIP41
+LD HL, $1
+FNFH M, NA                # A = last byte
+#45
+LD Y, $TMPH
+ADDL DZ, X                # X = column+1
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH A, ND
+#57
+LD PC, $WAIT59
+$SKIP41                   #41
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+$WAIT59                   #59
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+LD PC, $NEXT78            # the next step finds TMPL = 2: the row is done
+#78
+
+ADDR 0xC0                 #32 - a color
+LD Y, $TMPH
+ADDL DZ, X                # X = column+1
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH A, ND
+LD PG, $SPRCOL2_PG
+#46

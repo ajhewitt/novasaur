@@ -1,0 +1,92 @@
+# 3D view: start: difference to the eye
+#
+# VMAP (DDC3): where in the view is a point of the map? Works after VEYE.
+#   DE  x and BC  y, cell and fraction (they are changed)
+# Returns A = size for VSPR (like a wall at that distance) and HL = column of the middle,
+# signed, 85 is the middle of the view. A = 0: not in the picture. That is 15 cells or
+# more away in x or y, nearer than 1/8 cell or more than 45 degrees to the side. HL is
+# kept then. For game mode: changes rows 58-62 of the zero page.
+#
+# It adds logarithms (32 steps per octave) and angles. Program memory:
+# D1  n -> logarithm of n + 1/2, 255 at most
+# D2  logarithm of a ratio -> angle to the nearer axis, 256 = 45 degrees
+# D3  00-0E: scale for n cells. High nibble: 8, 8, 4 (2-3), 2 (4-7), 1. Low nibble: what
+#            the fraction is divided by: 1, 2, 4, 8, F
+#     0F-1D: 160 - 32 * k for n cells, k = 0, 1, 2 (2-3), 3 (4-7), 4
+#     80-FF: -16 - logarithm of 1 / cos(angle for the ratio 2 * n)
+# D4  angle to the middle of the view + 45 degrees, 256 = 90 degrees -> column
+# D5  the same angle -> bit 7: the column is negative, bits 0-3: logarithm of 1 / cos
+# D6  n -> size of a wall at the depth 2^((399 - n)/32) / 256 cells
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VMAP_PG
+
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LDZ Y, $E_NXF
+FNH DZ, HL
+#11
+LD Y, $EREG
+ADDHL DZ, ND              # difference to the eye, low
+AFHL A, NA                # carry?
+#21
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+LDZ Y, $E_NXC
+FNH DZ, HL
+LD Y, $DREG
+ADDHL DZ, ND              # high
+#34
+LDP HL, $IDEN$NULL
+LDN HL, $1COM$NULL
+LD Y, $P_XH
+FNFH AZ, ND               # its magnitude, high
+LD Y, $EREG
+#44
+FNFH DZ, ND               # low
+LD HL, $0
+LDZ Y, $E_NYF
+FNH DZ, HL
+LD Y, $CREG
+#55
+ADDHL DZ, ND              # difference to the eye, low
+AFHL A, NA                # carry?
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+#66
+LDZ Y, $E_NYC
+FNH DZ, HL
+LD Y, $BREG
+ADDHL DZ, ND              # high
+#76
+LDP HL, $IDEN$NULL
+LDN HL, $1COM$NULL
+LD Y, $P_YH
+FNFH AZ, ND               # its magnitude, high
+LD Y, $CREG
+#86
+FNFH DZ, ND               # low
+LD HL, $0
+LDZ Y, $P_XH
+FNH DZ, HL
+LD Y, $P_YH
+#97
+ORHL DZ, NA               # cells away: 8 to 14 look the same as 15 for the scale
+LD Y, $P_N
+FNFH AZ, ND
+LD HL, $0x08
+#108
+LD Y, $E_PH
+MVHL AZ, ND
+LD HL, $VP1_INST
+LD Y, $INST
+#118
+MVHL AZ, ND
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

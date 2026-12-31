@@ -1,0 +1,87 @@
+# 3D view: points: distance and angle from logarithms
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VEYE7_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LDZ Y, $E_PH
+FNH DZ, PC                # which round? The cell holds the address + 1
+#9
+
+ADDR 0x07
+$P2                    #9 - distance, angle to the axis
+LD HL, $0x0F
+LD Y, $P_N
+ADDL DZ, X
+LD Y, $SCALE_PAGE
+FNFH M, NA
+#21
+LD Y, $P_GS
+FNFH AZ, ND               # size for this scale
+LD HL, $0
+LDZ Y, $P_LX
+FNH DZ, YA
+#32
+LD HL, $1COM$NULL
+LDZ Y, $P_LY
+FNH DZ, HL
+LD Y, $P_LD
+ADDHL AZ, ND              # difference of the logarithms - 1
+#44
+LD Y, $P_SW
+AFHL AZ, ND               # bit 7: more in x than in y
+LD HL, $1COM$NULL
+LDP Y, $P_LY
+LDN Y, $P_LX
+#55
+FNFH DZ, HLA
+LD Y, $P_GS
+ADDHL DZ, ND              # - log of the larger one
+AFHL A, NA                # carry?
+#68
+LDN PC, $NEAR             # less than 1/8 cell
+LD HL, $0
+LDZ Y, $P_SW
+FNH DZ, YA
+LDP HL, $1COM$NULL
+LDN HL, $INC$NULL
+#78
+LD Y, $P_LD
+FNFH DZ, XD               # X = log of the ratio
+LD HL, $0
+LD Y, $ATAN_PAGE
+FNFH M, NA
+#90
+LD Y, $P_AL
+FNFH AZ, ND               # angle to the nearer axis, 256 = 45 degrees
+LD HL, $NSR$NULL
+LD Y, $P_LD
+FNFH DZ, XA
+#102
+LD HL, $0
+LD Y, $SCALE_PAGE
+FNFH M, HLA
+LD Y, $P_GS
+ADDHL DZ, ND              # - log of the secant: distance
+#115
+LD HL, $VP3_INST
+LD Y, $INST
+MVHL AZ, ND
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x68
+$NEAR                     #70 - not in the picture, A is still 0
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+LD HL, $DEC$NULL
+LDZ Y, $VMS
+FNH DZ, HLD               # VMS-1
+LD PG, $FETCH1_PG         # cycle available, goto fetch
+#86

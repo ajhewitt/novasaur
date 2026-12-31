@@ -1,0 +1,76 @@
+# Scaled sprites: parameters for this size
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRP_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD Y, $AREG
+ADDL DZ, X                # X = size
+#10
+LD HL, $REVERSE$NULL
+LDZ Y, $EREG
+FNH DZ, YA                # lowest bit: mirrored, start at the other end and step backwards
+LDP HL, $0x0E             # 0: as it is
+LDN HL, $0x5E             # 5: negative. The low byte is never 0
+LD Y, $S_BANKH
+#21
+ADDL DZ, Y
+FNFH M, NA
+LD HL, $0
+LD Y, $S_DUL
+#31
+FNFH AZ, ND               # picture columns per
+LD HL, $REVERSE$NULL
+LDZ Y, $EREG
+FNH DZ, YA
+LDP HL, $0x0F
+LDN HL, $0x4F             # 4: one's complement
+#43
+LD Y, $S_BANKH
+ADDL DZ, Y
+FNFH M, NA
+LD HL, $0
+#53
+LD Y, $S_DUH
+FNFH AZ, ND               # screen column
+LD HL, $REVERSE$NULL
+LDZ Y, $EREG
+FNH DZ, YA
+LDP HL, $0x80
+LDN HL, $0x7F
+#67
+LD Y, $S_UL
+MVHL AZ, ND               # now A is negative if it is not mirrored
+LDN HL, $0x0B
+LDP HL, $0x5B
+LD Y, $S_BANKH
+#78
+ADDL DZ, Y
+FNFH M, HLA
+LD Y, $EREG
+ADDHL DZ, NA
+#90
+LD HL, $0
+LD Y, $S_UH
+FNFH AZ, ND               # the column before the first
+LD HL, $ZERO?$NULL
+LDZ Y, $BREG
+#101
+FNH DZ, YA                # which picture
+LDP HL, $0x10             # fork addresses of the pages that draw
+LDN HL, $0x80
+LD Y, $S_BUFPC
+MVHL AZ, ND
+#112
+MVHL A, NA                # NOP
+NOP
+#117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+LD Y, $VMS
+DISHL DZ, PGA
+#129

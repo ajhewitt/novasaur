@@ -1,4 +1,20 @@
 # zero page assignments
+#SCALED SPRITES (game mode only)
+$S_NSIZE       0x01
+$S_BANKH       0x03
+$S_UL          0x04
+$S_UH          0x05
+$S_DUL         0x06
+$S_DUH         0x07
+$S_COL         0x08
+$S_CNT         0x09
+$S_TX          0x0A
+$S_RSTEP       0x0B
+$S_GROUP       0x0C
+$S_NSKIP       0x0D
+$S_ROW         0x0E
+$S_BUFPC       0x0F
+#              0x20-0x47 page numbers, 0x50-0x77 colors of the 40 pieces
 #RESERVED      0x80-0x8B (12) scratch pad (protected) | IN/OUT 0-7: Expansion Port
 $HALTMPA       0x88 # HAL temp Async | IN 8: Serial Rx      | OUT 8: Serial Tx
 $HALTMPT       0x89 # HAL temp Tsync | IN 9: Console (KBD)  | OUT 9: Console (CRT)
@@ -97,7 +113,7 @@ $MODE          0xE2 # video mode (used with mode line in VMS)
 $BMODE         0xE3 # VID col used for block
 $VLINE         0xE4 # video memory line
 $ICL           0xE5 # idle cycle count low byte
-$KBSTAT        0xE6 # kbd status
+$HWSTAT        0xE6 # hardware status - KTPPVVVV (see constants)
 $RCODE         0xE7 # restart code
 $CMDL          0xE8 # kernel IPC - command low
 $CMDH          0xE9 # kernel IPC - command high
@@ -126,6 +142,11 @@ $TEMP          0xFE # 8-bit temp
 $AUDIO         0xFF # audio output
 
 #Constants
+#Hardware status, set on cold start, DD51 reads it - KTPPVVVV
+# K: keyboard found, T: keyboard test done, P: platform, V: firmware ID
+$PLATFORM      0    # 0: CP/M, 1: Unix, 2: User, 3: reserved
+$FIRMWARE      1    # follows the tagged major releases - v1: 0, v2: 1
+
 $FETCH         0x00
 $FETCH2        0x10
 $RST2_INST     0x18
@@ -140,6 +161,7 @@ $YIELD_INST    0x06
 $RECSEND_INST  0x0A
 $RECXFER_INST  0x0B
 $RECRECV_INST  0x0C
+$GUARD_INST    0x0D
 $SERSEND_INST  0x10
 $SERRECV_INST  0x11
 $DMA_INST      0x12
@@ -149,6 +171,42 @@ $DSKRECV_INST  0x15
 $DSKCHK_INST   0x16
 $CHKSUM_INST   0x17
 
+$VSPP_INST     0x20
+$VSU1_INST     0x21
+$VSU2_INST     0x22
+$VSU3_INST     0x23
+$VSU4_INST     0x24
+$VSU5_INST     0x25
+$VSL1_INST     0x26
+$VSCLP_INST    0x28
+$VSCLS_INST    0x29
+$SPRCOL_INST   0x2A
+$VSTEP_INST    0x2B
+$BLIT4_INST    0x2C
+$GRAB4_INST    0x2E
+
+# a program's table chooses one of 30-3F: each of them must be a step of VSPR
+$VSD6_INST     0x31
+$VSD1_INST     0x32
+$VSR1_INST     0x33
+$VSD2_INST     0x34
+$VSR2_INST     0x35
+$VSD5_INST     0x36
+$VSR5_INST     0x37
+$VSD3_INST     0x38
+$VSR3_INST     0x39
+$VSD4_INST     0x3A
+$VSR4_INST     0x3B
+$VSCOL_INST    0x3C # and 30, 3D, 3E, 3F
+
+$FILL_INST     0x55
+$BLIT_INST     0x56
+$SPRITE_INST   0x57
+$GRAB_INST     0x58
+$VSPR_INST     0x59
+
+$DEPTH_ROW     0xB2 # row of video memory: size of what stands in each column
+$DUMMY_ROW     0xB3 # transparent pixels go here
 $KSBUFF        0xF8
 $KCBUFF        0xF9
 $RXBUFF        0xFA

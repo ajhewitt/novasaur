@@ -18,6 +18,8 @@ $RECRECV_PG    0x0F # ED0C
 # Jump page for ext instr
 $JMPPG0_PG     0x10
 $JMPPG1_PG     0x11
+$JMPPG2_PG     0x12 # ED55-ED58
+$JMPPG3_PG     0x13 # FD52-FD53
 
 # 0x18-0x1F: os/kernel looped
 $SERSEND_PG    0x18 # DD10
@@ -29,23 +31,53 @@ $DSKRECV_PG    0x1D # DD15
 $DSKCHK_PG     0x1E # DD16
 $CHKSUM_PG     0x1F # DD17
 
-# 0x20-0x2F: os/util discrete
+# 0x20-0x2F: os/util
 $SHMRD_PG      0x20 # DD18
 $SHMWR_PG      0x21 # DD19
 $RAND_PG       0x22 # DD1A
-$CRC16_PG      0x23 # DD1B
-$SAA_PG        0x24 # DD1C
+$SAA_PG        0x23 # DD1C
+$MUL_PG        0x24 # FD52
+$MULS_PG       0x25 # FD53
+$SIN_PG        0x26 # DD54
+$MOVMX_PG      0x27 # DD7X
+$MOVRX_PG      0x28 # DD7X
+$HWSTAT_PG     0x29 # DD51
 
-$MOVMX_PG      0x28 # DD7X
-$MOVRX_PG      0x29 # DD7X
-
-# 0x30-0x3F: sound/graphics
+# 0x30-0x33: sound
 $VOICE_PG      0x30 # DD40-DD43
 $NOTE_PG       0x31 # DD48-DD4B
 $GATE_PG       0x32 # DD44-DD47,DD4C-DD4F
-$GLYPH_PG      0x33 # DD50
 
-# 0x40-7F: user reserved (64) DD80-FF (128)
+# 0x34-0x3F: graphics
+$GLYPH_PG      0x34 # DD50
+$FILL_PG       0x35 # ED55
+$BLIT_PG       0x36 # DD2C steps of ED56
+$SPRITE_PG     0x37 # ED57 first step
+$GRAB_PG       0x38 # DD2E steps of ED58
+$GUARD_PG      0x39 # DD0D second step of ED55-ED58
+$SPRCOL1_PG    0x3A # DD2A inner step of ED57, first column
+$SPRCOL2_PG    0x3B # second column
+$BLKSET_PG     0x3C # ED56,ED58 first step
+
+# 0x50-0x5F: scaled sprites (DD59, inner steps DD20-DD29, DD2B, DD30-DD3F)
+$VSPR_PG       0x50 # DD59 start, DD26 last piece
+$VSPRP_PG      0x51 # DD20 parameters for this size
+$VSPRU0_PG     0x52 # DD21,DD23 rows of the picture for the 40 pieces
+$VSPRU1_PG     0x53 # DD22,DD24
+$VSPRL_PG      0x54 # DD25. DD29,DD2B first step for a column
+$VSPRC_PG      0x55 # DD3C,DD30,DD3D-DD3F next column: cut off at the walls
+$VSPRR0_PG     0x56 # DD33,DD37 read the colors of one picture column
+$VSPRR1_PG     0x57 # DD35,DD39
+$VSPRR2_PG     0x58 # DD3B
+$VSPRD1_PG     0x59 # DD32 draw, top rows
+$VSPRD2_PG     0x5A # DD34
+$VSPRD3_PG     0x5B # DD38
+$VSPRD4_PG     0x5C # DD3A
+$VSPRD5_PG     0x5D # DD36
+$VSPRD6_PG     0x5E # DD31 draw, bottom rows
+$VSPRX_PG      0x5F # DD28 cut off at the edges of the view
+
+# 0x60-0x7F: user space (32), DDC0-DDFF (64). See user.nsa
 
 # 0x80-0x8F: system
 $COLD_START_PG 0x80 # reset vector

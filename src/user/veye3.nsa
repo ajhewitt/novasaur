@@ -1,0 +1,143 @@
+# 3D view: rays of this direction, start value
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
+PAGE VEYE3_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LDZ Y, $E_PH
+FNH DZ, PC                # which round? The cell holds the address + 1
+#9
+
+ADDR 0x07
+$REST_E3
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+MVHL A, NA                # NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x14
+# all ends: cycles counted back from the last one
+$END1
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x58
+$E3                    #9 - rays
+LD HL, $LSL$NULL
+LD Y, $E_ANG
+FNFH DZ, HLA
+LD Y, $AREG
+ADDHL DZ, XA              # X = direction * 2 + part
+#22
+LD HL, $0
+LD Y, $E_XT
+FNFH AZ, ND
+LD Y, $R_NAL_PAGE
+FNFH M, NA
+#34
+LD Y, $V_NAL
+FNFH AZ, ND
+LD Y, $R_NAH_PAGE
+FNFH M, NA
+#44
+LD Y, $V_NAH
+FNFH AZ, ND
+LD Y, $R_DNAL_PAGE
+FNFH M, NA
+#54
+LD Y, $V_DNAL
+FNFH AZ, ND
+LD Y, $R_DNAH_PAGE
+FNFH M, NA
+#64
+LD Y, $V_DNAH
+FNFH AZ, ND
+LD Y, $R_BL_PAGE
+FNFH M, NA
+#74
+LD Y, $V_BL
+FNFH AZ, ND
+LD Y, $R_BH_PAGE
+FNFH M, NA
+#84
+LD Y, $V_BH
+FNFH AZ, ND
+LD Y, $R_DBL_PAGE
+FNFH M, NA
+#94
+LD Y, $V_DBL
+FNFH AZ, ND
+LD Y, $R_DBH_PAGE
+FNFH M, NA
+#104
+LD Y, $V_DBH
+FNFH AZ, ND
+LD PC, $REST_E3
+
+ADDR 0xAE
+$E9                    #9 - start value
+LD HL, $SWAP$NULL
+LDZ Y, $E_M2
+FNH DZ, YA
+LDZ Y, $E_M1
+FNH DZ, HL
+#19
+LD Y, $V_D0L
+ADDHL AZ, ND
+AFHL A, NA                # carry?
+#29
+LDP HL, $1
+LDN HL, $2
+LD Y, $V_D0H
+ADDHL DZ, ND
+LD HL, $0
+#40
+LDZ Y, $E_H2
+FNH DZ, HL
+LD Y, $V_D0H
+ADDHL DZ, ND
+#50
+AFHL A, NA                # carry?
+LDP HL, $0xFF
+LDN HL, $0
+LD Y, $V_D0S
+MVHL AZ, ND
+#63
+LD HL, $1COM$NULL
+LDZ Y, $E_UY
+FNH DZ, HL
+LD Y, $V_D0H
+ADDHL DZ, ND              # ux * b - uy * a
+#75
+AFHL A, NA                # carry?
+LDP HL, $0
+LDN HL, $1
+LD Y, $V_D0S
+ADDHL DZ, ND
+#88
+LD HL, $0
+LDZ Y, $V_D0H
+FNH DZ, YA
+LD Y, $V_D
+FNFH AZ, ND
+#99
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+LD PC, $END1
