@@ -57,12 +57,12 @@ $VRAY_INST     0xD5
 $VCOL_INST     0xD6
 # VEYE and VMAP share their steps
 $VE1_INST      0xD7
-$VE3_INST      0xD9
 $VE7_INST      0xD7
-$VEC_INST      0xDE
-$VP1_INST      0xDC
-$VP3_INST      0xD8
 $VP4_INST      0xD7
+$VP3_INST      0xD8
+$VE3_INST      0xD9
+$VP1_INST      0xDC
+$VEC_INST      0xDE
 
 # Zero page, walls (game mode only): rows 00-57, the first 24 are the parameter block
 $V_NAL         0x00
@@ -100,19 +100,11 @@ $V_ECT         0x1F
 $V_ECB         0x20
 $V_ET          0x21
 $V_EB          0x22
+# rows 28-3F: page and column numbers, 40-57: colors of the 24 pieces
 $LNX_ROW       0xB0 # rows of video memory, off screen
 $LNY_ROW       0xB1
-# rows 28-3F: page and column numbers, 40-57: colors of the 24 pieces
 
-# Zero page, the eye (game mode only): rows 78-7F stay for VMAP, 58-68 are free after each instruction
-$E_NXF         0x78 # place of the eye, one's complement
-$E_NXC         0x79
-$E_NYF         0x7A
-$E_NYC         0x7B
-$E_NANG        0x7C # 32 - direction
-$E_ANG         0x7D # direction
-$E_TURN        0x7E # C0 for the second half turn
-$E_PH          0x7F # where the steps go on
+# Zero page, the eye (game mode only): rows 58-68 are free after each instruction, 78-7F stay for VMAP
 $E_XT          0x58
 $E_SG          0x59
 $E_UX          0x5A
@@ -130,7 +122,15 @@ $E_SRC         0x65
 $E_DX          0x66
 $E_DY          0x67
 $E_CN          0x68
-# the same rows in VMAP
+$E_NXF         0x78 # place of the eye, one's complement
+$E_NXC         0x79
+$E_NYF         0x7A
+$E_NYC         0x7B
+$E_NANG        0x7C # 32 - direction
+$E_ANG         0x7D # direction
+$E_TURN        0x7E # C0 for the second half turn
+$E_PH          0x7F # where the steps go on
+# rows 58-62 in VMAP
 $P_XH          0x58
 $P_YH          0x59
 $P_N           0x5A

@@ -1,4 +1,22 @@
 # zero page assignments
+#SCALED SPRITES (game mode only)
+$S_SIZE        0x00
+$S_NSIZE       0x01
+$S_BANK        0x02
+$S_BANKH       0x03
+$S_UL          0x04
+$S_UH          0x05
+$S_DUL         0x06
+$S_DUH         0x07
+$S_COL         0x08
+$S_CNT         0x09
+$S_TX          0x0A
+$S_RSTEP       0x0B
+$S_GROUP       0x0C
+$S_NSKIP       0x0D
+$S_ROW         0x0E
+$S_BUFPC       0x0F
+#              0x20-0x47 page numbers, 0x50-0x77 colors of the 40 pieces
 #RESERVED      0x80-0x8B (12) scratch pad (protected) | IN/OUT 0-7: Expansion Port
 $HALTMPA       0x88 # HAL temp Async | IN 8: Serial Rx      | OUT 8: Serial Tx
 $HALTMPT       0x89 # HAL temp Tsync | IN 9: Console (KBD)  | OUT 9: Console (CRT)
@@ -140,6 +158,7 @@ $YIELD_INST    0x06
 $RECSEND_INST  0x0A
 $RECXFER_INST  0x0B
 $RECRECV_INST  0x0C
+$GUARD_INST    0x0D
 $SERSEND_INST  0x10
 $SERRECV_INST  0x11
 $DMA_INST      0x12
@@ -149,12 +168,6 @@ $DSKRECV_INST  0x15
 $DSKCHK_INST   0x16
 $CHKSUM_INST   0x17
 
-$GUARD_INST    0x0D
-$FILL_INST     0x55
-$BLIT_INST     0x56
-$SPRITE_INST   0x57
-$GRAB_INST     0x58
-$VSPR_INST     0x59
 $VSPP_INST     0x20
 $VSU1_INST     0x21
 $VSU2_INST     0x22
@@ -167,6 +180,7 @@ $VSCLP_INST    0x28
 $VSCLS_INST    0x29
 $VSMIR_INST    0x2A
 $VSTEP_INST    0x2B
+
 # a program's table chooses one of 30-3F: each of them must be a step of VSPR
 $VSD6_INST     0x31
 $VSD1_INST     0x32
@@ -181,27 +195,14 @@ $VSD4_INST     0x3A
 $VSR4_INST     0x3B
 $VSCOL_INST    0x3C # and 30, 3D, 3E, 3F
 
-# Scaled sprites (game mode only): rows 00-0F and 20-77
-$S_SIZE        0x00
-$S_NSIZE       0x01
-$S_BANK        0x02
-$S_BANKH       0x03
-$S_UL          0x04
-$S_UH          0x05
-$S_DUL         0x06
-$S_DUH         0x07
-$S_COL         0x08
-$S_CNT         0x09
-$S_TX          0x0A
-$S_RSTEP       0x0B
-$S_GROUP       0x0C
-$S_NSKIP       0x0D
-$S_ROW         0x0E
-$S_BUFPC       0x0F
+$FILL_INST     0x55
+$BLIT_INST     0x56
+$SPRITE_INST   0x57
+$GRAB_INST     0x58
+$VSPR_INST     0x59
+
 $DEPTH_ROW     0xB2 # row of video memory: size of what stands in each column
 $DUMMY_ROW     0xB3 # transparent pixels go here
-# rows 20-47: page numbers, 50-77: colors of the 40 pieces
-
 $KSBUFF        0xF8
 $KCBUFF        0xF9
 $RXBUFF        0xFA
