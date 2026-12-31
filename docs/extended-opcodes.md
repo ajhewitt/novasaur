@@ -134,7 +134,6 @@ To start, write the mode to port 0A, then the last row to port 0C, then the firs
 | DD 17 | CHKSUM | | Checksum of A bytes in one page |
 | DD 18, 19 | SHMRD, SHMWR | | E = byte D of the shared memory, and back. The kernel names the context in A, all others get their own |
 | DD 1A | RAND | | BC = next random number |
-| DD 1B | CRC16 | | Adds the byte in A to the checksum in BC |
 | DD 1C | SAA | | Sexagesimal adjust, like DAA for minutes and seconds |
 | DD 40 to 43 | VOICE | | Wave A and envelope BCDE for voice 0 to 3 |
 | DD 44 to 47 | GATE | | Voice 0 to 3 off |

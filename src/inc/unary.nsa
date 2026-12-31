@@ -69,6 +69,6 @@ $EXTMAPH    9 # extended inst mapping util (high)
 $EXTMAPL   10 # extended inst mapping util (low)
 $CTXCOL    11 # Context Column n->0xFn 0<n<8
 $FORKR     12 # Restart code fork
-$CRC16L    13 # CRC16 lookup table low bytes
-$CRC16H    14 # CRC16 lookup table high bytes
+$RSVD      13 # reserved
+$RSVD      14 # reserved
 $LFSR      15 # Linear-function shift register
