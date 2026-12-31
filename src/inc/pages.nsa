@@ -74,7 +74,23 @@ $VIEWD3_PG     0x4D # DD68 draw the outer rows
 $VIEWET_PG     0x4E # DD6B exact upper edge
 $VIEWEB_PG     0x4F # DD6D exact lower edge
 
-# 0x50-0x5F: 3D view, sprites (none yet)
+# 0x50-0x5F: 3D view, sprites (DD5C, inner steps DD20-DD38)
+$VSPR_PG       0x50 # DD5C start, DD38 mirrored pictures
+$VSPRP_PG      0x51 # DD20,DD26 parameters for this size
+$VSPRU0_PG     0x52 # DD21,DD23 rows of the picture for the pieces above the horizon
+$VSPRU1_PG     0x53 # DD22,DD25
+$VSPRL_PG      0x54 # DD24,DD27 and below the horizon. DD35,DD37 first step for a column
+$VSPRC_PG      0x55 # DD33,DD34 next column: cut off at the walls
+$VSPRR0_PG     0x56 # DD2A,DD2E read the colors of one picture column
+$VSPRR1_PG     0x57 # DD2C,DD30
+$VSPRR2_PG     0x58 # DD32
+$VSPRD1_PG     0x59 # DD29 draw, top rows
+$VSPRD2_PG     0x5A # DD2B
+$VSPRD3_PG     0x5B # DD2F
+$VSPRD4_PG     0x5C # DD31
+$VSPRD5_PG     0x5D # DD2D
+$VSPRD6_PG     0x5E # DD28 draw, bottom rows
+$VSPRX_PG      0x5F # DD36 cut off at the edges of the view
 
 # 0x60-7F: user reserved (32) DD80-FF (128)
 

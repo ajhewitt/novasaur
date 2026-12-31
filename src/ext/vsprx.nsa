@@ -1,0 +1,160 @@
+# 3D view, sprites: cut off at the edges of the view
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRX_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LDZ Y, $S_TX
+FNH DZ, YA
+#11
+LDN PC, $LEFT
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDN PC, $OUTA             # far to the right
+LD HL, $0x60
+LD Y, $S_COL
+#21
+ADDHL DZ, NA
+AFHL A, NA
+LDN PC, $OUTB             # 160 or more: right of the view
+LD HL, $2COM$NULL
+#32
+LDZ Y, $S_COL
+FNH DZ, HLA
+LD HL, $0xA0
+ADDHL A, NA               # columns up to the right edge
+#42
+LD HL, $2COM$NULL
+FNH A, HL
+LD Y, $S_CNT
+ADDHL DZ, NA
+#52
+AFHL A, NA                # carry: the picture is as wide as that
+LDN PC, $CUT
+LD HL, $1COM$NULL
+LDZ Y, $S_CNT
+FNH DZ, HL                # -width-1
+#63
+NOP
+LD PC, $COUNT
+#66
+
+
+$CUT
+MVHL A, NA                # A = HL
+LD HL, $DEC$NULL
+FNH A, HL                 # -columns-1
+#66
+
+$COUNT
+LD Y, $S_CNT
+MVHL AZ, ND
+LD HL, $0
+LD Y, $S_NSKIP
+#76
+MVHL AZ, ND               # nothing cut off at the left
+#80
+
+$READY
+LD HL, $4
+LD Y, $S_COL
+ADDHL DZ, ND              # column before the first
+LD HL, $0x10
+#90
+LD Y, $S_BANK
+ADDHL DZ, NA
+LD Y, $S_BANKH
+MULH AZ, ND               # bank+16
+#101
+LD HL, $0xFF
+LD Y, $S_TX
+MVHL AZ, ND               # no column of the picture read yet
+LD HL, $VSPP_INST
+#111
+LD Y, $INST
+MVHL AZ, ND
+MVHL A, NA                # NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+$LEFT
+LD HL, $INC$NULL
+FNH A, HLA
+LDN PC, $OUTC             # far to the left
+LD HL, $0
+LDZ Y, $S_COL
+FNH DZ, HL                # HL = - columns to the left of the view
+#24
+LD Y, $S_CNT
+ADDHL DZ, NA
+AFHL A, NA
+#34
+LDP PC, $OUTD             # that is all of them
+LD Y, $S_NSKIP
+MVHL AZ, ND               # counts up to 0
+LD HL, $1COM$NULL
+LDZ Y, $S_CNT
+#45
+FNH DZ, HL
+LD Y, $S_CNT
+MVHL AZ, ND
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#78
+LD PC, $READY
+#80
+
+
+$OUTA
+NOP
+$OUTC
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#31
+$OUTB
+MVHL A, NA                # NOP
+NOP
+#36
+$OUTD
+LD HL, $FETCH
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

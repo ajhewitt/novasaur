@@ -1,0 +1,169 @@
+# 3D view, sprites: registers, left edge of the picture
+#
+# VSPR (DD5C): draws a picture into the last VIEW, as tall as a wall at that distance.
+# Columns where a wall is nearer are left out, so call it when the walls are finished,
+# and draw what is far away first. All registers are kept.
+#   A   size, C0 to F3: the wall size that VIEW would use at the same distance
+#   HL  screen column of the middle of the picture, signed. The view has columns 5 to
+#       164, its middle is 85. What lies outside is cut off
+#   DE  the picture in program memory: D = first page of its bank, E = its first
+#       column 0, 20, 40 ... A0. The last column instead (1F, 3F ...) mirrors it
+# Uses rows 00-0E, 20-47 and 50-77 of the zero page and rows B2, B3 of video memory.
+#
+# A bank is 32 pages and starts at 20, 40 or 60:
+#   columns 00-BF  six pictures of 32 x 32, one page per row. A pixel is color/2 - 2
+#                  (the lowest bit of red is lost) or 80 for transparent. The first and
+#                  the last row cannot be used: the last is all 80, the first tells for
+#                  each column which row of the table below to use, as FF - page
+#   columns C0-F3  for each size. Page 0-19: page of the picture row for rows 0-2
+#                  (page 0) and 3-27 of the view; below the middle it is the mirror
+#                  image. 1A: columns on the screen, 2 to 126, even. 1B: column of the
+#                  picture (signed) before the first one. 1C: column of the table.
+#                  1E 1F: columns of the picture per screen column, 8.8, up to 0EFF,
+#                  low byte not 0
+#   columns F4-FF  table of first steps, so that empty rows cost no time: 2A if there
+#                  is something in rows 0-9 or 48-55 of the view, else 2C (10-17),
+#                  2E (38-47), 30 (18-27), 32 (28-37), 34 (nothing). 2A is always right
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPR_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x38                 #4
+LD PC, $VSMIR
+#6
+
+ADDR 0x3A
+$GO
+LD HL, $VSU1_INST
+LD Y, $INST
+MVHL AZ, ND
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x5C                 #4
+LD PC, $VSPR
+#6
+
+ADDR 0x5E
+$VSPR                    #6 - registers, left edge
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $1COM$NULL
+LDZ Y, $AREG
+FNH DZ, HL
+#17
+LD Y, $S_NSIZE
+MVHL AZ, ND
+LD HL, $0
+LDZ Y, $AREG
+#27
+FNH DZ, YA
+LD Y, $S_SIZE
+FNFH AZ, ND
+LDZ Y, $DREG
+FNH DZ, YA
+#38
+LD Y, $S_BANK
+FNFH AZ, ND
+LDZ Y, $LREG
+FNH DZ, YA
+LD Y, $S_COL
+#49
+FNFH AZ, ND
+LD Y, $S_SIZE
+ADDL DZ, X                # X = size
+LD HL, $0x1A
+#59
+LD Y, $DREG
+ADDHL DZ, YA
+MULH M, NA
+LD Y, $S_CNT
+#70
+MULH AZ, ND               # columns in all, 2-126
+LD HL, $LSR$NULL
+FNH A, HLA
+LD HL, $5
+ADDHL A, NA
+#83
+LD HL, $2COM$NULL
+FNH A, HL                 # - half the width - 5
+LD Y, $S_COL
+ADDHL DZ, ND              # first column, counted from the edge of the view
+#93
+AFHL A, NA                # carry: no borrow
+LDP HL, $DEC$NULL
+LDN HL, $IDEN$NULL
+LDZ Y, $HREG
+FNH DZ, HL
+#104
+LD Y, $S_TX
+MVHL AZ, ND               # its high byte
+LD HL, $VSCLP_INST
+LD Y, $INST
+#114
+MVHL AZ, ND
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0xBA
+$VSMIR                    #6 - mirrored: start at the other end, step backwards
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $2COM$NULL
+LDZ Y, $S_DUL
+FNH DZ, HL
+#17
+LD Y, $S_DUL
+MVHL AZ, ND
+LD HL, $1COM$NULL
+LDZ Y, $S_DUH
+#27
+FNH DZ, HL
+LD Y, $S_DUH
+MVHL AZ, ND
+LD HL, $0x7F
+#37
+LD Y, $S_UL
+MVHL AZ, ND
+LD HL, $0
+LDZ Y, $EREG
+#47
+FNH DZ, YA
+LD Y, $S_UH
+FNFH AZ, ND
+LD Y, $S_SIZE
+ADDL DZ, X                # X = size
+#59
+LD HL, $0x0B
+LD Y, $S_BANKH
+ADDL DZ, Y
+FNFH M, NA
+#69
+LD HL, $2COM$NULL
+FNH A, HL
+LD Y, $S_UH
+ADDHL DZ, ND              # the column before the first
+#79
+LD PC, $GO
+#81

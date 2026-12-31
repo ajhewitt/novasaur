@@ -1,0 +1,134 @@
+# 3D view, sprites: pieces above the horizon
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRU1_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x22                 #4
+LD PC, $VSU2
+#6
+
+ADDR 0x25                 #4
+LD PC, $VSU4
+#6
+
+ADDR 0x27
+$VSU2                    #6 - pieces 6-10
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LD Y, $S_SIZE
+ADDL DZ, X                # X = size
+#18
+LD HL, $0x06
+LD Y, $S_BANK
+ADDL DZ, Y
+FNFH M, NA
+#28
+LD Y, $0x26
+FNFH AZ, ND               # page of piece 6
+LD HL, $0x07
+LD Y, $S_BANK
+ADDL DZ, Y
+#40
+FNFH M, NA
+LD Y, $0x27
+FNFH AZ, ND               # page of piece 7
+LD HL, $0x08
+#50
+LD Y, $S_BANK
+ADDL DZ, Y
+FNFH M, NA
+LD Y, $0x28
+#60
+FNFH AZ, ND               # page of piece 8
+LD HL, $0x09
+LD Y, $S_BANK
+ADDL DZ, Y
+#70
+FNFH M, NA
+LD Y, $0x29
+FNFH AZ, ND               # page of piece 9
+LD HL, $0x0A
+#80
+LD Y, $S_BANK
+ADDL DZ, Y
+FNFH M, NA
+LD Y, $0x2A
+#90
+FNFH AZ, ND               # page of piece 10
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#117
+$NEXT
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x82
+$VSU4                    #6 - pieces 16-20
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LD Y, $S_SIZE
+ADDL DZ, X                # X = size
+#18
+LD HL, $0x00
+LD Y, $S_BANKH
+ADDL DZ, Y
+FNFH M, NA
+#28
+LD Y, $0x30
+FNFH AZ, ND               # page of piece 16
+LD HL, $0x01
+LD Y, $S_BANKH
+ADDL DZ, Y
+#40
+FNFH M, NA
+LD Y, $0x31
+FNFH AZ, ND               # page of piece 17
+LD HL, $0x02
+#50
+LD Y, $S_BANKH
+ADDL DZ, Y
+FNFH M, NA
+LD Y, $0x32
+#60
+FNFH AZ, ND               # page of piece 18
+LD HL, $0x03
+LD Y, $S_BANKH
+ADDL DZ, Y
+#70
+FNFH M, NA
+LD Y, $0x33
+FNFH AZ, ND               # page of piece 19
+LD HL, $0x04
+#80
+LD Y, $S_BANKH
+ADDL DZ, Y
+FNFH M, NA
+LD Y, $0x34
+#90
+FNFH AZ, ND               # page of piece 20
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#115
+LD PC, $NEXT
+#117

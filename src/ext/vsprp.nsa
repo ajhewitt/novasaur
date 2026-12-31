@@ -1,0 +1,142 @@
+# 3D view, sprites: parameters for this size, pieces next to the horizon
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRP_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x20                 #4
+LD PC, $VSPP
+#6
+
+ADDR 0x26                 #4
+LD PC, $VSU5
+#6
+
+ADDR 0x28
+$VSU5                    #6 - pieces 21-25
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LD Y, $S_SIZE
+ADDL DZ, X                # X = size
+#18
+LD HL, $0x05
+LD Y, $S_BANKH
+ADDL DZ, Y
+FNFH M, NA
+#28
+LD Y, $0x35
+FNFH AZ, ND               # page of piece 21
+LD HL, $0x06
+LD Y, $S_BANKH
+ADDL DZ, Y
+#40
+FNFH M, NA
+LD Y, $0x36
+FNFH AZ, ND               # page of piece 22
+LD HL, $0x07
+#50
+LD Y, $S_BANKH
+ADDL DZ, Y
+FNFH M, NA
+LD Y, $0x37
+#60
+FNFH AZ, ND               # page of piece 23
+LD HL, $0x08
+LD Y, $S_BANKH
+ADDL DZ, Y
+#70
+FNFH M, NA
+LD Y, $0x38
+FNFH AZ, ND               # page of piece 24
+LD HL, $0x09
+#80
+LD Y, $S_BANKH
+ADDL DZ, Y
+FNFH M, NA
+LD Y, $0x39
+#90
+FNFH AZ, ND               # page of piece 25
+LD HL, $0x0C
+LD Y, $S_BANKH
+ADDL DZ, Y
+#100
+FNFH M, NA
+LD Y, $S_GROUP
+FNFH AZ, ND               # column of the table of first steps
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#117
+$NEXT
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x88
+$VSPP                    #6 - parameters for this size
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LD Y, $S_SIZE
+ADDL DZ, X                # X = size
+#18
+LD HL, $0x0E
+LD Y, $S_BANKH
+ADDL DZ, Y
+FNFH M, NA
+#28
+LD Y, $S_DUL
+FNFH AZ, ND               # picture columns per
+LD HL, $0x0F
+LD Y, $S_BANKH
+ADDL DZ, Y
+#40
+FNFH M, NA
+LD Y, $S_DUH
+FNFH AZ, ND               # screen column
+LD HL, $0x80
+#50
+LD Y, $S_UL
+MVHL AZ, ND
+LD HL, $0
+LDZ Y, $EREG
+#60
+FNH DZ, YA
+LD Y, $S_UH
+FNFH AZ, ND
+LD HL, $0x0B
+LD Y, $S_BANKH
+#71
+ADDL DZ, Y
+FNFH M, HLA
+LD Y, $S_UH
+ADDHL DZ, ND              # the column before the first
+#83
+LD HL, $REVERSE$NULL
+LDZ Y, $EREG
+FNH DZ, YA                # lowest bit
+LDP HL, $VSU1_INST
+LDN HL, $VSMIR_INST       # from right to left
+LD Y, $INST
+#94
+MVHL AZ, ND
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

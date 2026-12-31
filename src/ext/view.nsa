@@ -25,6 +25,8 @@
 # 21     FF
 # 22-23  same as 13-14
 #
+# Row B2 of video memory keeps the size of the wall in every column (for VSPR).
+#
 # Program memory:
 # 80-BF  columns 00-7F  colors of one wall piece: texture * 16 + place. Textures
 #                       4-7 are for y lines, so they can be darker

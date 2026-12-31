@@ -1,0 +1,74 @@
+# 3D view, sprites: read colors of pieces 24-31
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRR2_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LD Y, $S_TX
+ADDL DZ, X                # X = tx
+#12
+LDZ Y, $0x38
+FNH DZ, Y                 # page of piece 24
+FNFH M, NA
+LD Y, $0x68
+FNFH AZ, ND
+#24
+LDZ Y, $0x39
+FNH DZ, Y                 # page of piece 25
+FNFH M, NA
+LD Y, $0x69
+FNFH AZ, ND
+#36
+LDZ Y, $0x3A
+FNH DZ, Y                 # page of piece 26
+FNFH M, NA
+LD Y, $0x6A
+FNFH AZ, ND
+#48
+LDZ Y, $0x3B
+FNH DZ, Y                 # page of piece 27
+FNFH M, NA
+LD Y, $0x6B
+FNFH AZ, ND
+#60
+LDZ Y, $0x3C
+FNH DZ, Y                 # page of piece 28
+FNFH M, NA
+LD Y, $0x6C
+FNFH AZ, ND
+#72
+LDZ Y, $0x3D
+FNH DZ, Y                 # page of piece 29
+FNFH M, NA
+LD Y, $0x6D
+FNFH AZ, ND
+#84
+LDZ Y, $0x3E
+FNH DZ, Y                 # page of piece 30
+FNFH M, NA
+LD Y, $0x6E
+FNFH AZ, ND
+#96
+LDZ Y, $0x3F
+FNH DZ, Y                 # page of piece 31
+FNFH M, NA
+LD Y, $0x6F
+FNFH AZ, ND
+#108
+LD HL, $DEC$NULL
+LDZ Y, $S_RSTEP
+FNH DZ, HL
+LD Y, $INST
+MVHL AZ, ND               # draw
+#120
+NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

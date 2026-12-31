@@ -1,0 +1,160 @@
+# 3D view, sprites: draw rows 38-47
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRD5_PG
+
+# assume: Y = $VMS
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $INC2$NULL         # colors are stored as c/2-2, bit 7 = transparent
+LD Y, $S_COL
+ADDL DZ, X                # X = column on screen
+#12
+LDZ Y, $V_BUFPC
+FNH DZ, PC                # fork on the buffer
+#16
+
+
+ADDR 0x12                 # buffer 0
+LDZ Y, $0x6F
+FNH DZ, YA
+LDP Y, $0x26
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#26
+LDZ Y, $0x6F
+FNH DZ, YA
+LDP Y, $0x27
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#36
+LDZ Y, $0x70
+FNH DZ, YA
+LDP Y, $0x28
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#46
+LDZ Y, $0x70
+FNH DZ, YA
+LDP Y, $0x29
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#56
+LDZ Y, $0x71
+FNH DZ, YA
+LDP Y, $0x2A
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#66
+LDZ Y, $0x71
+FNH DZ, YA
+LDP Y, $0x2B
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#76
+LDZ Y, $0x72
+FNH DZ, YA
+LDP Y, $0x2C
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#86
+LDZ Y, $0x72
+FNH DZ, YA
+LDP Y, $0x2D
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#96
+LDZ Y, $0x73
+FNH DZ, YA
+LDP Y, $0x2E
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#106
+LDZ Y, $0x73
+FNH DZ, YA
+LDP Y, $0x2F
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#116
+NOP
+#117
+LDZ HL, $INC2$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+ADDR 0x82                 # buffer 1
+LDZ Y, $0x6F
+FNH DZ, YA
+LDP Y, $0x76
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#26
+LDZ Y, $0x6F
+FNH DZ, YA
+LDP Y, $0x77
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#36
+LDZ Y, $0x70
+FNH DZ, YA
+LDP Y, $0x78
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#46
+LDZ Y, $0x70
+FNH DZ, YA
+LDP Y, $0x79
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#56
+LDZ Y, $0x71
+FNH DZ, YA
+LDP Y, $0x7A
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#66
+LDZ Y, $0x71
+FNH DZ, YA
+LDP Y, $0x7B
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#76
+LDZ Y, $0x72
+FNH DZ, YA
+LDP Y, $0x7C
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#86
+LDZ Y, $0x72
+FNH DZ, YA
+LDP Y, $0x7D
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#96
+LDZ Y, $0x73
+FNH DZ, YA
+LDP Y, $0x7E
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#106
+LDZ Y, $0x73
+FNH DZ, YA
+LDP Y, $0x7F
+LDN Y, $DUMMY_ROW         # transparent: out of sight
+MULH A, ND
+#116
+NOP
+#117
+LDZ HL, $INC2$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

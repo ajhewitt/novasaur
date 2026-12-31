@@ -65,9 +65,10 @@ FNH DZ, YA                # color
 LD Y, $0x20
 FNFH A, ND
 #106
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
+LDZ Y, $V_HHC
+FNH DZ, YA                # size of the wall: sprites compare theirs
+LD Y, $DEPTH_ROW
+FNFH A, ND
 NOP
 NOP
 #117
@@ -129,9 +130,10 @@ FNH DZ, YA                # color
 LD Y, $0x70
 FNFH A, ND
 #106
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
+LDZ Y, $V_HHC
+FNH DZ, YA                # size of the wall: sprites compare theirs
+LD Y, $DEPTH_ROW
+FNFH A, ND
 NOP
 NOP
 #117

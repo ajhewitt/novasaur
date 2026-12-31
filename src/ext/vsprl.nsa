@@ -1,0 +1,180 @@
+# 3D view, sprites: pieces below the horizon, a mirror of those above. First step for a column of the picture
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRL_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x02
+$VSCLS                    #6 - class of this column
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD Y, $S_TX
+ADDL DZ, X                # X = column of the picture
+#16
+LD HL, $0
+LDZ Y, $S_BANK
+FNH DZ, Y
+FNFH M, NA
+LD Y, $S_ROW
+#27
+FNFH AZ, ND               # -page-1 of its row in the table
+LDZ HL, $INC2$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # -> VSTEP
+NOP
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43
+
+ADDR 0x24                 #4
+LD PC, $VSL2
+#6
+
+ADDR 0x27                 #4
+LD PC, $VSL1
+#6
+
+ADDR 0x35                 #4
+LD PC, $VSCLS
+#6
+
+ADDR 0x37                 #4 - first step for this class and size
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD Y, $S_GROUP
+ADDL DZ, X                # X = column for this size
+#14
+LD HL, $1COM$NULL
+LDZ Y, $S_ROW
+FNH DZ, Y
+LD HL, $0
+FNFH M, HLA               # first step
+#25
+LD Y, $S_RSTEP
+MVHL AZ, ND
+LD Y, $INST
+MVHL AZ, ND
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43
+
+ADDR 0x54
+$VSL2                    #6 - pieces 33-39
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0x1F              # below the horizon the picture's rows are counted from its other end
+LD Y, $0x2B
+XORHL DZ, NA
+#19
+LD Y, $0x41
+MULH AZ, ND               # page of piece 33
+LD Y, $0x29
+XORHL DZ, NA
+#30
+LD Y, $0x42
+MULH AZ, ND               # page of piece 34
+LD Y, $0x27
+XORHL DZ, NA
+#41
+LD Y, $0x43
+MULH AZ, ND               # page of piece 35
+LD Y, $0x25
+XORHL DZ, NA
+#52
+LD Y, $0x44
+MULH AZ, ND               # page of piece 36
+LD Y, $0x23
+XORHL DZ, NA
+#63
+LD Y, $0x45
+MULH AZ, ND               # page of piece 37
+LD Y, $0x21
+XORHL DZ, NA
+#74
+LD Y, $0x46
+MULH AZ, ND               # page of piece 38
+LD Y, $0x20
+XORHL DZ, NA
+#85
+LD Y, $0x47
+MULH AZ, ND               # page of piece 39
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#117
+$NEXT
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0xAA
+$VSL1                    #6 - pieces 26-32
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0x1F              # below the horizon the picture's rows are counted from its other end
+LD Y, $0x39
+XORHL DZ, NA
+#19
+LD Y, $0x3A
+MULH AZ, ND               # page of piece 26
+LD Y, $0x37
+XORHL DZ, NA
+#30
+LD Y, $0x3B
+MULH AZ, ND               # page of piece 27
+LD Y, $0x35
+XORHL DZ, NA
+#41
+LD Y, $0x3C
+MULH AZ, ND               # page of piece 28
+LD Y, $0x33
+XORHL DZ, NA
+#52
+LD Y, $0x3D
+MULH AZ, ND               # page of piece 29
+LD Y, $0x31
+XORHL DZ, NA
+#63
+LD Y, $0x3E
+MULH AZ, ND               # page of piece 30
+LD Y, $0x2F
+XORHL DZ, NA
+#74
+LD Y, $0x3F
+MULH AZ, ND               # page of piece 31
+LD Y, $0x2D
+XORHL DZ, NA
+#85
+LD Y, $0x40
+MULH AZ, ND               # page of piece 32
+LD HL, $VSCOL_INST
+LD Y, $INST
+MVHL AZ, ND
+#98
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

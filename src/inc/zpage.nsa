@@ -173,6 +173,31 @@ $VD0_INST      0x6C
 $VBOT_INST     0x6D
 $VRAY_INST     0x6E
 $VCOL_INST     0x6F
+$VSPR_INST     0x5C
+$VSPP_INST     0x20
+$VSU1_INST     0x21
+$VSU2_INST     0x22
+$VSU3_INST     0x23
+$VSL2_INST     0x24
+$VSU4_INST     0x25
+$VSU5_INST     0x26
+$VSL1_INST     0x27
+$VSD6_INST     0x28
+$VSD1_INST     0x29
+$VSR1_INST     0x2A
+$VSD2_INST     0x2B
+$VSR2_INST     0x2C
+$VSD5_INST     0x2D
+$VSR5_INST     0x2E
+$VSD3_INST     0x2F
+$VSR3_INST     0x30
+$VSD4_INST     0x31
+$VSR4_INST     0x32
+$VSCOL_INST    0x33
+$VSCLS_INST    0x35
+$VSCLP_INST    0x36
+$VSTEP_INST    0x37
+$VSMIR_INST    0x38
 
 # 3D view (game mode only): rows 00-57, the first 24 are the parameter block
 $V_NAL         0x00
@@ -213,7 +238,27 @@ $V_EB          0x22
 $LNX_ROW       0xB0 # rows of video memory, off screen
 $LNY_ROW       0xB1
 $HHT_PAGE      0xD0 # page of program memory: log height -> wall size
+$DEPTH_ROW     0xB2 # wall size of every screen column
+$DUMMY_ROW     0xB3 # transparent pixels go here
 # rows 28-3F: page and column numbers, 40-57: colors of the 24 pieces
+
+# 3D view, sprites (game mode only): uses the rows 00-0E and 20-77 after the walls are done
+$S_SIZE        0x00
+$S_NSIZE       0x01
+$S_BANK        0x02
+$S_BANKH       0x03
+$S_UL          0x04
+$S_UH          0x05
+$S_DUL         0x06
+$S_DUH         0x07
+$S_COL         0x08
+$S_CNT         0x09
+$S_TX          0x0A
+$S_RSTEP       0x0B
+$S_GROUP       0x0C
+$S_NSKIP       0x0D
+$S_ROW         0x0E
+# rows 20-47: page numbers, 50-77: colors of the 40 pieces
 
 $KSBUFF        0xF8
 $KCBUFF        0xF9

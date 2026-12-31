@@ -1,0 +1,134 @@
+# 3D view, sprites: next column: cut off at the walls, choose what to do
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRC_PG
+
+# assume: Y = $VMS
+LD HL, $INC2$NULL
+FNFH DZ, ND               # inc state
+LD HL, $INC$NULL
+LD Y, $S_COL
+FNFH DZ, XD               # X = next column
+#12
+LD Y, $S_NSKIP
+FNFH DZ, ND
+LD Y, $S_CNT
+FNFH DZ, ND
+#22
+LDP PC, $DONE
+LD HL, $0
+LDZ Y, $S_DUL
+FNH DZ, HL
+LD Y, $S_UL
+ADDHL DZ, ND
+#35
+AFHL A, NA                # carry?
+LDP HL, $IDEN$NULL
+LDN HL, $INC$NULL
+LDZ Y, $S_DUH
+FNH DZ, HL                # HL = step, high + carry
+#46
+LD Y, $S_UH
+ADDHL DZ, ND              # column of the picture
+LD HL, $0
+LDZ Y, $S_NSKIP
+#56
+FNH DZ, YA
+LDN PC, $SKIP             # left of the view
+LDZ Y, $S_NSIZE
+FNH DZ, HL
+LD Y, $DEPTH_ROW
+ADDHL D, NA               # wall size - own size - 1
+#69
+LDP PC, $HIDDEN           # the wall is nearer
+LD HL, $INC$NULL
+LD Y, $VMS
+FNFH DZ, ND               # inc state
+LD HL, $0
+#79
+LDZ Y, $S_TX
+FNH DZ, HL
+LD Y, $S_UH
+XORHL DZ, NA
+#89
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDP PC, $SAME             # the colors are still there
+LD HL, $0
+LDZ Y, $S_UH
+FNH DZ, YA
+#100
+LD Y, $S_TX
+FNFH AZ, ND
+LD HL, $VSCLS_INST
+LD Y, $INST
+MVHL AZ, ND
+#113
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+$SAME
+LD HL, $DEC$NULL
+LDZ Y, $S_RSTEP
+FNH DZ, HL
+LD Y, $INST
+MVHL AZ, ND               # draw
+#107
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+
+$SKIP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#71
+$HIDDEN
+LD HL, $VSCOL_INST
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#80
+LD Y, $VMS
+DISHL DZ, PGA
+#86
+
+
+$DONE
+LD HL, $FETCH
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#80
+LD Y, $VMS
+DISHL DZ, PGA
+#86

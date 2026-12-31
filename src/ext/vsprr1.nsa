@@ -1,0 +1,147 @@
+# 3D view, sprites: read colors of pieces 8-15 and 16-23
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VSPRR1_PG
+
+# assume: Y = $VMS, HL = instruction code
+MVHL A, PCA               # fork: the code is the address
+#4
+
+ADDR 0x2C                 #4
+LD PC, $VSR2
+#6
+
+ADDR 0x30                 #4
+LD PC, $VSR3
+#6
+
+ADDR 0x32
+$VSR2                    #6 - pieces 8-15
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LD Y, $S_TX
+ADDL DZ, X                # X = tx
+#18
+LDZ Y, $0x28
+FNH DZ, Y                 # page of piece 8
+FNFH M, NA
+LD Y, $0x58
+FNFH AZ, ND
+#30
+LDZ Y, $0x29
+FNH DZ, Y                 # page of piece 9
+FNFH M, NA
+LD Y, $0x59
+FNFH AZ, ND
+#42
+LDZ Y, $0x2A
+FNH DZ, Y                 # page of piece 10
+FNFH M, NA
+LD Y, $0x5A
+FNFH AZ, ND
+#54
+LDZ Y, $0x2B
+FNH DZ, Y                 # page of piece 11
+FNFH M, NA
+LD Y, $0x5B
+FNFH AZ, ND
+#66
+LDZ Y, $0x2C
+FNH DZ, Y                 # page of piece 12
+FNFH M, NA
+LD Y, $0x5C
+FNFH AZ, ND
+#78
+LDZ Y, $0x2D
+FNH DZ, Y                 # page of piece 13
+FNFH M, NA
+LD Y, $0x5D
+FNFH AZ, ND
+#90
+LDZ Y, $0x2E
+FNH DZ, Y                 # page of piece 14
+FNFH M, NA
+LD Y, $0x5E
+FNFH AZ, ND
+#102
+LDZ Y, $0x2F
+FNH DZ, Y                 # page of piece 15
+FNFH M, NA
+LD Y, $0x5F
+FNFH AZ, ND
+#114
+NOP
+NOP
+NOP
+#117
+$NEXT
+LDZ HL, $INC2$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x90
+$VSR3                    #6 - pieces 16-23
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LD Y, $S_TX
+ADDL DZ, X                # X = tx
+#18
+LDZ Y, $0x30
+FNH DZ, Y                 # page of piece 16
+FNFH M, NA
+LD Y, $0x60
+FNFH AZ, ND
+#30
+LDZ Y, $0x31
+FNH DZ, Y                 # page of piece 17
+FNFH M, NA
+LD Y, $0x61
+FNFH AZ, ND
+#42
+LDZ Y, $0x32
+FNH DZ, Y                 # page of piece 18
+FNFH M, NA
+LD Y, $0x62
+FNFH AZ, ND
+#54
+LDZ Y, $0x33
+FNH DZ, Y                 # page of piece 19
+FNFH M, NA
+LD Y, $0x63
+FNFH AZ, ND
+#66
+LDZ Y, $0x34
+FNH DZ, Y                 # page of piece 20
+FNFH M, NA
+LD Y, $0x64
+FNFH AZ, ND
+#78
+LDZ Y, $0x35
+FNH DZ, Y                 # page of piece 21
+FNFH M, NA
+LD Y, $0x65
+FNFH AZ, ND
+#90
+LDZ Y, $0x36
+FNH DZ, Y                 # page of piece 22
+FNFH M, NA
+LD Y, $0x66
+FNFH AZ, ND
+#102
+LDZ Y, $0x37
+FNH DZ, Y                 # page of piece 23
+FNFH M, NA
+LD Y, $0x67
+FNFH AZ, ND
+#114
+NOP
+#115
+LD PC, $NEXT
+#117
