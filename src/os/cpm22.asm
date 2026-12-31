@@ -3956,6 +3956,7 @@ SENDER: LXI     H, BUFFRD
         MOV     E, M            ;DE=BUFFRD
         LDA     BUFFWR
         SUB     E               ;A=BUFFWR-BUFFRD
+        RZ                      ;NOTHING TO SEND
         JNC     DELTA1          ;JUMP IF RD>WR
         MOV     A, E            ;SIZE=-REST OF PAGE
         JMP     DELTA2
@@ -4150,7 +4151,7 @@ RELOC2: LXI     B, 010FH        ;SEQ 1, RELOC COMMAND
         RC
         JMP     RELOC1          ;NEXT RECORD
 ;
-; 72 BYTES LEFT FOR BIOS CODE
+; 71 BYTES LEFT FOR BIOS CODE
 ;
 ;	THE REMAINDER OF THE CBIOS IS RESERVED UNINITIALIZED
 ;	DATA AREA, AND DOES NOT NEED TO BE A PART OF THE
