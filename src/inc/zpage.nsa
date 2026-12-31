@@ -1,8 +1,6 @@
 # zero page assignments
 #SCALED SPRITES (game mode only)
-$S_SIZE        0x00
 $S_NSIZE       0x01
-$S_BANK        0x02
 $S_BANKH       0x03
 $S_UL          0x04
 $S_UH          0x05
@@ -177,13 +175,11 @@ $VSPP_INST     0x20
 $VSU1_INST     0x21
 $VSU2_INST     0x22
 $VSU3_INST     0x23
-$VSL2_INST     0x24
-$VSU4_INST     0x25
-$VSU5_INST     0x26
-$VSL1_INST     0x27
+$VSU4_INST     0x24
+$VSU5_INST     0x25
+$VSL1_INST     0x26
 $VSCLP_INST    0x28
 $VSCLS_INST    0x29
-$VSMIR_INST    0x2A
 $VSTEP_INST    0x2B
 
 # a program's table chooses one of 30-3F: each of them must be a step of VSPR

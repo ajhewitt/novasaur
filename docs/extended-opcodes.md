@@ -89,7 +89,7 @@ VFILL goes down the columns, eight rows per step. A tall, narrow block is quick,
 
 | Code | Name | What it does | Time |
 |---|---|---|---|
-| DD 59 | VSPR | Draws a picture of 32 × 32 pixels in one of 52 sizes | 0.6 ms (small) to 11 ms (large) |
+| DD 59 | VSPR | Draws a picture of 32 × 32 pixels in one of 52 sizes | 0.5 ms (C0), 6 ms (D0), 16 ms (E0), 25 ms (F3). Out of the view 46 µs |
 
 | Register | |
 |---|---|

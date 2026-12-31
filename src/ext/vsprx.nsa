@@ -5,8 +5,8 @@ INCLUDE ../inc/pages.nsa
 PAGE VSPRX_PG
 
 # assume: Y = $VMS
-LD HL, $3$NULL
-ADDH DZ, ND               # inc state
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
 LD HL, $0
 LDZ Y, $S_TX
 FNH DZ, YA
@@ -14,13 +14,13 @@ FNH DZ, YA
 LDN PC, $LEFT
 LD HL, $ZERO?$NULL
 FNH A, HLA
-LDN PC, $OUTA             # far to the right
+LDN PC, $OUT18            # far to the right
 LD HL, $0x60
 LD Y, $S_COL
 #21
 ADDHL DZ, NA
 AFHL A, NA
-LDN PC, $OUTB             # 160 or more: right of the view
+LDN PC, $OUT31            # 160 or more: right of the view
 LD HL, $2COM$NULL
 #32
 LDZ Y, $S_COL
@@ -55,31 +55,30 @@ LD Y, $S_CNT
 MVHL AZ, ND
 LD HL, $0
 LD Y, $S_NSKIP
-#76
-MVHL AZ, ND               # nothing cut off at the left
-#80
+MULH AZ, ND               # nothing cut off at the left
+#79
 
 $READY
+LD HL, $INC2$NULL
+LD Y, $VMS
+FNFH DZ, ND               # inc state
 LD HL, $4
 LD Y, $S_COL
+#90
 ADDHL DZ, ND              # column before the first
 LD HL, $0x10
-#90
-LD Y, $S_BANK
+LD Y, $DREG
 ADDHL DZ, NA
+#102
 LD Y, $S_BANKH
 MULH AZ, ND               # bank+16
-#101
 LD HL, $0xFF
 LD Y, $S_TX
 MVHL AZ, ND               # no column of the picture read yet
+#115
 LD HL, $VSPP_INST
-#111
 LD Y, $INST
 MVHL AZ, ND
-MVHL A, NA                # NOP
-NOP
-NOP
 #123
 LD Y, $VMS
 DISHL DZ, PGA
@@ -89,7 +88,7 @@ DISHL DZ, PGA
 $LEFT
 LD HL, $INC$NULL
 FNH A, HLA
-LDN PC, $OUTC             # far to the left
+LDN PC, $OUT19            # far to the left
 LD HL, $0
 LDZ Y, $S_COL
 FNH DZ, HL                # HL = - columns to the left of the view
@@ -98,7 +97,7 @@ LD Y, $S_CNT
 ADDHL DZ, NA
 AFHL A, NA
 #34
-LDP PC, $OUTD             # that is all of them
+LDP PC, $OUT36            # that is all of them
 LD HL, $DEC$NULL
 LDZ Y, $S_COL
 FNH DZ, HL                # one more: 0 is the first column of the view
@@ -117,48 +116,28 @@ MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 NOP
 NOP
-NOP
-#78
+#77
 LD PC, $READY
-#80
+#79
 
 
-$OUTA
+# nothing of it is in the view: done in one cycle
+$OUT18
 NOP
-$OUTC
+$OUT19
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 #31
-$OUTB
+$OUT31
 MVHL A, NA                # NOP
 NOP
 #36
-$OUTD
-LD HL, $FETCH
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+$OUT36
 NOP
-#123
+NOP
+NOP
+#39
 LD Y, $VMS
-DISHL DZ, PGA
-#129
+LD PG, $FETCH1_PG         # cycle available, goto fetch
+#43

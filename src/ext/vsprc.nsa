@@ -5,88 +5,85 @@ INCLUDE ../inc/pages.nsa
 PAGE VSPRC_PG
 
 # assume: Y = $VMS
-LD HL, $INC2$NULL
-FNFH DZ, ND               # inc state
 LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
 LD Y, $S_COL
 FNFH DZ, XD               # X = next column
-#12
+#10
 LD Y, $S_NSKIP
 FNFH DZ, ND
 LD Y, $S_CNT
 FNFH DZ, ND
-#22
+#20
 LDP PC, $DONE
 LD HL, $0
 LDZ Y, $S_DUL
 FNH DZ, HL
 LD Y, $S_UL
 ADDHL DZ, ND
-#35
+#33
 AFHL A, NA                # carry?
 LDP HL, $IDEN$NULL
 LDN HL, $INC$NULL
 LDZ Y, $S_DUH
 FNH DZ, HL                # HL = step, high + carry
-#46
+#44
 LD Y, $S_UH
 ADDHL DZ, ND              # column of the picture
 LD HL, $0
 LDZ Y, $S_NSKIP
-#56
+#54
 FNH DZ, YA
 LDN PC, $SKIP             # left of the view
 LDZ Y, $S_NSIZE
 FNH DZ, HL
 LD Y, $DEPTH_ROW
 ADDHL D, NA               # wall size - own size - 1
-#69
+#67
 LDP PC, $HIDDEN           # the wall is nearer
-LD HL, $INC$NULL
+LD HL, $INC2$NULL
 LD Y, $VMS
 FNFH DZ, ND               # inc state
 LD HL, $0
-#79
+#77
 LDZ Y, $S_TX
 FNH DZ, HL
 LD Y, $S_UH
 XORHL DZ, NA
-#89
+#87
 LD HL, $ZERO?$NULL
 FNH A, HLA
 LDP PC, $SAME             # the colors are still there
 LD HL, $0
 LDZ Y, $S_UH
 FNH DZ, YA
-#100
+#98
 LD Y, $S_TX
 FNFH AZ, ND
 LD HL, $VSCLS_INST
 LD Y, $INST
 MVHL AZ, ND
-#113
+#111
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-NOP
-NOP
+MVHL A, NA                # NOP
 #123
 LD Y, $VMS
 DISHL DZ, PGA
 #129
 
 
-$SAME
+$SAME                     #93
 LD HL, $0xE0
 LD Y, $S_RSTEP
 ANDH DZ, HLA              # last bit 0: the step that draws
 LD Y, $INST
 MVHL AZ, ND               # draw
-#108
+#106
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-NOP
-NOP
+MVHL A, NA                # NOP
 NOP
 #123
 LD Y, $VMS
@@ -94,43 +91,31 @@ DISHL DZ, PGA
 #129
 
 
-$SKIP
+$SKIP                     #58
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 NOP
 NOP
 NOP
-#71
+#69
 $HIDDEN
+MVHL A, NA                # NOP
+LD HL, $INC$NULL
+LD Y, $VMS
+FNFH DZ, ND               # inc state
+#80
 LD HL, $VSCOL_INST
-MVHL A, NA                # NOP
-NOP
-NOP
-NOP
-#80
-LD Y, $VMS
 DISHL DZ, PGA
 #86
 
 
-$DONE
-LD HL, $FETCH
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+$DONE                     #22
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 NOP
-NOP
-#80
+#39
 LD Y, $VMS
-DISHL DZ, PGA
-#86
+LD PG, $FETCH1_PG         # cycle available, goto fetch
+#43

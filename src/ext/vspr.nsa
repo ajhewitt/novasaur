@@ -39,138 +39,95 @@ PAGE VSPR_PG
 MVHL A, PCA               # fork: the code is the address
 #4
 
-ADDR 0x2A                 #4
-LD PC, $VSMIR
-#6
-
-ADDR 0x2C
-$GO
-LD HL, $VSU1_INST
+ADDR 0x02
+$VSL1                     #6 - the last piece
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD HL, $0x1F
+LD Y, $0x39
+XORHL DZ, NA
+#19
+LD Y, $0x3A
+MULH AZ, ND               # page of piece 26, the mirror of 25
+LD HL, $VSCOL_INST
 LD Y, $INST
 MVHL AZ, ND
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+#32
 MVHL A, NA                # NOP
 NOP
-NOP
-#123
+#37
 LD Y, $VMS
 DISHL DZ, PGA
-#129
+#43
+
+ADDR 0x26                 #4
+LD PC, $VSL1
+#6
 
 ADDR 0x59                 #4
 LD PC, $VSPR
 #6
 
-ADDR 0x5B
-$VSPR                    #6 - registers, left edge
+$VSPR                     #6 - registers, left edge
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
+LD Y, $AREG
+ADDL DZ, X                # X = size
+#16
 LD HL, $1COM$NULL
 LDZ Y, $AREG
 FNH DZ, HL
-#17
 LD Y, $S_NSIZE
 MVHL AZ, ND
+#28
 LD HL, $0
-LDZ Y, $AREG
-#27
-FNH DZ, YA
-LD Y, $S_SIZE
-FNFH AZ, ND
-LDZ Y, $DREG
-FNH DZ, YA
-#38
-LD Y, $S_BANK
-FNFH AZ, ND
 LDZ Y, $LREG
 FNH DZ, YA
 LD Y, $S_COL
-#49
 FNFH AZ, ND
-LD Y, $S_SIZE
-ADDL DZ, X                # X = size
-LD HL, $0x1A
-#59
+#39
+LD HL, $0x1C
 LD Y, $DREG
 ADDHL DZ, YA
+MULH M, NA                # times 1
+#50
+LD Y, $S_GROUP
+MULH AZ, ND               # column of the table of first steps
+LD HL, $0x1A
+LD Y, $DREG
+ADDHL DZ, YA
+#63
 LD HL, $0x7E
 ANDHL M, NA               # never more than 126 columns, whatever the table says
-#71
 LD Y, $S_CNT
 ANDHL AZ, ND              # columns in all
+#75
 LD HL, $LSR$NULL
 FNH A, HLA
-#81
 LD HL, $5
 ADDHL A, NA
+#85
 LD HL, $2COM$NULL
 FNH A, HL                 # - half the width - 5
-#91
 LD Y, $S_COL
 ADDHL DZ, ND              # first column, counted from the edge of the view
+#95
 AFHL A, NA                # carry: no borrow
-#101
 LDP HL, $DEC$NULL
 LDN HL, $IDEN$NULL
 LDZ Y, $HREG
 FNH DZ, HL
+#106
 LD Y, $S_TX
-#110
 MVHL AZ, ND               # its high byte
 LD HL, $VSCLP_INST
 LD Y, $INST
+#116
 MVHL AZ, ND
-#122
+NOP
+NOP
 NOP
 #123
 LD Y, $VMS
 DISHL DZ, PGA
 #129
-
-ADDR 0xB7
-$VSMIR                    #6 - mirrored: start at the other end, step backwards
-LD HL, $3$NULL
-ADDH DZ, ND               # inc state
-LD HL, $2COM$NULL
-LDZ Y, $S_DUL
-FNH DZ, HL
-#17
-LD Y, $S_DUL
-MVHL AZ, ND
-LD HL, $1COM$NULL
-LDZ Y, $S_DUH
-#27
-FNH DZ, HL
-LD Y, $S_DUH
-MVHL AZ, ND
-LD HL, $0x7F
-#37
-LD Y, $S_UL
-MVHL AZ, ND
-LD HL, $0
-LDZ Y, $EREG
-#47
-FNH DZ, YA
-LD Y, $S_UH
-FNFH AZ, ND
-LD Y, $S_SIZE
-ADDL DZ, X                # X = size
-#59
-LD HL, $0x0B
-LD Y, $S_BANKH
-ADDL DZ, Y
-FNFH M, NA
-#69
-LD HL, $2COM$NULL
-FNH A, HL
-LD Y, $S_UH
-ADDHL DZ, ND              # the column before the first
-#79
-LD PC, $GO
-#81

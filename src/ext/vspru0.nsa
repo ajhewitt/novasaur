@@ -1,4 +1,5 @@
-# Scaled sprites: which row of the picture for each piece of the screen, above the horizon
+# Scaled sprites: which row of the picture for each piece of the screen. Pieces 0-25 come from the
+# table for this size, 26-39 are a mirror of them, counted from the other end of the picture
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
@@ -17,122 +18,130 @@ LD PC, $VSU3
 #6
 
 ADDR 0x25
-$VSU1                    #6 - pieces 0-5
+$VSU1                     #6 - pieces 0-4 and 37-39
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
-LD HL, $0
-LD Y, $S_SIZE
+LD Y, $AREG
 ADDL DZ, X                # X = size
-#18
+#16
 LD HL, $0x00
-LD Y, $S_BANK
+LD Y, $DREG
 ADDL DZ, Y
 FNFH M, NA
-#28
+#26
 LD Y, $0x20
 FNFH AZ, ND               # page of piece 0
+LD HL, $0x1F
+LD Y, $0x47
+XORHL AZ, ND              # page of piece 39
+#39
 LD HL, $0x01
-LD Y, $S_BANK
+LD Y, $DREG
 ADDL DZ, Y
-#40
 FNFH M, NA
+#49
 LD Y, $0x21
 FNFH AZ, ND               # page of piece 1
+LD HL, $0x1F
+LD Y, $0x46
+XORHL AZ, ND              # page of piece 38
+#62
 LD HL, $0x02
-#50
-LD Y, $S_BANK
+LD Y, $DREG
 ADDL DZ, Y
 FNFH M, NA
+#72
 LD Y, $0x22
-#60
 FNFH AZ, ND               # page of piece 2
 LD HL, $0x03
-LD Y, $S_BANK
+LD Y, $DREG
 ADDL DZ, Y
-#70
+#84
 FNFH M, NA
 LD Y, $0x23
 FNFH AZ, ND               # page of piece 3
+LD HL, $0x1F
+#94
+LD Y, $0x45
+XORHL AZ, ND              # page of piece 37
 LD HL, $0x04
-#80
-LD Y, $S_BANK
+LD Y, $DREG
+#104
 ADDL DZ, Y
 FNFH M, NA
 LD Y, $0x24
-#90
 FNFH AZ, ND               # page of piece 4
-LD HL, $0x05
-LD Y, $S_BANK
-ADDL DZ, Y
-#100
-FNFH M, NA
-LD Y, $0x25
-FNFH AZ, ND               # page of piece 5
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+#115
+NOP
 NOP
 #117
-$NEXT
 LDZ HL, $INC$NULL
 LDZ Y, $INST
 FNH DZ, HLD               # next step
-#123
 LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-ADDR 0x85
-$VSU3                    #6 - pieces 11-15
+$VSU3                     #6 - pieces 10-13, 15 and 31-33
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
-LD HL, $0
-LD Y, $S_SIZE
+LD Y, $AREG
 ADDL DZ, X                # X = size
-#18
-LD HL, $0x0B
-LD Y, $S_BANK
+#16
+LD HL, $0x0A
+LD Y, $DREG
 ADDL DZ, Y
 FNFH M, NA
-#28
+#26
+LD Y, $0x2A
+FNFH AZ, ND               # page of piece 10
+LD HL, $0x0B
+LD Y, $DREG
+ADDL DZ, Y
+#38
+FNFH M, NA
 LD Y, $0x2B
 FNFH AZ, ND               # page of piece 11
+LD HL, $0x1F
+#48
+LD Y, $0x41
+XORHL AZ, ND              # page of piece 33
 LD HL, $0x0C
-LD Y, $S_BANK
+LD Y, $DREG
+#58
 ADDL DZ, Y
-#40
 FNFH M, NA
 LD Y, $0x2C
 FNFH AZ, ND               # page of piece 12
+#69
 LD HL, $0x0D
-#50
-LD Y, $S_BANK
+LD Y, $DREG
 ADDL DZ, Y
 FNFH M, NA
+#79
 LD Y, $0x2D
-#60
 FNFH AZ, ND               # page of piece 13
-LD HL, $0x0E
-LD Y, $S_BANK
-ADDL DZ, Y
-#70
-FNFH M, NA
-LD Y, $0x2E
-FNFH AZ, ND               # page of piece 14
+LD HL, $0x1F
+LD Y, $0x40
+XORHL AZ, ND              # page of piece 32
+#92
 LD HL, $0x0F
-#80
-LD Y, $S_BANK
+LD Y, $DREG
 ADDL DZ, Y
 FNFH M, NA
+#102
 LD Y, $0x2F
-#90
 FNFH AZ, ND               # page of piece 15
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
-NOP
+LD HL, $0x1F
+LD Y, $0x3F
+XORHL AZ, ND              # page of piece 31
 #115
-LD PC, $NEXT
+NOP
+NOP
 #117
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+LD Y, $VMS
+DISHL DZ, PGA
+#129

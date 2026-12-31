@@ -57,11 +57,11 @@ $GRAB_PG       0x38 # ED58
 $GUARD_PG      0x39 # DD0D second step of ED55-ED58
 
 # 0x50-0x5F: scaled sprites (DD59, inner steps DD20-DD2B, DD30-DD3F)
-$VSPR_PG       0x50 # DD59 start, DD2A mirrored pictures
-$VSPRP_PG      0x51 # DD20,DD26 parameters for this size
-$VSPRU0_PG     0x52 # DD21,DD23 rows of the picture for the pieces above the horizon
-$VSPRU1_PG     0x53 # DD22,DD25
-$VSPRL_PG      0x54 # DD24,DD27 and below the horizon. DD29,DD2B first step for a column
+$VSPR_PG       0x50 # DD59 start, DD26 last piece
+$VSPRP_PG      0x51 # DD20 parameters for this size
+$VSPRU0_PG     0x52 # DD21,DD23 rows of the picture for the 40 pieces
+$VSPRU1_PG     0x53 # DD22,DD24
+$VSPRL_PG      0x54 # DD25. DD29,DD2B first step for a column
 $VSPRC_PG      0x55 # DD3C,DD30,DD3D-DD3F next column: cut off at the walls
 $VSPRR0_PG     0x56 # DD33,DD37 read the colors of one picture column
 $VSPRR1_PG     0x57 # DD35,DD39
