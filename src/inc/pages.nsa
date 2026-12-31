@@ -35,18 +35,13 @@ $CHKSUM_PG     0x1F # DD17
 $SHMRD_PG      0x20 # DD18
 $SHMWR_PG      0x21 # DD19
 $RAND_PG       0x22 # DD1A
-
-$SAA_PG        0x24 # DD1C
-$MUL_PG        0x25 # FD52
-$MULS_PG       0x26 # FD53
-$SIN_PG        0x27 # DD54
-$MOVMX_PG      0x28 # DD7X
-$MOVRX_PG      0x29 # DD7X
-$FILL_PG       0x2A # ED55
-$BLIT_PG       0x2B # ED56
-$GRAB_PG       0x2C # ED58
-$XID_PG        0x2D # DD51
-$GUARD_PG      0x2E # DD0D second step of ED55-ED58
+$SAA_PG        0x23 # DD1C
+$MUL_PG        0x24 # FD52
+$MULS_PG       0x25 # FD53
+$SIN_PG        0x26 # DD54
+$MOVMX_PG      0x27 # DD7X
+$MOVRX_PG      0x28 # DD7X
+$XID_PG        0x29 # DD51
 
 # 0x30-0x33: sound
 $VOICE_PG      0x30 # DD40-DD43
@@ -54,8 +49,12 @@ $NOTE_PG       0x31 # DD48-DD4B
 $GATE_PG       0x32 # DD44-DD47,DD4C-DD4F
 
 # 0x34-0x3F: graphics
-$GLYPH_PG      0x38 # DD50
-$SPRITE_PG     0x39 # ED57
+$GLYPH_PG      0x34 # DD50
+$FILL_PG       0x35 # ED55
+$BLIT_PG       0x36 # ED56
+$SPRITE_PG     0x37 # ED57
+$GRAB_PG       0x38 # ED58
+$GUARD_PG      0x39 # DD0D second step of ED55-ED58
 
 # 0x50-0x5F: scaled sprites (DD59, inner steps DD20-DD2B, DD30-DD3F)
 $VSPR_PG       0x50 # DD59 start, DD2A mirrored pictures
