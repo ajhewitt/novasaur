@@ -68,10 +68,10 @@ HL is the top left corner, B the number of rows, C the number of columns.
 
 | Rows × columns | VFILL | BLIT, GRAB | SPRITE |
 |---|---|---|---|
-| 8 × 8 | 0.45 ms | 0.87 ms | 1.1 ms |
-| 16 × 16 | 1.3 ms | 2.5 ms | 3.8 ms |
-| 32 × 32 | | 10 ms | 14 ms |
-| 1 × 128 | | 1.2 ms | 1.7 ms |
+| 8 × 8 | 0.45 ms | 0.87 ms | 0.88 ms |
+| 16 × 16 | 1.3 ms | 2.5 ms | 3.0 ms |
+| 32 × 32 | | 10 ms | 10 ms |
+| 1 × 128 | | 1.2 ms | 1.2 ms |
 | 1 × 160 | 4.2 ms | | |
 | 56 × 1 | 0.24 ms | | |
 | 56 × 160 | 34 ms | | |
@@ -226,7 +226,7 @@ What sits where in the ROM:
 | 00 to 1F | Dispatch, system |
 | 20 to 2F | Operating system and utilities, 2A to 2F are free |
 | 30 to 33 | Sound, 33 is free |
-| 34 to 3F | Graphics, 3A to 3F are free |
+| 34 to 3F | Graphics, 3B to 3F are free |
 | 40 to 4F | Free |
 | 50 to 5F | Scaled sprites |
 | 60 to 7F | User space |

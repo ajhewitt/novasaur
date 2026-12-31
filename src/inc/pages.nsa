@@ -55,6 +55,7 @@ $BLIT_PG       0x36 # ED56
 $SPRITE_PG     0x37 # ED57
 $GRAB_PG       0x38 # ED58
 $GUARD_PG      0x39 # DD0D second step of ED55-ED58
+$SPRROW_PG     0x3A # end of a row in ED57
 
 # 0x50-0x5F: scaled sprites (DD59, inner steps DD20-DD2B, DD30-DD3F)
 $VSPR_PG       0x50 # DD59 start, DD26 last piece
