@@ -793,8 +793,8 @@ print_com 0xA0
 print_vid 0xB0
 
 # 0x0003C000-0x0003CFFF: FNC low nibble only
-# $LOGP: log2(A+1) in 1/40, A+1 at least 3, modulo 256
-print_unary(0xC0, 256.times.map{|i| (40*Math.log2([i+1,3].max)).round&0xFF})
+# $LFSR: Linear-feedback shift register
+print_unary(0xC0, 256.times.map {|x| (x >> 1) ^ (-(x&1) & 0x8E)})
 # $SCAN1: default/shift
 print_unary(0xC1, (SCAN_LO + SCAN_UP).map {|c| c ? c.ord : 0})
 # $SCAN2: extended/control
@@ -819,12 +819,14 @@ print_unary(0xCA, ext_map_low)
 print_unary(0xCB, 8.times.map{|i| i>0 ? i+0xF0 : 0xF1}*32)
 # $FORKR: Restart page fork
 print_unary(0xCC, fork_restart)
-# $LFSR: Linear-feedback shift register
-print_unary(0xCF, 256.times.map {|x| (x >> 1) ^ (-(x&1) & 0x8E)})
+# $LOGP: log2(A+1) in 1/40, A+1 at least 3, modulo 256
+print_unary(0xCD, 256.times.map{|i| (40*Math.log2([i+1,3].max)).round&0xFF})
+# $LOGN: log2(255-A) in 1/40, 255-A at least 3, modulo 256
+print_unary(0xCE, 256.times.map{|i| (40*Math.log2([255-i,3].max)).round&0xFF})
+# $SIGN9: sign of a 9-bit number within +-240 from its low 8 bits, as a function code: 0x->LSR, Fx->NSR, else IDEN
+print_unary(0xCF, [0x60]*16 + [0]*224 + [0xC0]*16)
 
 # 0x0003D000-0x0003DFFF: FND low nibble only - 8080 vCPU related
-# $LOGN: log2(255-A) in 1/40, 255-A at least 3, modulo 256
-print_unary(0xD0, 256.times.map{|i| (40*Math.log2([255-i,3].max)).round&0xFF})
 # $FORK1: 0->0x80,else->0xC0
 print_unary(0xD1, [0x80] + Array.new(0xFF, 0xC0))
 # $FORK2: 0xFF->0x40,0->0x80,else->0xC0
@@ -876,8 +878,6 @@ VIEW_STEPS = [0x0D, *0x20..0x3F, 0x5A, 0x5B, 0x5D, 0x5E, *0x61..0x6F, 0x76].free
 print_unary(0xDF, 256.times.map {|i| VIEW_STEPS.include?(i) ? 0 : i})
 
 # 0x0003E000-0x0003EFFF: FNE low nibble only - HAL related
-# $SIGN9: sign of a 9-bit number within +-240 from its low 8 bits, as a function code: 0x->LSR, Fx->NSR, else IDEN
-print_unary(0xE0, [0x60]*16 + [0]*224 + [0xC0]*16)
 # $INCCYC: inc, clear ext bit
 print_unary(0xE1, 256.times.map{|i| (i&0xF0) + (i+1)%8})
 # $FORKJ: fork on HAL features (audio/rx/tx)

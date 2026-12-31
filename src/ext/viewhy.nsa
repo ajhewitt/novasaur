@@ -7,44 +7,46 @@ PAGE VIEWHY_PG
 # assume: Y = $VMS
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
-LD HL, $0
+LD HL, $LOGP$NULL
 LD Y, $V_BH
 FNCH DZ, NA               # log of the ray component
 #12
-LD Y, $V_LA
-FNFH AZ, ND
+LD HL, $IDEN$NULL
+LDZ Y, $V_LA
+FNH AZ, HLD
+LD HL, $LOGP$NULL
 LD Y, $V_D
 FNCH DZ, NA               # log of what is left to the next line
-#22
+#25
 LD HL, $1COM$NULL
 FNH A, HL
 LD Y, $V_LA
 ADDHL DZ, XA              # X = log of the ratio: place on the wall
-#32
+#35
 LD HL, $INC$NULL          # y side: next page
 LDZ Y, $V_CELL
 FNH DZ, Y                 # the map cell is a page of columns
 MULH M, NA
 LD Y, $V_TXN
-#43
+#46
 MULH AZ, ND               # texture column
 LD Y, $V_MY
 ADDL DZ, X
 LD Y, $LNY_ROW
-#53
+#56
 MULH D, HLA               # - log of the distance to that grid line
 LD Y, $V_LA
 ADDHL DZ, XA              # X = log of the size
 LD HL, $0
-#64
+#67
 LD Y, $HHT_PAGE
 FNFH M, HLA               # size
 LD Y, $V_HHC
 XORHL DZ, NA              # same as the last column?
-#75
+#78
 LD HL, $IDEN$FORK1
 FNDL A, PC
-#80
+#83
 
 
 ADDR 0x80                 # same size
@@ -52,19 +54,19 @@ LDZ Y, $V_TXN
 FNH DZ, HL
 LD Y, $V_TXC
 XORHL DZ, NA              # same texture column?
-#90
+#93
 LD HL, $ZERO?$NULL
 FNH A, HLA
 LDN PC, $NEWTEX
 LD HL, $VHOME_INST
 LD Y, $INST
 MVHL AZ, ND
-#103
+#106
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+NOP
 #123
 LD Y, $VMS
 DISHL DZ, PGA
@@ -77,12 +79,12 @@ LDZ Y, $V_TXN
 FNH DZ, YA
 LD Y, $V_TXC
 FNFH AZ, ND
-#107
+#110
 LD HL, $VC0_INST
 LD Y, $INST
 MVHL AZ, ND
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+NOP
 #123
 LD Y, $VMS
 DISHL DZ, PGA
@@ -94,19 +96,19 @@ LDZ Y, $V_HHC
 FNH DZ, HL
 LD Y, $V_HHC
 XORHL AZ, ND              # old ^ (old ^ new)
-#90
+#93
 LD HL, $0
 LDZ Y, $V_TXN
 FNH DZ, YA
 LD Y, $V_TXC
 FNFH AZ, ND
-#101
+#104
 LD HL, $VI0_INST
 LD Y, $INST
 MVHL AZ, ND
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+NOP
 NOP
 NOP
 #123

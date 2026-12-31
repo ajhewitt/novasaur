@@ -56,10 +56,10 @@ FNH DZ, HL                # HL = step, high + carry
 LD Y, $V_D0H
 ADDHL DZ, ND
 #98
-LD HL, $0
+LD HL, $IDEN$SIGN9
 LD Y, $V_D
 FNFH AZ, ND               # difference of the two crossings, low 8 bits
-FNEH A, HLA               # 0x: positive, Fx: negative, else as before
+FNCL A, HL                # 0x: positive, Fx: negative, else as before
 #108
 LD Y, $V_D0S
 FNFH DZ, ND               # its sign
