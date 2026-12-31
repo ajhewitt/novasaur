@@ -1,15 +1,15 @@
-# 3D view: colors of the units
+# 3D view: new texture column: colors of pieces 0-7 and 16-23
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
-PAGE VIEWP4_PG
+PAGE VIEWC0_PG
 
 # assume: Y = $VMS, HL = instruction code
 MVHL A, PCA               # fork: the code is the address
 #4
 
 ADDR 0x02
-$VC0                    #6 - colors of the units
+$VC0                    #6 - pieces 0-7
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
 LD Y, $V_TXC
@@ -86,7 +86,7 @@ LD PC, $VC2
 #6
 
 ADDR 0x68
-$VC2                    #6 - colors of the units
+$VC2                    #6 - pieces 16-23
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
 LD Y, $V_TXC

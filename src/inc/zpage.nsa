@@ -212,6 +212,7 @@ $V_ET          0x21
 $V_EB          0x22
 $LNX_ROW       0xB0 # rows of video memory, off screen
 $LNY_ROW       0xB1
+$HHT_PAGE      0xD0 # page of program memory: log height -> wall size
 # rows 28-3F: page and column numbers, 40-57: colors of the 24 pieces
 
 $KSBUFF        0xF8

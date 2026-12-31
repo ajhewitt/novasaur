@@ -3,6 +3,7 @@ INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
 PAGE VIEWDY_PG
+
 # assume: Y = $VMS
 LD HL, $INC$NULL
 FNFH DZ, ND               # inc state

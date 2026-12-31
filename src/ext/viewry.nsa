@@ -1,92 +1,15 @@
-# 3D view: colors of the units, ray for the next column
+# 3D view: next ray, back to the own cell
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
-PAGE VIEWP5_PG
+PAGE VIEWRY_PG
 
 # assume: Y = $VMS, HL = instruction code
 MVHL A, PCA               # fork: the code is the address
 #4
 
 ADDR 0x02
-$VC1                    #6 - colors of the units
-LD HL, $3$NULL
-ADDH DZ, ND               # inc state
-LD Y, $V_TXC
-ADDL DZ, X
-#16
-LD HL, $0
-LDZ Y, $0x30
-FNH DZ, Y                 # page of unit 8
-FNFH M, NA
-LD Y, $0x48
-#27
-FNFH AZ, ND
-LDZ Y, $0x31
-FNH DZ, Y                 # page of unit 9
-FNFH M, NA
-#37
-LD Y, $0x49
-FNFH AZ, ND
-LDZ Y, $0x32
-FNH DZ, Y                 # page of unit 10
-FNFH M, NA
-#49
-LD Y, $0x4A
-FNFH AZ, ND
-LDZ Y, $0x33
-FNH DZ, Y                 # page of unit 11
-FNFH M, NA
-#61
-LD Y, $0x4B
-FNFH AZ, ND
-LDZ Y, $0x34
-FNH DZ, Y                 # page of unit 12
-FNFH M, NA
-#73
-LD Y, $0x4C
-FNFH AZ, ND
-LDZ Y, $0x35
-FNH DZ, Y                 # page of unit 13
-FNFH M, NA
-#85
-LD Y, $0x4D
-FNFH AZ, ND
-LDZ Y, $0x36
-FNH DZ, Y                 # page of unit 14
-FNFH M, NA
-#97
-LD Y, $0x4E
-FNFH AZ, ND
-LDZ Y, $0x37
-FNH DZ, Y                 # page of unit 15
-FNFH M, NA
-#109
-LD Y, $0x4F
-FNFH AZ, ND
-NOP
-NOP
-NOP
-#117
-$NEXT
-LDZ HL, $INC$NULL
-LDZ Y, $INST
-FNH DZ, HLD               # next step
-#123
-LD Y, $VMS
-DISHL DZ, PGA
-#129
-
-ADDR 0x65                 #4
-LD PC, $VC1
-#6
-
-ADDR 0x6E                 #4
-LD PC, $VRAY
-#6
-
-ADDR 0x70
-$VRAY                    #6 - ray for the next column
+$VRAY                    #6 - next ray
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
 LD HL, $0
@@ -145,3 +68,36 @@ NOP
 #115
 LD PC, $NEXT
 #117
+
+ADDR 0x67                 #4
+LD PC, $VHOME
+#6
+
+ADDR 0x6E                 #4
+LD PC, $VRAY
+#6
+
+ADDR 0x70
+$VHOME                    #6 - back to the own cell
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD HL, $0
+LDZ Y, $V_PX
+FNH DZ, YA
+#17
+LD Y, $V_MX
+FNFH AZ, ND               # the next ray starts in the own cell again
+LDZ Y, $V_PY
+FNH DZ, YA
+LD Y, $V_MY
+#28
+FNFH AZ, ND               #
+#31
+$NEXT
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43

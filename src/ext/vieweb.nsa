@@ -1,8 +1,9 @@
-# 3D view: exact lower edge
+# 3D view: draw the exact lower edge of the wall
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
 PAGE VIEWEB_PG
+
 # assume: Y = $VMS
 LD HL, $INC$NULL
 FNFH DZ, ND               # inc state

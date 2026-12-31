@@ -1,15 +1,15 @@
-# 3D view: size tables
+# 3D view: new wall size: color pages of pieces 0-6 and 17-23, rows of the exact edges
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
-PAGE VIEWP3_PG
+PAGE VIEWI0_PG
 
 # assume: Y = $VMS, HL = instruction code
 MVHL A, PCA               # fork: the code is the address
 #4
 
 ADDR 0x02
-$VI2                    #6 - size tables
+$VI2                    #6 - pieces 17-23
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
 LD Y, $V_HHC
@@ -78,7 +78,7 @@ LD PC, $VI2
 #6
 
 ADDR 0x65
-$VI0                    #6 - size tables
+$VI0                    #6 - pieces 0-6
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
 LD Y, $V_HHC

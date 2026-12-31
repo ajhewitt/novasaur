@@ -1,8 +1,9 @@
-# 3D view: rows next to the horizon
+# 3D view: draw the rows next to the horizon
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
 PAGE VIEWD0_PG
+
 # assume: Y = $VMS
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state

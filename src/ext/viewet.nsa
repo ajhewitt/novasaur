@@ -1,8 +1,9 @@
-# 3D view: exact upper edge
+# 3D view: draw the exact upper edge of the wall
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
 PAGE VIEWET_PG
+
 # assume: Y = $VMS
 LD HL, $INC$NULL
 FNFH DZ, ND               # inc state

@@ -1,4 +1,4 @@
-# 3D view: start, load the parameter block, size tables
+# 3D view: start, next column
 #
 # VIEW (DD59): HL = parameter block, L = 0. B = columns to draw, 1 to 128.
 # Draws the next B columns of a view 56 rows high: textured walls, floor, ceiling.
@@ -39,7 +39,7 @@
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
-PAGE VIEWP0_PG
+PAGE VIEW_PG
 
 # assume: Y = $VMS, HL = instruction code
 MVHL A, PCA               # fork: the code is the address
@@ -110,75 +110,22 @@ ADDR 0x59                 #4
 LD PC, $VIEW
 #6
 
-ADDR 0x62                 #4 - size tables
-LD HL, $3$NULL
-ADDH DZ, ND               # inc state
-LD Y, $V_HHC
-ADDL DZ, X
-#14
-LD HL, $0
-LD Y, $0x87
-FNFH M, NA
-LD Y, $0x2F
-FNFH AZ, ND
-#26
-LD Y, $0x88
-FNFH M, NA
-LD Y, $0x30
-FNFH AZ, ND
-#36
-LD Y, $0x89
-FNFH M, NA
-LD Y, $0x31
-FNFH AZ, ND
-#46
-LD Y, $0x8A
-FNFH M, NA
-LD Y, $0x32
-FNFH AZ, ND
-#56
-LD Y, $0x8B
-FNFH M, NA
-LD Y, $0x33
-FNFH AZ, ND
-#66
-LD Y, $0x8C
-FNFH M, NA
-LD Y, $0x34
-FNFH AZ, ND
-#76
-LD Y, $0x8D
-FNFH M, NA
-LD Y, $0x35
-FNFH AZ, ND
-#86
-LD Y, $0x8E
-FNFH M, NA
-LD Y, $0x36
-FNFH AZ, ND
-#96
-LD Y, $0x8F
-FNFH M, NA
-LD Y, $0x37
-FNFH AZ, ND
-#106
-LD Y, $0x90
-FNFH M, NA
-LD Y, $0x38
-FNFH AZ, ND
-#116
-NOP
-#117
-$NEXT
-LDZ HL, $INC$NULL
-LDZ Y, $INST
-FNH DZ, HLD               # next step
-#123
+ADDR 0x5B
+$DONE
+LD HL, $FETCH
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+#37
 LD Y, $VMS
 DISHL DZ, PGA
-#129
+#43
 
-ADDR 0xC6
+ADDR 0x6F                 #4
+LD PC, $VCOL
+#6
+
+ADDR 0x71
 $GOON
 LD HL, $0
 LDZ Y, $V_D0S
@@ -210,3 +157,26 @@ NOP
 LD Y, $VMS
 DISHL DZ, PGA
 #86
+
+ADDR 0x9B
+$VCOL                    #6 - next column
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD Y, $V_COL
+FNFH DZ, ND               # next column
+#16
+LD Y, $V_CNT
+FNFH DZ, ND
+LDP PC, $DONE
+LD HL, $0
+LDZ Y, $V_D0S
+#26
+FNH DZ, YA                # which grid line comes first?
+LDP HL, $VDDY_INST
+LDN HL, $VDDX_INST
+LD Y, $INST
+MVHL AZ, ND
+#37
+LD Y, $VMS
+DISHL DZ, PGA
+#43
