@@ -874,7 +874,8 @@ print_unary(0xDD, EXTDISP.each_slice(2).map {|i,j| j==3 ? i>>8 : EXTNOP2_PG})
 print_unary(0xDE, EXTDISP.each_slice(2).map {|i,j| i>0 ? i&0xFF : EXTNOP_PC})
 # $EXTFCH: extended fetch ok? INST : NOP (DEBUG as IDEN)
 # Steps inside of long instructions are not for programs
-STEPS = [0x0D, *0x20..0x2B, *0x30..0x3F].freeze # block instructions, scaled sprites
+STEPS = [0x0D, 0x52, 0x53, *0x55..0x58, # second halves of the instructions with ED and FD
+         *0x20..0x2B, *0x30..0x3F].freeze # scaled sprites
 USER_STEPS = [*0xC4..0xDE].freeze # user space: 3D library
 print_unary(0xDF, 256.times.map {|i| (STEPS + USER_STEPS).include?(i) ? 0 : i})
 
