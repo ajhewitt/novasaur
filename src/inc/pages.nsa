@@ -41,7 +41,7 @@ $MULS_PG       0x25 # FD53
 $SIN_PG        0x26 # DD54
 $MOVMX_PG      0x27 # DD7X
 $MOVRX_PG      0x28 # DD7X
-$XID_PG        0x29 # DD51
+$HWSTAT_PG     0x29 # DD51
 
 # 0x30-0x33: sound
 $VOICE_PG      0x30 # DD40-DD43

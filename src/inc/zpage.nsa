@@ -115,7 +115,7 @@ $MODE          0xE2 # video mode (used with mode line in VMS)
 $BMODE         0xE3 # VID col used for block
 $VLINE         0xE4 # video memory line
 $ICL           0xE5 # idle cycle count low byte
-$KBSTAT        0xE6 # kbd status
+$HWSTAT        0xE6 # hardware status - KTPPVVVV (see constants)
 $RCODE         0xE7 # restart code
 $CMDL          0xE8 # kernel IPC - command low
 $CMDH          0xE9 # kernel IPC - command high
@@ -144,6 +144,11 @@ $TEMP          0xFE # 8-bit temp
 $AUDIO         0xFF # audio output
 
 #Constants
+#Hardware status, set on cold start, DD51 reads it - KTPPVVVV
+# K: keyboard found, T: keyboard test done, P: platform, V: firmware ID
+$PLATFORM      0    # 0: CP/M, 1: Unix, 2: User, 3: reserved
+$FIRMWARE      1    # follows the tagged major releases - v1: 0, v2: 1
+
 $FETCH         0x00
 $FETCH2        0x10
 $RST2_INST     0x18

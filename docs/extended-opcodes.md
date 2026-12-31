@@ -17,18 +17,34 @@ A place in video memory is H = row, L = column, one byte per pixel in the 256-co
 On a ROM without them these codes do nothing, so a program can ask first:
 
 ```
-XID     EQU     51DDH
+HWSTAT  EQU     51DDH
         XRA     A
-        DW      XID             ;A = 5, or still 0
-        ORA     A
+        DW      HWSTAT          ;A stays 0 on an older ROM
+        ANI     3FH             ;platform and firmware ID
         JZ      OLDROM
+        CPI     10H
+        JNC     OTHER           ;not the CP/M Novasaur
 ```
+
+## Hardware status
+
+| Code | Name | Result | Time |
+|---|---|---|---|
+| DD 51 | HWSTAT | A = hardware status | 14 µs |
+
+| Bit | |
+|---|---|
+| 7 | A keyboard was found |
+| 6 | The keyboard was tested, always 1 after a start |
+| 5, 4 | Platform. 0: CP/M Novasaur, 1: Unix Novasaur, 2: User Novasaur, 3: reserved |
+| 3 to 0 | Firmware ID. It follows the tagged major releases: 0 is v1, 1 is v2. Every platform has its own 16 |
+
+The byte is set on a cold start (`src/sys/kbd_start.nsa`) and stays as it is until the next one. Platform and firmware ID are `$PLATFORM` and `$FIRMWARE` in `src/inc/zpage.nsa`.
 
 ## Arithmetic
 
 | Code | Name | Result | Time |
 |---|---|---|---|
-| DD 51 | XID | A = version of this set, now 5 | 22 µs |
 | FD 52 | MUL | HL = D × E | 53 µs |
 | FD 53 | MULS | HL = D × E, signed | 53 µs |
 | DD 54 | SIN | A = sine of A. 256 is a full turn, the result is −128 to 127 | 22 µs |
@@ -122,7 +138,6 @@ Pages 60 to 7F of the ROM and the codes DD C0 to DD FF belong to the user. Out o
 
 | Code | Name | What it does |
 |---|---|---|
-| DD C0 | LIBID | A = what sits in the user space: 3D for this library. Without anything there A stays as it is |
 | DD C1 | VEYE | Sets up the view. HL points to 8 bytes: place, direction, which of the two pictures, colors |
 | DD C2 | VIEW | Draws the next B columns: ceiling, textured walls, floor. For the kernel only, because its parameters say where in video memory it draws |
 | DD C3 | VMAP | Where in this view is a point of the map, and how large is a wall at that distance? |
@@ -139,15 +154,7 @@ All walls together take about 50 ms. VEYE, VMAP and VSPR work in every context, 
 
 The library needs tables in the program's own memory: the map, wall colors for every size, rays for every direction, logarithms. The headers of `view.nsa`, `veye.nsa` and `vmap.nsa` in `src/user` describe every table and every register. Like VSPR it uses the rows 00 to 7F of the zero page.
 
-A program that needs it asks first:
-
-```
-LIBID   EQU     0C0DDH
-        XRA     A
-        DW      LIBID
-        CPI     3DH
-        JNZ     NOLIB
-```
+The library belongs to the CP/M Novasaur. HWSTAT says platform 0 and firmware 1 or later where it can be used.
 
 ## All codes
 
@@ -189,18 +196,19 @@ LIBID   EQU     0C0DDH
 | DD 59 | VSPR | | Scaled sprite, see above |
 | DD 70 to 77 | MOV video,r | | Video memory [HL] = B, C, D, E, H, L, –, A |
 | DD 78 to 7F | MOV r,video | | The other way. Both leave columns F0 to FF alone |
-| DD C0 to C3 | | | 3D library, see above |
-| DD C4 to FF | | | The rest of the user space. C4 to DE are inner steps of the 3D library |
+| DD C1 to C3 | | | 3D library, see above |
+| DD C0, C4 to FF | | | The rest of the user space. C4 to DE are inner steps of the 3D library |
 
 Inner steps are parts of a long instruction. The codes 0D, 20 to 2B, 30 to 3F and C4 to DE are inner steps of the instructions on this page, and so are 0B, 52, 53 and 55 to 58 after DD. A program cannot start them, they do nothing (`STEPS` and `USER_STEPS` in `build/alu_hex.rb`). All other codes are free for later parts of the standard set.
 
 ## Your own instructions
 
-The user space is yours: 32 pages (60 to 7F) and 64 codes (DD C0 to DD FF). The 3D library leaves the pages 7B to 7F and the codes DF to FF. If you want all of it, take the library out. Pest Ctrl will not run then, everything else will.
+The user space is yours: 32 pages (60 to 7F) and 64 codes (DD C0 to DD FF). The 3D library leaves the pages 7A to 7F and the codes C0 and DF to FF. If you want all of it, take the library out. Pest Ctrl will not run then, everything else will.
 
 1. Empty `src/user`.
 2. Empty `src/inc/user.nsa`. It has the names of the library's pages, codes and variables.
-3. In `build/alu_hex.rb` set the codes C0 to DE of `EXT` back to `0x90,1` and `USER_STEPS` to `[]`.
+3. In `build/alu_hex.rb` set the codes C1 to DE of `EXT` back to `0x90,1` and `USER_STEPS` to `[]`.
+4. In `src/inc/zpage.nsa` set `$PLATFORM` to 2. That makes it a User Novasaur, HWSTAT tells every program, and `$FIRMWARE` counts your own versions.
 
 The tables `$LOGP`, `$LOGN` and `$SIGN9` (FNC 13 to 15) are only used by the library, too.
 
@@ -210,8 +218,6 @@ To add an instruction:
 2. Give it a number in `src/inc/user.nsa`: `$NAME_PG 0x60`.
 3. Put the page and its 1, 2 or 3 into `EXT` in `build/alu_hex.rb`, at the place of its code.
 4. If it takes several steps, give each one a code and list those in `USER_STEPS`. Then a program can only start it from the beginning.
-
-DD C0 is a good place for a LIBID of your own, so that programs can find out what is there.
 
 What sits where in the ROM:
 
@@ -230,4 +236,4 @@ What sits where in the ROM:
 
 ## Test
 
-`XTEST` (`src/os/xtest.asm`, `lib/xtest.com`) runs under CP/M and checks DD51 to ED58 on the real board. It also tells what sits in the user space and whether columns F0 to FF are protected.
+`XTEST` (`src/os/xtest.asm`, `lib/xtest.com`) runs under CP/M and checks DD51 to ED58 on the real board. It also shows the platform and the firmware ID, and whether columns F0 to FF are protected.

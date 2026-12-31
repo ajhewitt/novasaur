@@ -7,9 +7,11 @@ PAGE KBD_START_PG
 LD HL, $7                 # retry 7 times
 LD Y, $TEMP
 MVHL AZ, ND               # 7->TEMP
+LD HL, $PLATFORM$FIRMWARE
+LD Y, $HWSTAT
+MVHL AZ, ND               # set platform and firmware ID
 LD HL, $0x40
-LD Y, $KBSTAT
-MVHL AZ, ND               # set kbd status to 0b01000000
+ORHL DZ, ND               # set bit 6 of HW status, kbd test
 MULL A, V                 # reset V, preset H reg
 MULL A, S                 # reset scan/kbdtx high
 
@@ -125,8 +127,8 @@ LD PC, $IDLE              # retry
 # (7)  Release data to transmit 10 high bits - FF, patiry, stop
 $PASS
 LD HL, $0x80
-LD Y, $KBSTAT
-ORHL DZ, ND               # set MSB of kbd status
+LD Y, $HWSTAT
+ORHL DZ, ND               # set MSB of HW status, kbd found
 MULL A, V                 # reset V, preset H reg
 MULL A, S                 # kbdtx high
 

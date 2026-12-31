@@ -32,8 +32,6 @@ $VEYE6_PG      0x77 # DDDC before the second round. Points: scale
 $VEYE7_PG      0x78 # DDDD points: distance and angle from logarithms
 $VEYEC_PG      0x79 # DDDE copy the distances to the next lines
 
-$LIBID_PG      0x7A # DDC0 what sits in the user space?
-
 # Codes
 $VIEW_INST     0xC2
 $VDDX_INST     0xC4

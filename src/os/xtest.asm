@@ -1,6 +1,6 @@
 ; TITLE: 'XTEST'
 ;
-; DEC 30, 2026
+; DEC 31, 2026
 ;
 ; CHECKS THE INSTRUCTIONS DD51-ED58, SEE DOCS/EXTENDED-OPCODES.MD
 ; RUN IT FROM CP/M: A>XTEST. THE BLOCK INSTRUCTIONS WORK ON A SMALL PART OF THE
@@ -8,8 +8,7 @@
 ;
         .PROJECT        xtest.com
 ;
-XID     EQU     51DDH   ;A = VERSION
-LIBID   EQU     0C0DDH  ;A = WHAT SITS IN THE USER SPACE, 3D: THE 3D LIBRARY
+HWSTAT  EQU     51DDH   ;A = KEYBOARD, PLATFORM, FIRMWARE ID
 MUL     EQU     52FDH   ;HL = D*E
 MULS    EQU     53FDH   ;HL = D*E, SIGNED
 SIN     EQU     54DDH   ;A = SINE OF A
@@ -38,33 +37,36 @@ STACK   EQU     2900H
         LXI     SP,STACK
 START:  LXI     D,MHEAD
         CALL    PRINT
-VERS:   LXI     D,MXID
+        LXI     D,MSTAT
         CALL    PRINT
         XRA     A               ;UNUSED OPCODES LEAVE A ALONE
-        DW      XID
-        ORA     A
+        DW      HWSTAT
+        MOV     B,A
+        ANI     40H             ;ALWAYS 1
+        MOV     A,B
         JNZ     HAVE
         LXI     D,MNONE
         CALL    PRINT
         JMP     0
 HAVE:   PUSH    PSW
-        LXI     D,MVER
+        CALL    HEX2
+        POP     PSW
+        PUSH    PSW
+        ANI     30H
+        LXI     D,MCPM
+        JZ      PLAT
+        LXI     D,MUNIX
+        CPI     10H
+        JZ      PLAT
+        LXI     D,MUSER
+        CPI     20H
+        JZ      PLAT
+        LXI     D,MRSVD
+PLAT:   CALL    PRINT
+        LXI     D,MFIRM
         CALL    PRINT
         POP     PSW
-        CALL    HEX2
-        LXI     D,MUSER
-        CALL    PRINT
-        XRA     A
-        DW      LIBID
-        LXI     D,MLIB
-        CPI     3DH
-        JZ      US1
-        LXI     D,MFREE
-        ORA     A
-        JZ      US1
-        CALL    HEX2
-        LXI     D,MOWN
-US1:    CALL    PRINT
+        CALL    HEX1
 ;
 ; PRODUCTS AGAINST REPEATED ADDITION. D = 0,15,30..255 AND EVERY E
 ; REACHES EVERY PAIR OF DIGITS THE INSTRUCTION LOOKS UP
@@ -457,13 +459,13 @@ PRINT:  MVI     C,9
         JMP     BDOS
 ;
 MHEAD:  DB      13,10,'XTEST: the instructions DD51-ED58$'
-MXID:   DB      13,10,'XID    $'
-MVER:   DB      'version $'
-MNONE:  DB      'not found. This ROM lacks DD51.',13,10,'$'
-MUSER:  DB      13,10,'USER   $'
-MLIB:   DB      '3D library$'
-MFREE:  DB      'empty$'
-MOWN:   DB      ', not the 3D library$'
+MSTAT:  DB      13,10,'HWSTAT $'
+MNONE:  DB      'not there. This ROM is older than v2.',13,10,'$'
+MCPM:   DB      ', CP/M$'
+MUNIX:  DB      ', Unix$'
+MUSER:  DB      ', User$'
+MRSVD:  DB      ', reserved$'
+MFIRM:  DB      ', firmware ID $'
 MMUL:   DB      13,10,'MUL    $'
 MMULS:  DB      13,10,'MULS   $'
 MSIN:   DB      13,10,'SIN    $'
