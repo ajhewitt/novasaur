@@ -1,0 +1,71 @@
+# Second step of the block instructions ED55-ED58: which columns do they use? The last one is L + C - 1
+# (C = 0: 256 columns). F0-FF belong to the system, only the kernel gets there. An instruction
+# that goes too far, or beyond FF, does nothing
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE GUARD_PG
+
+# assume: Y = $VMS
+LD HL, $INC2$NULL
+FNFH DZ, ND               # inc state
+LD HL, $IDEN$NULL
+LD Y, $TEMP
+FNFH DZ, NA
+#12
+LD Y, $INST
+FNFH AZ, ND               # inst -> cache
+LD Y, $LREG
+FNFH DZ, NA
+#22
+LD Y, $TEMP
+FNFH AZ, ND
+LD HL, $KERN?$NULL
+LDZ Y, $EO
+FNH DZ, HLA               # A=0 if kern
+#33
+LDP HL, $0
+LDN HL, $0x10             # all others: 16 columns less
+LD Y, $TEMP
+ADDHL DZ, ND              # first column
+AFHL A, NA                # carry?
+#46
+LDN PC, $DENY48           # behind the last one
+LDZ HL, $DEC$NULL
+LDZ Y, $CREG
+FNH DZ, HL                # HL = C-1
+LD Y, $TEMP
+ADDHL DZ, NA              # last column
+#59
+AFHL A, NA                # carry?
+LDN PC, $DENY65           # too far
+LD HL, $IDEN$NULL
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#76
+LDZ Y, $INST
+FNH DZ, HL                # HL = inst cache
+LD Y, $VMS                # set Y = $VMS on exit
+DISHL DZ, PGA             # jump to next VMC
+#86
+
+
+$DENY48
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#65
+$DENY65
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#78
+LD HL, $FETCH
+LD Y, $VMS                # set Y = $VMS on exit
+DISHL DZ, PGA             # jump to next VMC
+#86

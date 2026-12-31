@@ -13,8 +13,8 @@ FNDL A, PC                # fork within jump page
 
 # FILL goes down the columns
 ADDR 0x04
-LD Y, $INST
-FNFH AZ, ND               # inst -> cache
+LD Y, $TEMP
+FNFH AZ, ND               # inst, the guard gives it back
 LD Y, $HREG
 FNFH DZ, NA
 #44
@@ -28,20 +28,21 @@ FNFH AZ, ND               # TMPL = rows left
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
 NOP
-#76
-LDZ Y, $INST
-FNH DZ, HL                # HL = inst cache
+#72
+LD HL, $GUARD_INST        # are the columns allowed?
+LD Y, $INST
+MVHL AZ, ND
 LD Y, $VMS                # set Y = $VMS on exit
+#82
 DISHL DZ, PGA             # jump to next VMC
 #86
 
 
 # BLIT, SPRITE and GRAB go along the rows
 ADDR 0x50
-LD Y, $INST
-FNFH AZ, ND               # inst -> cache
+LD Y, $TEMP
+FNFH AZ, ND               # inst, the guard gives it back
 LD Y, $LREG
 FNFH DZ, NA
 #44
@@ -55,11 +56,12 @@ FNFH AZ, ND               # TMPL = columns left
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
 NOP
-#76
-LDZ Y, $INST
-FNH DZ, HL                # HL = inst cache
+#72
+LD HL, $GUARD_INST        # are the columns allowed?
+LD Y, $INST
+MVHL AZ, ND
 LD Y, $VMS                # set Y = $VMS on exit
+#82
 DISHL DZ, PGA             # jump to next VMC
 #86

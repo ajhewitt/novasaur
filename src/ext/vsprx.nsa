@@ -99,20 +99,24 @@ ADDHL DZ, NA
 AFHL A, NA
 #34
 LDP PC, $OUTD             # that is all of them
+LD HL, $DEC$NULL
+LDZ Y, $S_COL
+FNH DZ, HL                # one more: 0 is the first column of the view
 LD Y, $S_NSKIP
+#43
 MVHL AZ, ND               # counts up to 0
 LD HL, $1COM$NULL
 LDZ Y, $S_CNT
-#45
 FNH DZ, HL
+#53
 LD Y, $S_CNT
 MVHL AZ, ND
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+NOP
+NOP
 NOP
 #78
 LD PC, $READY

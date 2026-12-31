@@ -4,7 +4,8 @@
 # Draws the next B columns of a view 56 rows high: textured walls, floor, ceiling.
 # The first call copies the block to the zero page and leaves L = 19. With that HL
 # the next call goes on where the last one stopped. All other registers are kept.
-# For game mode: rows 00-57 of the zero page are not saved in a context switch.
+# For game mode: rows 00-57 of the zero page are not saved in a context switch. Only the
+# kernel can use it, because the block says where in video memory to draw.
 #
 # A ray goes in direction (a,b), as magnitudes in 8.8. A block covers columns where
 # both keep their sign. da, db: change per column. ux, uy: distance from the eye to
@@ -146,21 +147,24 @@ $COUNT
 LD HL, $0
 LD Y, $V_CNT
 FNFH AZ, ND
+LD HL, $KERN?$NULL
+#57
+LDZ Y, $EO
+FNH DZ, HLA               # A=0 if kern
+LDN PC, $DENY63           # the block says where to draw: only for the kernel
+LD HL, $0
+#64
 LDZ Y, $INST
 FNH DZ, HL
-#59
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
 #80
 LD Y, $VMS
 DISHL DZ, PGA
 #86
 
-ADDR 0x9B
+ADDR 0xA0
 $VCOL                    #6 - next column
 LD HL, $INC$NULL
 FNFH DZ, ND               # inc state
@@ -182,3 +186,17 @@ MVHL AZ, ND
 LD Y, $VMS
 DISHL DZ, PGA
 #43
+
+ADDR 0xC4
+$DENY63                   #63
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+NOP
+#78
+LD HL, $FETCH
+LD Y, $VMS
+DISHL DZ, PGA
+#86

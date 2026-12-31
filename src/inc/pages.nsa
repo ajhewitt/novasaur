@@ -46,6 +46,7 @@ $FILL_PG       0x2A # ED55
 $BLIT_PG       0x2B # ED56
 $GRAB_PG       0x2C # ED58
 $XID_PG        0x2D # DD51
+$GUARD_PG      0x2E # DD0D second step of ED55-ED58
 
 # 0x30-0x33: sound
 $VOICE_PG      0x30 # DD40-DD43
