@@ -14,18 +14,6 @@ FNH DZ, PC                # which round? The cell holds the address + 1
 
 ADDR 0x07
 # all ends: cycles counted back from the last one
-$END1
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
-NOP
-NOP
-#116
 $END2
 MVHL A, NA                # NOP
 NOP
@@ -49,13 +37,14 @@ DISHL DZ, PGA
 #129
 
 ADDR 0x2D
-$NONE
-LDZ HL, $DEC$NULL
-LDZ Y, $VMS
-FNH DZ, HLD               # one cycle not needed
-LD HL, $FETCH
-LD PC, $END1
-#42
+$NONE                     #32
+LD HL, $0xFE
+LD Y, $VMS
+ADDHL DZ, ND              # VMS-2
+NOP
+#41
+LD PG, $FETCH1_PG         # cycle available, goto fetch
+#43
 
 ADDR 0x36
 $REST_E10

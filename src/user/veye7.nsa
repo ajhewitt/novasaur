@@ -77,30 +77,11 @@ DISHL DZ, PGA
 #129
 
 ADDR 0x68
-# all ends: cycles counted back from the last one
-$END1
+$NEAR                     #70 - not in the picture, A is still 0
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
-NOP
-NOP
-#123
-LD Y, $VMS
-DISHL DZ, PGA
-#129
-
-ADDR 0x83
-$NEAR
-LD HL, $0
-LD Y, $AREG
-MVHL AZ, ND               # A = 0: not in the picture. HL = $FETCH
-LD PC, $END1
-#80
+LD HL, $DEC$NULL
+LDZ Y, $VMS
+FNH DZ, HLD               # VMS-1
+LD PG, $FETCH1_PG         # cycle available, goto fetch
+#86

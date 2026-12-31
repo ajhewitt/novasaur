@@ -101,11 +101,6 @@ LD PC, $END3
 
 ADDR 0x84
 # all ends: cycles counted back from the last one
-$END2
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
-#106
 $END4
 NOP
 #107
@@ -124,17 +119,19 @@ LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-ADDR 0x98
-$SIDE
+ADDR 0x94
+$SIDE                     #82
 MVHL A, NA                # NOP
 NOP
 #87
-$SIDE2
-LD HL, $0
-LD Y, $AREG
-MVHL AZ, ND               # A = 0: not in the picture. HL = $FETCH
-LD PC, $END2
-#97
+$SIDE2                    # not in the picture, A is still 0
+LD HL, $0xF8              # no longer an extended instruction
+LD Y, $VMS
+ADDHL DZ, ND
+NOP
+#96
+LD PG, $PREFETCH_PG       # time to fetch
+#98
 
 ADDR 0xA3
 $REST_P3

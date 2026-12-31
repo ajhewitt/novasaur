@@ -21,46 +21,48 @@ LD Y, $P_YH
 FNFH DZ, ND               # cells * 16
 #21
 LD HL, $0
+LD Y, $AREG
+MULH AZ, ND               # A = 0: not in the picture, until the last step has its size
+#28
 LD Y, $P_N
 FNFH DZ, XA
 LD HL, $0x71
 ADDHL A, NA
-#34
+#39
 LDN PC, $FAR              # 15 cells or more
 LD HL, $0
 LD Y, $SCALE_PAGE
 FNFH M, HLA
 LD Y, $P_YH
-#44
+#49
 MULH DZ, NA
 LD Y, $CREG
 DIVL DZ, HL
 ADDHL A, XA               # X = 128 to 255 for the larger one
-#56
+#61
 LD HL, $0
 LD Y, $LOG_PAGE
 FNFH M, NA
 LD Y, $P_LY
 FNFH AZ, ND               # its logarithm
-#68
+#73
 LD Y, $P_N
 ADDL DZ, X
 LD Y, $SCALE_PAGE
 FNFH M, HLA
-#78
+#83
 LD Y, $P_XH
 MULH DZ, NA
 LD Y, $EREG
 DIVL DZ, HL
-#88
+#93
 ADDHL A, XA               # X = 128 to 255 for the larger one
 LD HL, $0
 LD Y, $LOG_PAGE
 FNFH M, NA
-#99
-LD Y, $P_LX
-FNFH AZ, ND               # its logarithm
+#104
 LD PC, $REST_P1
+#106
 
 ADDR 0x58
 $E6                    #9 - number of distances to copy
@@ -115,42 +117,32 @@ LD PC, $END4
 
 ADDR 0xA4
 # all ends: cycles counted back from the last one
-$END2
+$END4                     #107
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-NOP
-NOP
-NOP
-NOP
-#107
-$END4
 MVHL A, NA                # NOP
-NOP
-NOP
-NOP
-#114
-$END1
+$END1                     #119
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
 #123
 LD Y, $VMS
 DISHL DZ, PGA
 #129
 
 ADDR 0xBB
-$FAR
-LDZ HL, $DEC$NULL
-LDZ Y, $VMS
-FNH DZ, HLD               # one cycle not needed
-LD HL, $0
-LD Y, $AREG
-#46
-MVHL AZ, ND               # A = 0: not in the picture. HL = $FETCH
-LD PC, $END2
+$FAR                      #41
+LD HL, $0xF7              # one cycle less, and no longer an extended instruction
+LD Y, $VMS
+ADDHL DZ, ND
+MVHL A, NA                # NOP
+#53
+LD PG, $PREFETCH_PG       # time to fetch
+#55
 
 ADDR 0xC8
 $REST_P1
+LD Y, $P_LX
+FNFH AZ, ND               # its logarithm
+#111
 LDZ HL, $INC$NULL
 LDZ Y, $INST
 FNH DZ, HLD               # next step
