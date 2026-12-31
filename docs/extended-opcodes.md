@@ -69,11 +69,11 @@ HL is the top left corner, B the number of rows, C the number of columns.
 
 | Rows × columns | VFILL | BLIT, GRAB | SPRITE |
 |---|---|---|---|
-| 8 × 8 | 0.45 ms | 0.88 ms | 0.65 ms |
-| 16 × 16 | 1.3 ms | 2.6 ms | 2.2 ms |
-| 32 × 32 | | 10 ms | 8.3 ms |
-| 1 × 128 | | 1.2 ms | 1.0 ms |
-| 1 × 160 | 4.2 ms | | |
+| 8 × 8 | 0.45 ms | 0.67 ms | 0.65 ms |
+| 16 × 16 | 1.3 ms | 2.1 ms | 2.2 ms |
+| 32 × 32 | | 7.5 ms | 8.3 ms |
+| 1 × 128 | | 0.91 ms | 1.0 ms |
+| 1 × 160 | 4.2 ms | 1.1 ms | |
 | 56 × 1 | 0.24 ms | | |
 | 56 × 160 | 34 ms | | |
 
@@ -200,7 +200,7 @@ The library belongs to the CP/M Novasaur. HWSTAT says platform 0 and firmware 1 
 | DD C1 to C3 | | | 3D library, see above |
 | DD C0, C4 to FF | | | The rest of the user space. C4 to DE are inner steps of the 3D library |
 
-Inner steps are parts of a long instruction. The codes 0D, 20 to 2B, 30 to 3F and C4 to DE are inner steps of the instructions on this page, and so are 0B, 52, 53 and 55 to 58 after DD. A program cannot start them, they do nothing (`STEPS` and `USER_STEPS` in `build/alu_hex.rb`). All other codes are free for later parts of the standard set.
+Inner steps are parts of a long instruction. The codes 0D, 20 to 3F and C4 to DE are inner steps of the instructions on this page, and so are 0B, 52, 53 and 55 to 58 after DD. A program cannot start them, they do nothing (`STEPS` and `USER_STEPS` in `build/alu_hex.rb`). All other codes are free for later parts of the standard set.
 
 ## Your own instructions
 
@@ -227,7 +227,7 @@ What sits where in the ROM:
 | 00 to 1F | Dispatch, system |
 | 20 to 2F | Operating system and utilities, 2A to 2F are free |
 | 30 to 33 | Sound, 33 is free |
-| 34 to 3F | Graphics, 3C to 3F are free |
+| 34 to 3F | Graphics, 3D to 3F are free |
 | 40 to 4F | Free |
 | 50 to 5F | Scaled sprites |
 | 60 to 7F | User space |

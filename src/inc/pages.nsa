@@ -51,12 +51,13 @@ $GATE_PG       0x32 # DD44-DD47,DD4C-DD4F
 # 0x34-0x3F: graphics
 $GLYPH_PG      0x34 # DD50
 $FILL_PG       0x35 # ED55
-$BLIT_PG       0x36 # ED56
+$BLIT_PG       0x36 # DD2C steps of ED56
 $SPRITE_PG     0x37 # ED57 first step
-$GRAB_PG       0x38 # ED58
+$GRAB_PG       0x38 # DD2E steps of ED58
 $GUARD_PG      0x39 # DD0D second step of ED55-ED58
 $SPRCOL1_PG    0x3A # DD2A inner step of ED57, first column
 $SPRCOL2_PG    0x3B # second column
+$BLKSET_PG     0x3C # ED56,ED58 first step
 
 # 0x50-0x5F: scaled sprites (DD59, inner steps DD20-DD29, DD2B, DD30-DD3F)
 $VSPR_PG       0x50 # DD59 start, DD26 last piece

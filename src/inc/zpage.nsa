@@ -182,6 +182,8 @@ $VSCLP_INST    0x28
 $VSCLS_INST    0x29
 $SPRCOL_INST   0x2A
 $VSTEP_INST    0x2B
+$BLIT4_INST    0x2C
+$GRAB4_INST    0x2E
 
 # a program's table chooses one of 30-3F: each of them must be a step of VSPR
 $VSD6_INST     0x31

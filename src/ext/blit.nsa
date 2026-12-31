@@ -1,175 +1,170 @@
 # Block copy to video: program memory [DE], video [HL] = top left, B rows, C columns (started by ED56)
-# TMPH: column, TMPL: columns left in this row. A row must not cross a page of [DE]
-# Up to 3 bytes per step
+# Four columns per step. A row must not cross a page of [DE]. The first step is in blkset.nsa
+# E: source-1, TMPH: column-1, TMPL: steps of four columns left in this row
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
 PAGE BLIT_PG
 
 # assume: Y = $VMS
-LD HL, $3$NULL
-ADDH DZ, ND               # inc state
-LD HL, $0xFD              # -3
-LD Y, $TMPL
-ADDHL DZ, ND              # count-3
-#13
-AFHL A, NA                # carry if count >= 3
-LDP PC, $LESS19
-LD HL, $0
-LD Y, $EREG
-ADDL DZ, X                # X = source+0
-#25
-LDZ Y, $DREG
-FNH DZ, Y
-FNFH M, NA                # A = byte
-LD Y, $TMPH
-ADDL DZ, X                # X = destination+0
-#37
-LDZ Y, $HREG
-FNH DZ, Y
-FNFH A, ND
+LD HL, $DEC$NULL
+ADDH DZ, ND               # inc state (DEC = 3)
+LDZ Y, $TMPL
+FNH DZ, HLD               # steps-1
+LDN PC, $REST11           # less than four columns are left
+#10
 LD HL, $1
 LD Y, $EREG
-#48
 ADDL DZ, X                # X = source+1
 LDZ Y, $DREG
 FNH DZ, Y
 FNFH M, NA                # A = byte
-#58
 LD Y, $TMPH
-ADDL DZ, X                # X = destination+1
+ADDL DZ, X                # X = column+1
 LDZ Y, $HREG
 FNH DZ, Y
 FNFH A, ND
-#70
+#36
 LD HL, $2
 LD Y, $EREG
 ADDL DZ, X                # X = source+2
 LDZ Y, $DREG
 FNH DZ, Y
-#81
 FNFH M, NA                # A = byte
 LD Y, $TMPH
-ADDL DZ, X                # X = destination+2
+ADDL DZ, X                # X = column+2
 LDZ Y, $HREG
-#91
 FNH DZ, Y
 FNFH A, ND
+#62
+$COLS62
 LD HL, $3
-LD Y, $TMPH
-ADDHL DZ, ND              # column+3
-#104
-$TAIL104
 LD Y, $EREG
-ADDHL DZ, ND              # E+3
-AFHL A, NA                # end of page?
-#114
-LDP HL, $IDEN$NULL
-LDN HL, $INC$NULL
+ADDL DZ, X                # X = source+3
 LDZ Y, $DREG
-FNH DZ, HLD               # D+1 on carry
+FNH DZ, Y
+FNFH M, NA                # A = byte
+LD Y, $TMPH
+ADDL DZ, X                # X = column+3
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH A, ND
+#88
+LD HL, $4
+LD Y, $EREG
+ADDHL DZ, XD              # X = E = source+4
+LDZ Y, $DREG
+FNH DZ, Y
+FNFH M, NA                # A = byte
+LD Y, $TMPH
+ADDL DZ, X                # X = column+4
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH A, ND
+#115
+LD Y, $TMPH
+ADDHL DZ, ND              # column+4
 #121
-LD HL, $BLIT_INST
+$NEXT121
+LD HL, $BLIT4_INST
 LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-$LESS19                   #19 - fewer than 3 columns left
-LD HL, $2
-LD Y, $TMPL
-ADDHL DZ, ND              # count-1
-LDN PC, $DONE0            # row finished
-LD HL, $0
-#30
+$REST11                   #11 - HL = FF the first time, FD when two columns of the rest are done
+LD Y, $CREG
+ANDHL DZ, NA              # columns, without these two
+LD HL, $0x80
+MULH A, NA
+MULH A, NA                # x 64: bit 7 and 6 are the rest, 0 to 3
+#25
+LDN PC, $TWO27            # 2 or 3
+LD HL, $LSL$NULL
+FNH A, HLA
+LDP HL, $0                # 0: the last column again, that takes no longer
+LDN HL, $1                # 1
+#33
 LD Y, $EREG
-ADDL DZ, X                # X = source+0
+ADDHL DZ, XD              # X = E = source+0 or source+1
 LDZ Y, $DREG
 FNH DZ, Y
 FNFH M, NA                # A = byte
-#42
 LD Y, $TMPH
-ADDL DZ, X                # X = destination+0
+ADDL DZ, X                # X = column+0 or column+1
 LDZ Y, $HREG
 FNH DZ, Y
 FNFH A, ND
-#54
-LDZ HL, $DEC$NULL
-LDZ Y, $TMPL
-FNH DZ, HLD               # count-1
-LDN PC, $LAST             # that was the only one
-LD HL, $1
+#58
+LD HL, $FORK2$NULL        # the row is done
 LD Y, $EREG
-#65
-ADDL DZ, X                # X = source+1
-LDZ Y, $DREG
-FNH DZ, Y
-FNFH M, NA                # A = byte
-#75
-LD Y, $TMPH
-ADDL DZ, X                # X = destination+1
-LDZ Y, $HREG
-FNH DZ, Y
-FNFH A, ND
-#87
-LD HL, $2
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
-#102
-LD PC, $TAIL104           # E+2, row change comes next
-#104
-
-$LAST                     #62
-LDZ HL, $INC$NULL
-LDZ Y, $EREG
-FNH DZ, HLD               # E+1
-LD HL, $ZERO?$NULL
-FNH A, HLA                # end of page?
-#72
+FNDH DZ, NA               # 40 if E = FF: it ended with its page
 LDP HL, $INC$NULL
 LDN HL, $IDEN$NULL
+#68
 LDZ Y, $DREG
-FNH DZ, HLD               # D+1 on carry
-NOP
-#80
-LD PC, $ROW82
-#82
-
-$ROW82                    #82
+FNH DZ, HLD               # then D+1
 LDZ HL, $INC$NULL
 LDZ Y, $HREG
 FNH DZ, HLD               # next row
-LD HL, $IDEN$NULL
-LD Y, $LREG
-#92
-FNFH DZ, NA
-LD Y, $TMPH
-FNFH AZ, ND               # column = L
-LD Y, $CREG
-#102
-FNFH DZ, NA
-LD Y, $TMPL
-FNFH AZ, ND               # columns left = C
+#78
 LDZ HL, $DEC$NULL
-#112
 LDZ Y, $BREG
 FNH DZ, HLD               # rows-1
 LD HL, $ZERO?$NULL
 FNH A, HLA
-LDP HL, $FETCH            # done
-LDN HL, $BLIT_INST
-#123
+LDP PC, $DONE90
+#89
+LDZ HL, $DEC$NULL
+LDZ Y, $LREG
+FNH DZ, HL
+LD Y, $TMPH
+MVHL AZ, ND               # TMPH = column-1
+#101
+LD HL, $4
+LD Y, $CREG
+DIVL DZ, HL
+LD Y, $TMPL
+MVHL AZ, ND               # TMPL = columns/4
+#114
+MVHL A, NA                # NOP
+NOP
+#119
+LD PC, $NEXT121
+#121
+
+$DONE90                   #90 - that was the last row
+LDZ HL, $INC$NULL
+LDZ Y, $EREG
+FNH DZ, HLD               # DE = behind the last byte
+#96
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#121
+LD HL, $FETCH
 LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-$DONE0                    #29 - row finished
+$TWO27                    #27 - go back by two columns, then into the middle of a whole step
+LD HL, $0xFE              # -2
+LD Y, $EREG
+ADDHL DZ, ND
+LD Y, $TMPH
+ADDHL DZ, ND
+#41
 LDZ HL, $DEC$NULL
-LDZ Y, $VMS
-FNH DZ, HLD               # VMS-1, cycle available
+LDZ Y, $TMPL
+FNH DZ, HLD               # FE, the next step makes it FD
+#47
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
 NOP
-NOP
-#37
-LD PC, $ROW82             # 39 = 82-43
-#39
+#60
+LD PC, $COLS62            # copy two of the rest
+#62
