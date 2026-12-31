@@ -1,6 +1,6 @@
 # 3D view: start: where the eye is
 #
-# VEYE (DD5F): set up the 3D view from the place of the eye, for VIEW and VMAP.
+# VEYE (DDC1): set up the 3D view from the place of the eye, for VIEW and VMAP.
 #   HL  8 bytes of program memory in one page: x fraction (1-255), x cell, y fraction
 #       (1-255), y cell, direction (0 = along x, 40 = along y), which picture (0: rows
 #       0-55 of video memory, else 80-135), color of the ceiling and of the floor at
@@ -9,6 +9,8 @@
 #       (VIEW draws 128 columns at most. For the others set B and L again.)
 #       1: second part, when the first one is drawn. HL is not needed. B = 0: there is none
 # A view has two parts if one of the ray components changes its sign in it.
+# Outside of the kernel it only does what VMAP needs. The rest is for VIEW and writes into
+# video memory.
 # All other registers are kept. For game mode: rows 78-7F of the zero page keep the place
 # of the eye, rows 00-1F and 58-68 are changed, and columns 80-DF in B0, B1 of video memory.
 #
@@ -23,6 +25,7 @@
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
 PAGE VEYE_PG
 
 LD HL, $INC$NULL

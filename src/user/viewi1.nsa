@@ -2,6 +2,7 @@
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
 PAGE VIEWI1_PG
 
 # assume: Y = $VMS

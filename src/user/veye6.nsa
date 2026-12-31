@@ -2,9 +2,10 @@
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
 PAGE VEYE6_PG
 
-# assume: Y = $VMS, HL = instruction code 39 to 3F
+# assume: Y = $VMS
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
 LDZ Y, $E_PH
@@ -101,22 +102,30 @@ LD HL, $0xAF
 #84
 LD Y, $E_PH
 MVHL AZ, ND
-LD HL, $VE7_INST
-LD Y, $INST
+LD HL, $KERN?$NULL
+LDZ Y, $EO
 #94
+FNH DZ, HLA               # A=0 if kern
+LDP HL, $VE7_INST
+LDN HL, $FETCH            # the rest is for VIEW and writes into video memory: not for others
+LD Y, $INST
 MVHL AZ, ND
-LD PC, $END3
+#105
+LD PC, $END4
 
-ADDR 0x9D
+ADDR 0xA4
 # all ends: cycles counted back from the last one
 $END2
 MVHL A, NA                # NOP
+MVHL A, NA                # NOP
 NOP
-#100
-$END3
+NOP
+NOP
+NOP
+#107
+$END4
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+NOP
 NOP
 NOP
 #114
@@ -129,7 +138,7 @@ LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-ADDR 0xB1
+ADDR 0xBB
 $FAR
 LDZ HL, $DEC$NULL
 LDZ Y, $VMS
@@ -140,7 +149,7 @@ LD Y, $AREG
 MVHL AZ, ND               # A = 0: not in the picture. HL = $FETCH
 LD PC, $END2
 
-ADDR 0xBE
+ADDR 0xC8
 $REST_P1
 LDZ HL, $INC$NULL
 LDZ Y, $INST

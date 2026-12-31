@@ -1,6 +1,6 @@
 # 3D view: start, next column
 #
-# VIEW (DD59): HL = parameter block, L = 0. B = columns to draw, 1 to 128.
+# VIEW (DDC2): HL = parameter block, L = 0. B = columns to draw, 1 to 128.
 # Draws the next B columns of a view 56 rows high: textured walls, floor, ceiling.
 # The first call copies the block to the zero page and leaves L = 19. With that HL
 # the next call goes on where the last one stopped. All other registers are kept.
@@ -42,6 +42,7 @@
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
 PAGE VIEW_PG
 
 # assume: Y = $VMS, HL = instruction code
@@ -52,38 +53,38 @@ ADDR 0x02
 $VIEW                    #6 - start, load the parameter block
 LD HL, $INC2$NULL
 FNFH DZ, ND               # inc state
-LD HL, $0x68
+LD HL, $0xE8
 LD Y, $LREG
-ADDHL DZ, NA              # L >= 18: loaded
-#19
+ADDHL DZ, NA
+AFHL A, NA                # carry: L >= 18, loaded. Nothing but rows 00-19 may be written here
+#23
 LDN PC, $LOADED
 LD HL, $0
 LD Y, $LREG
 ADDL DZ, X                # X = offset+0
 LDZ Y, $HREG
-#29
+#33
 FNH DZ, Y
 FNFH M, NA
 LD Y, $LREG
 ADDL DZ, Y
-#39
+#43
 FNFH AZ, ND               # block -> zero page, same offset
 LD HL, $1
 LD Y, $LREG
 ADDL DZ, X                # X = offset+1
-#49
+#53
 LDZ Y, $HREG
 FNH DZ, Y
 FNFH M, NA
 LD Y, $LREG
 ADDL DZ, Y
-#61
+#65
 FNFH AZ, ND               # block -> zero page, same offset
 LD HL, $2
 LD Y, $LREG
 ADDHL DZ, ND              # L+2
-#72
-MVHL A, NA                # NOP
+#76
 NOP
 NOP
 #78
@@ -91,29 +92,28 @@ LD HL, $VIEW_INST         # more
 LD Y, $VMS
 DISHL DZ, PGA
 #86
+
 ADDR 0x40
 $LOADED
 LD HL, $REVERSE$NULL
-FNH A, HLA
+LDZ Y, $LREG
+FNH DZ, HLA
 LDN PC, $GOON             # L = 19: go on with B more columns
 LDZ HL, $INC$NULL
 LDZ Y, $LREG
+#36
 FNH DZ, HLD               # L = 19
-#32
 LD HL, $VRAY_INST
 LD Y, $INST
 MVHL AZ, ND
+#46
 LD HL, $1COM$NULL         # -B-1: the first ray counts too
-#42
 LDZ Y, $BREG
 FNH DZ, YA
 LD PC, $COUNT
-#48
-ADDR 0x59                 #4
-LD PC, $VIEW
-#6
+#54
 
-ADDR 0x5B
+ADDR 0x5A
 $DONE
 LD HL, $FETCH
 MVHL A, NA                # NOP
@@ -124,11 +124,7 @@ LD Y, $VMS
 DISHL DZ, PGA
 #43
 
-ADDR 0x6F                 #4
-LD PC, $VCOL
-#6
-
-ADDR 0x71
+ADDR 0x66
 $GOON
 LD HL, $0
 LDZ Y, $V_D0S
@@ -136,35 +132,35 @@ FNH DZ, YA                # the next ray is ready
 LDP HL, $VDDY_INST
 LDN HL, $VDDX_INST
 LD Y, $INST
-#38
+#44
 MVHL AZ, ND
 LD HL, $2COM$NULL         # -B
 LDZ Y, $BREG
 FNH DZ, YA
-#48
+#54
 
 $COUNT
 LD HL, $0
 LD Y, $V_CNT
 FNFH AZ, ND
 LD HL, $KERN?$NULL
-#57
+#63
 LDZ Y, $EO
 FNH DZ, HLA               # A=0 if kern
-LDN PC, $DENY63           # the block says where to draw: only for the kernel
+LDN PC, $DENY69           # the block says where to draw: only for the kernel
 LD HL, $0
-#64
+#70
 LDZ Y, $INST
 FNH DZ, HL
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+NOP
+NOP
 #80
 LD Y, $VMS
 DISHL DZ, PGA
 #86
 
-ADDR 0xA0
+ADDR 0x92
 $VCOL                    #6 - next column
 LD HL, $INC$NULL
 FNFH DZ, ND               # inc state
@@ -187,16 +183,21 @@ LD Y, $VMS
 DISHL DZ, PGA
 #43
 
-ADDR 0xC4
-$DENY63                   #63
+ADDR 0xB2
+$DENY69                   #69
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-NOP
-NOP
 NOP
 #78
 LD HL, $FETCH
 LD Y, $VMS
 DISHL DZ, PGA
 #86
+
+ADDR 0xC2                 #4
+LD PC, $VIEW
+#6
+
+ADDR 0xD6                 #4
+LD PC, $VCOL
+#6

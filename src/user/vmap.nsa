@@ -1,6 +1,6 @@
 # 3D view: start: difference to the eye
 #
-# VMAP (DD60): where in the view is a point of the map? Works after VEYE.
+# VMAP (DDC3): where in the view is a point of the map? Works after VEYE.
 #   DE  x and BC  y, cell and fraction (they are changed)
 # Returns A = size for VSPR (like a wall at that distance) and HL = column of the middle,
 # signed, 85 is the middle of the view. A = 0: not in the picture. That is 15 cells or
@@ -20,6 +20,7 @@
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
 PAGE VMAP_PG
 
 LD HL, $3$NULL

@@ -1,6 +1,6 @@
 # Scaled sprites: registers, left edge of the picture
 #
-# VSPR (DD5C): draws a picture of 32 x 32 pixels in one of 52 sizes. All registers are kept.
+# VSPR (DD59): draws a picture of 32 x 32 pixels in one of 52 sizes. All registers are kept.
 #   A   size, C0 (small) to F3 (large). The tables below say how large each one is
 #   B   0: into rows 0-55 of video memory, else into rows 80-135. The middle of the
 #       picture is always in the middle of the 56 rows
@@ -62,7 +62,7 @@ LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-ADDR 0x5C                 #4
+ADDR 0x59                 #4
 LD PC, $VSPR
 #6
 

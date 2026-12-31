@@ -57,38 +57,8 @@ $GATE_PG       0x32 # DD44-DD47,DD4C-DD4F
 $GLYPH_PG      0x38 # DD50
 $SPRITE_PG     0x39 # ED57
 
-# 3D view, the eye (DD5F, DD60, inner steps DD39-DD3F, DD76)
-$VEYE_PG       0x34 # DD5F start: set up the view from the place of the eye
-$VMAP_PG       0x35 # DD60 start: a point of the map on the screen
-$VEYE1_PG      0x36 # DD39 which picture, first product. Points: column and size
-$VEYE2_PG      0x37 # DD3A second product. Points: angle to the view
-$VEYE3_PG      0x3A # DD3B rays of this direction, start value
-$VEYE4_PG      0x3B # DD3C the x lines, step from column to column
-$VEYE5_PG      0x3C # DD3D the y lines, step from column to column
-$VEYE6_PG      0x3D # DD3E before the second round. Points: scale
-$VEYE7_PG      0x3E # DD3F points: distance and angle from logarithms
-$VEYEC_PG      0x3F # DD76 copy the distances to the next lines
-
-# 0x40-0x4F: 3D view, walls (DD59, inner steps DD5A-DD6F)
-$VIEW_PG       0x40 # DD59,DD6F start, next column
-$VIEWRY_PG     0x41 # DD6E,DD67 next ray, back to the own cell
-$VIEWDX_PG     0x42 # DD5A walk the grid, x line first
-$VIEWDY_PG     0x43 # DD5E walk the grid, y line first
-$VIEWHX_PG     0x44 # DD5B wall hit on an x line
-$VIEWHY_PG     0x45 # DD5D wall hit on a y line
-$VIEWI0_PG     0x46 # DD61,DD63 new wall size: color pages of its pieces
-$VIEWI1_PG     0x47 # DD62
-$VIEWC0_PG     0x48 # DD64,DD66 new texture column: colors of the pieces
-$VIEWC1_PG     0x49 # DD65
-$VIEWD0_PG     0x4A # DD6C draw the rows next to the horizon
-$VIEWD1_PG     0x4B # DD6A
-$VIEWD2_PG     0x4C # DD69
-$VIEWD3_PG     0x4D # DD68 draw the outer rows
-$VIEWET_PG     0x4E # DD6B exact upper edge
-$VIEWEB_PG     0x4F # DD6D exact lower edge
-
-# 0x50-0x5F: 3D view, sprites (DD5C, inner steps DD20-DD38)
-$VSPR_PG       0x50 # DD5C start, DD38 mirrored pictures
+# 0x50-0x5F: scaled sprites (DD59, inner steps DD20-DD38)
+$VSPR_PG       0x50 # DD59 start, DD38 mirrored pictures
 $VSPRP_PG      0x51 # DD20,DD26 parameters for this size
 $VSPRU0_PG     0x52 # DD21,DD23 rows of the picture for the pieces above the horizon
 $VSPRU1_PG     0x53 # DD22,DD25
@@ -105,7 +75,7 @@ $VSPRD5_PG     0x5D # DD2D
 $VSPRD6_PG     0x5E # DD28 draw, bottom rows
 $VSPRX_PG      0x5F # DD36 cut off at the edges of the view
 
-# 0x60-7F: user reserved (32) DD80-FF (128)
+# 0x60-0x7F: user space (32), DDC0-DDFF (64). See user.nsa
 
 # 0x80-0x8F: system
 $COLD_START_PG 0x80 # reset vector

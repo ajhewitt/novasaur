@@ -2,6 +2,7 @@
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
+INCLUDE ../inc/user.nsa
 PAGE VIEWRY_PG
 
 # assume: Y = $VMS, HL = instruction code
@@ -69,15 +70,7 @@ NOP
 LD PC, $NEXT
 #117
 
-ADDR 0x67                 #4
-LD PC, $VHOME
-#6
-
-ADDR 0x6E                 #4
-LD PC, $VRAY
-#6
-
-ADDR 0x70
+ADDR 0x58
 $VHOME                    #6 - back to the own cell
 LD HL, $INC$NULL
 FNFH DZ, ND               # inc state
@@ -101,3 +94,11 @@ FNH DZ, HLD               # next step
 LD Y, $VMS
 DISHL DZ, PGA
 #43
+
+ADDR 0xCE                 #4
+LD PC, $VHOME
+#6
+
+ADDR 0xD5                 #4
+LD PC, $VRAY
+#6

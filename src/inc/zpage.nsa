@@ -154,27 +154,7 @@ $FILL_INST     0x55
 $BLIT_INST     0x56
 $SPRITE_INST   0x57
 $GRAB_INST     0x58
-$VIEW_INST     0x59
-$VDDX_INST     0x5A
-$VHX_INST      0x5B
-$VHY_INST      0x5D
-$VDDY_INST     0x5E
-$VI0_INST      0x61
-$VI1_INST      0x62
-$VI2_INST      0x63
-$VC0_INST      0x64
-$VC1_INST      0x65
-$VC2_INST      0x66
-$VHOME_INST    0x67
-$VD3_INST      0x68
-$VD2_INST      0x69
-$VD1_INST      0x6A
-$VTOP_INST     0x6B
-$VD0_INST      0x6C
-$VBOT_INST     0x6D
-$VRAY_INST     0x6E
-$VCOL_INST     0x6F
-$VSPR_INST     0x5C
+$VSPR_INST     0x59
 $VSPP_INST     0x20
 $VSU1_INST     0x21
 $VSU2_INST     0x22
@@ -200,59 +180,6 @@ $VSCLP_INST    0x36
 $VSTEP_INST    0x37
 $VSMIR_INST    0x38
 
-$VEYE_INST      0x5F
-$VMAP_INST      0x60
-$VE1_INST       0x39
-$VE3_INST       0x3B
-$VE7_INST       0x39
-$VEC_INST       0x76
-$VP1_INST       0x3E
-$VP3_INST       0x3A
-$VP4_INST       0x39
-
-# 3D view (game mode only): rows 00-57, the first 24 are the parameter block
-$V_NAL         0x00
-$V_NAH         0x01
-$V_DNAL        0x02
-$V_DNAH        0x03
-$V_BL          0x04
-$V_BH          0x05
-$V_DBL         0x06
-$V_DBH         0x07
-$V_D0L         0x08
-$V_D0H         0x09
-$V_D0S         0x0A
-$V_DDL         0x0B
-$V_DDH         0x0C
-$V_PX          0x0D
-$V_PY          0x0E
-$V_COL         0x0F
-$V_BUFPC       0x10
-$V_ETP         0x11
-$V_EBP         0x12
-$V_CEIL        0x13
-$V_FLOOR       0x14
-$V_HHC         0x15
-$V_MX          0x16
-$V_MY          0x17
-$V_TXC         0x18
-$V_CNT         0x19
-$V_D           0x1A
-$V_CELL        0x1B
-$V_LA          0x1C
-$V_NLN         0x1D
-$V_TXN         0x1E
-$V_ECT         0x1F
-$V_ECB         0x20
-$V_ET          0x21
-$V_EB          0x22
-$LNX_ROW       0xB0 # rows of video memory, off screen
-$LNY_ROW       0xB1
-$HHT_PAGE      0xD0 # page of program memory: log height -> wall size
-$DEPTH_ROW     0xB2 # wall size of every screen column
-$DUMMY_ROW     0xB3 # transparent pixels go here
-# rows 28-3F: page and column numbers, 40-57: colors of the 24 pieces
-
 # Scaled sprites (game mode only): rows 00-0F and 20-77
 $S_SIZE        0x00
 $S_NSIZE       0x01
@@ -270,65 +197,9 @@ $S_GROUP       0x0C
 $S_NSKIP       0x0D
 $S_ROW         0x0E
 $S_BUFPC       0x0F
+$DEPTH_ROW     0xB2 # row of video memory: size of what stands in each column
+$DUMMY_ROW     0xB3 # transparent pixels go here
 # rows 20-47: page numbers, 50-77: colors of the 40 pieces
-
-# 3D view, the eye (game mode only): rows 78-7F stay for VMAP, 58-68 are free after each instruction
-$E_NXF         0x78 # place of the eye, one's complement
-$E_NXC         0x79
-$E_NYF         0x7A
-$E_NYC         0x7B
-$E_NANG        0x7C # 32 - direction
-$E_ANG         0x7D # direction
-$E_TURN        0x7E # C0 for the second half turn
-$E_PH          0x7F # where the steps go on
-$E_XT          0x58
-$E_SG          0x59
-$E_UX          0x5A
-$E_UXH         0x5B
-$E_UXL         0x5C
-$E_UY          0x5D
-$E_UYH         0x5E
-$E_UYL         0x5F
-$E_PGX         0x60
-$E_PGY         0x61
-$E_M1          0x62
-$E_M2          0x63
-$E_H2          0x64
-$E_SRC         0x65
-$E_DX          0x66
-$E_DY          0x67
-$E_CN          0x68
-# the same rows in VMAP
-$P_XH          0x58
-$P_YH          0x59
-$P_N           0x5A
-$P_LX          0x5B
-$P_LY          0x5C
-$P_LD          0x5D
-$P_SW          0x5E
-$P_AL          0x5F
-$P_GS          0x60
-$P_OC          0x61
-$P_IX          0x62
-# pages of program memory
-$LOG_PAGE      0xD1 # logarithm, 32 per octave
-$ATAN_PAGE     0xD2 # log of the ratio -> angle to the nearer axis
-$SCALE_PAGE    0xD3 # cells away -> scale, log of the secant
-$COLUMN_PAGE   0xD4 # angle to the view -> column
-$SEC_PAGE      0xD5 # its sign, log of the secant
-$SIZE_PAGE     0xD6 # log of the depth -> wall size
-$R_N_PAGE      0xD7
-$R_SIGN_PAGE   0xD8
-$R_NAL_PAGE    0xD9
-$R_NAH_PAGE    0xDA
-$R_DNAL_PAGE   0xDB
-$R_DNAH_PAGE   0xDC
-$R_BL_PAGE     0xDD
-$R_BH_PAGE     0xDE
-$R_DBL_PAGE    0xDF
-$R_DBH_PAGE    0xE0
-$R_DB2_PAGE    0xE1
-$R_DA2_PAGE    0xE2
 
 $KSBUFF        0xF8
 $KCBUFF        0xF9
