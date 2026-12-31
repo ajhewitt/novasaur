@@ -757,20 +757,19 @@ EXPAND = [
 ].freeze
 FORKPCM = [
   0x20, 0x20, 0x20, 0x20, # 8-bits/block@9.6kBps
-  0x70, 0x48, 0x70, 0x48, # 4-bits/block@4.8kBps
+  0x80, 0x48, 0x80, 0x48, # 4-bits/block@4.8kBps
   0x20, 0x10, 0x20, 0x10, # 8-bits/2 blocks@4.8kBps
-  0x70, 0x10, 0x48, 0x10  # 4-bits/2 blocks@2.4kBps
+  0x80, 0x10, 0x48, 0x10  # 4-bits/2 blocks@2.4kBps
 ].freeze
-# 00AB00CD(X0XXX0XX)->Expand audio (4 bit log->8 bit linear)
+# ABCD1000(XXXX1000)->Expand audio (4 bit log->8 bit linear)
 # 00SSX1MM(X0XXX1XX)->SS+1%4 (update mode state)
 # X1MM00SS(X1XXX0XX)->fork PCM (mode->PC in this page)
-#         (X1XXX1XX)->Not used
+#         (others)  ->Not used
 def mod_pcm
   256.times.map do |i|
+    next EXPAND[i>>4] if i&0x0F == 8
     j = (i>>2)&0xC | i&3
     case i&0x44
-    when 0x00
-      EXPAND[j]
     when 0x04
       (i+0x10)&0x3F
     when 0x40
