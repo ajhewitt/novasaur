@@ -1,14 +1,19 @@
-# 3D view, sprites: registers, left edge of the picture
+# Scaled sprites: registers, left edge of the picture
 #
-# VSPR (DD5C): draws a picture into the last VIEW, as tall as a wall at that distance.
-# Columns where a wall is nearer are left out, so call it when the walls are finished,
-# and draw what is far away first. All registers are kept.
-#   A   size, C0 to F3: the wall size that VIEW would use at the same distance
-#   HL  screen column of the middle of the picture, signed. The view has columns 5 to
-#       164, its middle is 85. What lies outside is cut off
+# VSPR (DD5C): draws a picture of 32 x 32 pixels in one of 52 sizes. All registers are kept.
+#   A   size, C0 (small) to F3 (large). The tables below say how large each one is
+#   B   0: into rows 0-55 of video memory, else into rows 80-135. The middle of the
+#       picture is always in the middle of the 56 rows
+#   HL  screen column of the middle of the picture, signed. Only columns 5 to 164 are
+#       used, their middle is 85. What lies outside is cut off
 #   DE  the picture in program memory: D = first page of its bank, E = its first
 #       column 0, 20, 40 ... A0. The last column instead (1F, 3F ...) mirrors it
-# Uses rows 00-0E, 20-47 and 50-77 of the zero page and rows B2, B3 of video memory.
+# For game mode: rows 00-0F and 20-77 of the zero page are not saved in a context switch.
+#
+# Row B2 of video memory has a size for every column of the screen: something as large as
+# that stands there already. Where it is larger than A the picture is behind it, and the
+# column is left out. VIEW fills the row with the sizes of the walls, a program may do
+# that, too. C0 in columns 5-164: nothing is in front. Row B3 is used for scratch.
 #
 # A bank is 32 pages and starts at 20, 40 or 60:
 #   columns 00-BF  six pictures of 32 x 32, one page per row. A pixel is color/2 - 2
@@ -93,33 +98,34 @@ LD HL, $0x1A
 #59
 LD Y, $DREG
 ADDHL DZ, YA
-MULH M, NA
+LD HL, $0x7E
+ANDHL M, NA               # never more than 126 columns, whatever the table says
+#71
 LD Y, $S_CNT
-#70
-MULH AZ, ND               # columns in all, 2-126
+ANDHL AZ, ND              # columns in all
 LD HL, $LSR$NULL
 FNH A, HLA
+#81
 LD HL, $5
 ADDHL A, NA
-#83
 LD HL, $2COM$NULL
 FNH A, HL                 # - half the width - 5
+#91
 LD Y, $S_COL
 ADDHL DZ, ND              # first column, counted from the edge of the view
-#93
 AFHL A, NA                # carry: no borrow
+#101
 LDP HL, $DEC$NULL
 LDN HL, $IDEN$NULL
 LDZ Y, $HREG
 FNH DZ, HL
-#104
 LD Y, $S_TX
+#110
 MVHL AZ, ND               # its high byte
 LD HL, $VSCLP_INST
 LD Y, $INST
-#114
 MVHL AZ, ND
-MVHL A, NA                # NOP
+#122
 NOP
 #123
 LD Y, $VMS

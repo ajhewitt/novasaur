@@ -1,4 +1,4 @@
-# 3D view, sprites: draw rows 48-55
+# Scaled sprites: draw rows 48-55
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
@@ -11,7 +11,7 @@ LD HL, $INC2$NULL         # colors are stored as c/2-2, bit 7 = transparent
 LD Y, $S_COL
 ADDL DZ, X                # X = column on screen
 #12
-LDZ Y, $V_BUFPC
+LDZ Y, $S_BUFPC
 FNH DZ, PC                # fork on the buffer
 #16
 

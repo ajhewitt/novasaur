@@ -1,4 +1,4 @@
-# 3D view, sprites: which row of the picture for each piece of the screen, above the horizon
+# Scaled sprites: which row of the picture for each piece of the screen, above the horizon
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa

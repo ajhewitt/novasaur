@@ -1,4 +1,4 @@
-# 3D view, sprites: next column: cut off at the walls, choose what to do
+# Scaled sprites: next column: cut off at the walls, choose what to do
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa

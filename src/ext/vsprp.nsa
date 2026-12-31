@@ -1,4 +1,4 @@
-# 3D view, sprites: parameters for this size, pieces next to the horizon
+# Scaled sprites: parameters for this size, pieces next to the horizon
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
@@ -121,20 +121,26 @@ FNFH M, HLA
 LD Y, $S_UH
 ADDHL DZ, ND              # the column before the first
 #83
+LD HL, $ZERO?$NULL
+LDZ Y, $BREG
+FNH DZ, YA                # which picture
+LDP HL, $0x10             # fork addresses of the pages that draw
+LDN HL, $0x80
+LD Y, $S_BUFPC
+#94
+MVHL AZ, ND
 LD HL, $REVERSE$NULL
 LDZ Y, $EREG
 FNH DZ, YA                # lowest bit
+#104
 LDP HL, $VSU1_INST
 LDN HL, $VSMIR_INST       # from right to left
 LD Y, $INST
-#94
 MVHL AZ, ND
+#113
 MVHL A, NA                # NOP
 MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
+NOP
 NOP
 #123
 LD Y, $VMS

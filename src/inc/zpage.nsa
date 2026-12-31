@@ -253,7 +253,7 @@ $DEPTH_ROW     0xB2 # wall size of every screen column
 $DUMMY_ROW     0xB3 # transparent pixels go here
 # rows 28-3F: page and column numbers, 40-57: colors of the 24 pieces
 
-# 3D view, sprites (game mode only): uses the rows 00-0E and 20-77 after the walls are done
+# Scaled sprites (game mode only): rows 00-0F and 20-77
 $S_SIZE        0x00
 $S_NSIZE       0x01
 $S_BANK        0x02
@@ -269,6 +269,7 @@ $S_RSTEP       0x0B
 $S_GROUP       0x0C
 $S_NSKIP       0x0D
 $S_ROW         0x0E
+$S_BUFPC       0x0F
 # rows 20-47: page numbers, 50-77: colors of the 40 pieces
 
 # 3D view, the eye (game mode only): rows 78-7F stay for VMAP, 58-68 are free after each instruction

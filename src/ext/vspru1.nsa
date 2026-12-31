@@ -1,4 +1,4 @@
-# 3D view, sprites: pieces above the horizon
+# Scaled sprites: pieces above the horizon
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
