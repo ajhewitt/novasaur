@@ -1,128 +1,31 @@
 # Block copy to video, zero is transparent: program memory [DE], video [HL] = top left, B rows, C columns (started by ED57)
-# TMPH: column-1, TMPL: steps left in this row. A row must not cross a page of [DE]
-# 3 bytes per step. Two of them are read only once: FORK1 and FORK3 find the zero in A, and their number
-# is also the column. The rest of a row and the next row are in sprrow.nsa
+# At most 128 columns. A row must not cross a page of [DE]
+# This is the first step, it sets the counters for the first row. sprcol1.nsa and sprcol2.nsa draw two columns per step.
+# They want E = source-1, TMPH = column-3, TMPL = -columns-1
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
 PAGE SPRITE_PG
 
-# assume: Y = $VMS
-LD HL, $3$NULL
-ADDH DZ, ND               # inc state
-LD Y, $EREG
-ADDL DZ, X                # X = source+0
-#10
+# assume: Y = $VMS, TMPH = L, TMPL = C
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
 LDZ HL, $DEC$NULL
+LDZ Y, $EREG
+FNH DZ, HLD               # source-1
+#11
+LDZ HL, $1COM$NULL
 LDZ Y, $TMPL
-FNH DZ, HLD               # steps-1
-LDN PC, $ROW18            # no more in this row
-LD HL, $IDEN$FORK1
-#19
-LDZ Y, $DREG
-FNH DZ, Y
-FNFH M, NA                # A = first byte
-FNDL A, PC                # fork on zero
+FNH DZ, HLD               # -columns-1
+LD HL, $0xFD              # -3
+LD Y, $TMPH
+ADDHL DZ, ND              # column-3
+#25
+MVHL A, NA                # NOP
 #29
-
-ADDR 0x20                 #94 - third byte is FE
-LD PC, $DRAW3
-#96
-
-$ROW18
-LD PG, $SPRROW_PG
-#20
-
-$DRAW1                    #31
-LD Y, $TMPH
-ADDL DZ, X                # X = column+0
-LDZ Y, $HREG
-FNH DZ, Y
-FNFH A, ND
-#43
-$BYTE2
-LD HL, $1
-LD Y, $EREG
-ADDL DZ, X                # X = source+1
-LDZ Y, $DREG
-FNH DZ, Y
-#54
-LD HL, $ZERO?$NULL
-FNFH M, NA                # 0 if transparent
-LDP PC, $SKIP2
-LD HL, $2
-FNFH M, NA                # A = second byte
-#65
-LD Y, $TMPH
-ADDL DZ, X                # X = column+1
-LDZ Y, $HREG
-FNH DZ, Y
-FNFH A, ND
-#77
-$BYTE3
-LD Y, $EREG
-ADDL DZ, X                # X = source+2
-LD HL, $IDEN$FORK3
-LDZ Y, $DREG
-FNH DZ, Y
-#88
-FNFH M, NA                # A = third byte
-FNDL A, PC                # fork on zero, FE and FF
-#94
-
-ADDR 0x58                 #94 - third byte is FF
-LD PC, $DRAW3
-#96
-
-$DRAW3
-LD Y, $TMPH
-ADDL DZ, X                # X = column+2
-LDZ Y, $HREG
-FNH DZ, Y
-FNFH A, ND
-#108
-$NEXT
-LD HL, $3$NULL
-LD Y, $TMPH
-ADDH DZ, ND               # column+3
-LD Y, $EREG
-ADDH DZ, ND               # source+3
-#120
-NOP
-LD HL, $SPRITE_INST
+LD HL, $SPRCOL_INST       # two columns per step
+LD Y, $INST
+MVHL AZ, ND
 LD Y, $VMS
 DISHL DZ, PGA
-#129
-
-ADDR 0x80                 #29 - first byte is transparent: just as long
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-#41
-LD PC, $BYTE2
 #43
-
-ADDR 0x90                 #94 - third byte is transparent
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-#106
-LD PC, $NEXT
-#108
-
-$SKIP2                    #61 - second byte is transparent
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-MVHL A, NA                # NOP
-LD HL, $2
-#75
-LD PC, $BYTE3
-#77
-
-ADDR 0xC0                 #29 - first byte is a color
-LD PC, $DRAW1
-#31
-
-ADDR 0xC8                 #94 - third byte is a color
-LD PC, $DRAW3
-#96

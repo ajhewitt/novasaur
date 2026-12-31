@@ -63,15 +63,16 @@ HL is the top left corner, B the number of rows, C the number of columns.
 | ED 58 | GRAB | Copies the block to memory at DE | the same |
 
 - The bytes of one row in memory must not cross a page (xxFF to xx00).
+- SPRITE takes 128 columns at most. With more it draws nothing.
 - Columns F0 to FF belong to the system: key and serial buffers, the context sequence, the zero pages of all contexts. If the block touches them, the instruction does nothing at all and all registers stay as they were. Only the kernel may go there.
 - They work in small steps. The HAL gets its cycles in between, so a large block does not disturb the picture, the sound or the keyboard.
 
 | Rows × columns | VFILL | BLIT, GRAB | SPRITE |
 |---|---|---|---|
-| 8 × 8 | 0.45 ms | 0.87 ms | 0.88 ms |
-| 16 × 16 | 1.3 ms | 2.5 ms | 3.0 ms |
-| 32 × 32 | | 10 ms | 10 ms |
-| 1 × 128 | | 1.2 ms | 1.2 ms |
+| 8 × 8 | 0.45 ms | 0.88 ms | 0.65 ms |
+| 16 × 16 | 1.3 ms | 2.6 ms | 2.2 ms |
+| 32 × 32 | | 10 ms | 8.3 ms |
+| 1 × 128 | | 1.2 ms | 1.0 ms |
 | 1 × 160 | 4.2 ms | | |
 | 56 × 1 | 0.24 ms | | |
 | 56 × 160 | 34 ms | | |
@@ -226,7 +227,7 @@ What sits where in the ROM:
 | 00 to 1F | Dispatch, system |
 | 20 to 2F | Operating system and utilities, 2A to 2F are free |
 | 30 to 33 | Sound, 33 is free |
-| 34 to 3F | Graphics, 3B to 3F are free |
+| 34 to 3F | Graphics, 3C to 3F are free |
 | 40 to 4F | Free |
 | 50 to 5F | Scaled sprites |
 | 60 to 7F | User space |

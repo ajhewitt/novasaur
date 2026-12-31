@@ -1,0 +1,43 @@
+# SPRITE: the second column of the step, see sprcol1.nsa
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE SPRCOL2_PG
+
+#46
+LD HL, $IDEN$FORK2
+LD Y, $EREG
+ADDHL DZ, XD              # X = E = source+2
+LDZ Y, $DREG
+FNH DZ, Y
+#58
+FNFH M, NA                # A = second byte
+FNDL A, PC                # fork on zero and FF
+#64
+
+ADDR 0x40                 #64 - FF is a color
+LD PC, $DRAW66
+#66
+
+ADDR 0x80                 #64 - transparent: just as long
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+LD PC, $NEXT78
+#78
+
+ADDR 0xC0                 #64 - a color
+NOP
+NOP
+$DRAW66
+LD Y, $TMPH
+ADDL DZ, X                # X = column+2
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH A, ND
+#78
+$NEXT78
+LD HL, $SPRCOL_INST
+LD Y, $VMS
+DISHL DZ, PGA
+#86

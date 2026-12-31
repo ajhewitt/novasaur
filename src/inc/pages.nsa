@@ -52,12 +52,13 @@ $GATE_PG       0x32 # DD44-DD47,DD4C-DD4F
 $GLYPH_PG      0x34 # DD50
 $FILL_PG       0x35 # ED55
 $BLIT_PG       0x36 # ED56
-$SPRITE_PG     0x37 # ED57
+$SPRITE_PG     0x37 # ED57 first step
 $GRAB_PG       0x38 # ED58
 $GUARD_PG      0x39 # DD0D second step of ED55-ED58
-$SPRROW_PG     0x3A # end of a row in ED57
+$SPRCOL1_PG    0x3A # DD2A inner step of ED57, first column
+$SPRCOL2_PG    0x3B # second column
 
-# 0x50-0x5F: scaled sprites (DD59, inner steps DD20-DD2B, DD30-DD3F)
+# 0x50-0x5F: scaled sprites (DD59, inner steps DD20-DD29, DD2B, DD30-DD3F)
 $VSPR_PG       0x50 # DD59 start, DD26 last piece
 $VSPRP_PG      0x51 # DD20 parameters for this size
 $VSPRU0_PG     0x52 # DD21,DD23 rows of the picture for the 40 pieces

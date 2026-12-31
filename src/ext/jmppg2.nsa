@@ -39,7 +39,7 @@ DISHL DZ, PGA             # jump to next VMC
 #86
 
 
-# BLIT and GRAB go along the rows
+# BLIT, SPRITE and GRAB go along the rows
 ADDR 0x50
 LD Y, $TEMP
 FNFH AZ, ND               # inst, the guard gives it back
@@ -66,33 +66,3 @@ LD Y, $VMS                # set Y = $VMS on exit
 DISHL DZ, PGA             # jump to next VMC
 #86
 
-
-# SPRITE too, in steps of three columns
-ADDR 0x90
-LD Y, $TEMP
-FNFH AZ, ND               # inst, the guard gives it back
-LD HL, $DEC$NULL
-LD Y, $LREG
-FNFH DZ, NA
-#46
-LD HL, $0
-LD Y, $TMPH
-FNFH AZ, ND               # TMPH = column-1
-LD HL, $0x30
-LD Y, $CREG
-#57
-DIVH DZ, NA
-LD HL, $0
-LD Y, $TMPL
-FNFH AZ, ND               # TMPL = columns/3
-#67
-MVHL A, NA                # NOP
-NOP
-#72
-LD HL, $GUARD_INST        # are the columns allowed?
-LD Y, $INST
-MVHL AZ, ND
-LD Y, $VMS                # set Y = $VMS on exit
-#82
-DISHL DZ, PGA             # jump to next VMC
-#86
