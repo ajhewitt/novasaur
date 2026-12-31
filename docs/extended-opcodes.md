@@ -192,7 +192,7 @@ LIBID   EQU     0C0DDH
 | DD C0 to C3 | | | 3D library, see above |
 | DD C4 to FF | | | The rest of the user space. C4 to DE are inner steps of the 3D library |
 
-Inner steps are parts of a long instruction. The codes 0D, 20 to 2B, 30 to 3F and C4 to DE are inner steps of the instructions on this page, and so are 52, 53 and 55 to 58 after DD. A program cannot start them, they do nothing (`STEPS` and `USER_STEPS` in `build/alu_hex.rb`). All other codes are free for later parts of the standard set.
+Inner steps are parts of a long instruction. The codes 0D, 20 to 2B, 30 to 3F and C4 to DE are inner steps of the instructions on this page, and so are 0B, 52, 53 and 55 to 58 after DD. A program cannot start them, they do nothing (`STEPS` and `USER_STEPS` in `build/alu_hex.rb`). All other codes are free for later parts of the standard set.
 
 ## Your own instructions
 
