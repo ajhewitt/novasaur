@@ -1,0 +1,148 @@
+# 3D view: before the second round. Points: scale
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VEYE6_PG
+
+# assume: Y = $VMS, HL = instruction code 39 to 3F
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LDZ Y, $E_PH
+FNH DZ, PC                # which round? The cell holds the address + 1
+#9
+
+ADDR 0x07
+$P1                    #9 - scale, logarithms
+LD HL, $SWAP$NULL
+LD Y, $P_XH
+FNFH DZ, ND
+LD Y, $P_YH
+FNFH DZ, ND               # cells * 16
+#21
+LD HL, $0
+LD Y, $P_N
+FNFH DZ, XA
+LD HL, $0x71
+ADDHL A, NA
+#34
+LDN PC, $FAR              # 15 cells or more
+LD HL, $0
+LD Y, $SCALE_PAGE
+FNFH M, HLA
+LD Y, $P_YH
+#44
+MULH DZ, NA
+LD Y, $CREG
+DIVL DZ, HL
+ADDHL A, XA               # X = 128 to 255 for the larger one
+#56
+LD HL, $0
+LD Y, $LOG_PAGE
+FNFH M, NA
+LD Y, $P_LY
+FNFH AZ, ND               # its logarithm
+#68
+LD Y, $P_N
+ADDL DZ, X
+LD Y, $SCALE_PAGE
+FNFH M, HLA
+#78
+LD Y, $P_XH
+MULH DZ, NA
+LD Y, $EREG
+DIVL DZ, HL
+#88
+ADDHL A, XA               # X = 128 to 255 for the larger one
+LD HL, $0
+LD Y, $LOG_PAGE
+FNFH M, NA
+#99
+LD Y, $P_LX
+FNFH AZ, ND               # its logarithm
+LD PC, $REST_P1
+
+ADDR 0x58
+$E6                    #9 - number of distances to copy
+LD HL, $0x0F
+LD Y, $E_UY
+ANDHL DZ, NA
+LD Y, $E_UYL
+#19
+FNFH AZ, ND
+LD HL, $0x44
+LD Y, $E_UY
+DIVH DZ, NA
+#29
+DIVL A, HL
+LD Y, $E_UYH
+MVHL AZ, ND               # u / 16
+LD HL, $0xFF
+#40
+LD Y, $V_HHC
+MVHL AZ, ND               # no size known yet
+LD HL, $0x19
+LD Y, $LREG
+#50
+MVHL AZ, ND               # VIEW goes on with this
+LD HL, $0xC0
+LD Y, $E_SRC
+MVHL AZ, ND
+#62
+LD HL, $0
+LDZ Y, $V_PX
+FNH DZ, HL
+LD Y, $V_PY
+ANDHL DZ, NA
+#74
+LD HL, $0xE0
+LD Y, $E_CN
+ORHL AZ, ND               # - number of distances to copy
+LD HL, $0xAF
+#84
+LD Y, $E_PH
+MVHL AZ, ND
+LD HL, $VE7_INST
+LD Y, $INST
+#94
+MVHL AZ, ND
+LD PC, $END3
+
+ADDR 0x9D
+# all ends: cycles counted back from the last one
+$END2
+MVHL A, NA                # NOP
+NOP
+#100
+$END3
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+NOP
+#114
+$END1
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0xB1
+$FAR
+LDZ HL, $DEC$NULL
+LDZ Y, $VMS
+FNH DZ, HLD               # one cycle not needed
+LD HL, $0
+LD Y, $AREG
+#46
+MVHL AZ, ND               # A = 0: not in the picture. HL = $FETCH
+LD PC, $END2
+
+ADDR 0xBE
+$REST_P1
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+LD PC, $END1

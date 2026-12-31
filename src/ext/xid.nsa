@@ -7,7 +7,7 @@ PAGE XID_PG
 # assume: Y = $VMS
 LD HL, $INC$NULL
 FNFH DZ, ND               # inc state
-LD HL, $0x03              # version 2: with VIEW at DD59, 3: VSPR at DD5C
+LD HL, $0x04              # version 2: with VIEW at DD59, 3: VSPR at DD5C, 4: VEYE and VMAP
 LD Y, $AREG
 MVHL AZ, ND
 #13

@@ -1,0 +1,113 @@
+# 3D view: start: where the eye is
+#
+# VEYE (DD5F): set up the 3D view from the place of the eye, for VIEW and VMAP.
+#   HL  8 bytes of program memory in one page: x fraction (1-255), x cell, y fraction
+#       (1-255), y cell, direction (0 = along x, 40 = along y), which picture (0: rows
+#       0-55 of video memory, else 80-135), color of the ceiling and of the floor at
+#       the edges
+#   A   0: first part of the view. Returns B = its columns and L = 19, so VIEW can follow.
+#       (VIEW draws 128 columns at most. For the others set B and L again.)
+#       1: second part, when the first one is drawn. HL is not needed. B = 0: there is none
+# A view has two parts if one of the ray components changes its sign in it.
+# All other registers are kept. For game mode: rows 78-7F of the zero page keep the place
+# of the eye, rows 00-1F and 58-68 are changed, and columns 80-DF in B0, B1 of video memory.
+#
+# Program memory, besides the tables of VIEW:
+# D7-E2  column = direction * 2 + part, for directions below 80. (The other half turn has
+#        the opposite signs.) The ray goes in direction (a,b), see VIEW
+#        D7     columns of this part, 0 if there is none
+#        D8     bit 7: x gets smaller, bit 6: y gets smaller
+#        D9 DA  FEFF - a in the first column, low byte first
+#        DB DC  -da        DD DE  b in the first column        DF E0  db
+#        E1 E2  half the size of db and of da
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VEYE_PG
+
+LD HL, $INC$NULL
+FNFH DZ, ND               # inc state
+LD HL, $0x59
+LD Y, $E_PH
+MVHL AZ, ND
+#13
+LD HL, $ZERO?$NULL
+LDZ Y, $AREG
+FNH DZ, YA
+LDN PC, $PART2
+LD HL, $INC2$NULL
+LD Y, $VMS
+#24
+FNFH DZ, ND               # inc state
+LD HL, $0
+LD Y, $LREG
+ADDL DZ, X                # X = L+0
+#34
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH M, NA                # x, fraction
+LD HL, $1COM$NULL
+LD Y, $E_NXF
+#45
+FNFH AZ, ND
+LD HL, $1
+LD Y, $LREG
+ADDL DZ, X                # X = L+1
+#55
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH M, NA                # x, cell
+LD HL, $1COM$NULL
+LD Y, $E_NXC
+#66
+FNFH AZ, ND
+LD HL, $2
+LD Y, $LREG
+ADDL DZ, X                # X = L+2
+#76
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH M, NA                # y, fraction
+LD HL, $1COM$NULL
+LD Y, $E_NYF
+#87
+FNFH AZ, ND
+LD HL, $3
+LD Y, $LREG
+ADDL DZ, X                # X = L+3
+#97
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH M, NA                # y, cell
+LD HL, $1COM$NULL
+LD Y, $E_NYC
+#108
+FNFH AZ, ND
+LD HL, $VE1_INST
+LD Y, $INST
+MVHL AZ, ND
+#119
+MVHL A, NA                # NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x67
+$PART2
+LD HL, $VE3_INST
+LD Y, $INST
+MVHL AZ, ND
+LD PC, $END1
+#31
+
+ADDR 0x6F
+# all ends: cycles counted back from the last one
+$END1
+MVHL A, NA                # NOP
+NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

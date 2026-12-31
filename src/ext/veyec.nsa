@@ -1,0 +1,72 @@
+# 3D view: copy the distances to the next lines, 4 bytes per step
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VEYEC_PG
+
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LD HL, $0
+LD Y, $E_SRC
+ADDL DZ, X
+#12
+LDZ Y, $E_PGX
+FNH DZ, Y
+FNFH M, NA
+LD Y, $E_DX
+ADDL DZ, X
+#24
+LD Y, $LNX_ROW
+FNFH A, ND
+LD Y, $E_SRC
+ADDL DZ, X
+#34
+LDZ Y, $E_PGY
+FNH DZ, Y
+FNFH M, NA
+LD Y, $E_DY
+ADDL DZ, X
+#46
+LD Y, $LNY_ROW
+FNFH A, ND
+LD HL, $1
+LD Y, $E_SRC
+ADDL DZ, X
+#58
+LDZ Y, $E_PGX
+FNH DZ, Y
+FNFH M, NA
+LD Y, $E_DX
+ADDL DZ, X
+#70
+LD Y, $LNX_ROW
+FNFH A, ND
+LD Y, $E_SRC
+ADDL DZ, X
+#80
+LDZ Y, $E_PGY
+FNH DZ, Y
+FNFH M, NA
+LD Y, $E_DY
+ADDL DZ, X
+#92
+LD Y, $LNY_ROW
+FNFH A, ND
+LD HL, $INC2$NULL
+LD Y, $E_SRC
+ADDH DZ, ND
+#104
+LD Y, $E_DX
+ADDH DZ, ND
+LD Y, $E_DY
+ADDH DZ, ND
+#114
+LD Y, $E_CN
+ADDH DZ, ND
+LDP HL, $FETCH
+LDN HL, $VEC_INST
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129

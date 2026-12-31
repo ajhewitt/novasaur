@@ -47,14 +47,26 @@ $BLIT_PG       0x2B # ED56
 $GRAB_PG       0x2C # ED58
 $XID_PG        0x2D # DD51
 
-# 0x30-0x37: sound
+# 0x30-0x33: sound
 $VOICE_PG      0x30 # DD40-DD43
 $NOTE_PG       0x31 # DD48-DD4B
 $GATE_PG       0x32 # DD44-DD47,DD4C-DD4F
 
-# 0x38-0x3F: graphics
+# 0x34-0x3F: graphics
 $GLYPH_PG      0x38 # DD50
 $SPRITE_PG     0x39 # ED57
+
+# 3D view, the eye (DD5F, DD60, inner steps DD39-DD3F, DD76)
+$VEYE_PG       0x34 # DD5F start: set up the view from the place of the eye
+$VMAP_PG       0x35 # DD60 start: a point of the map on the screen
+$VEYE1_PG      0x36 # DD39 which picture, first product. Points: column and size
+$VEYE2_PG      0x37 # DD3A second product. Points: angle to the view
+$VEYE3_PG      0x3A # DD3B rays of this direction, start value
+$VEYE4_PG      0x3B # DD3C the x lines, step from column to column
+$VEYE5_PG      0x3C # DD3D the y lines, step from column to column
+$VEYE6_PG      0x3D # DD3E before the second round. Points: scale
+$VEYE7_PG      0x3E # DD3F points: distance and angle from logarithms
+$VEYEC_PG      0x3F # DD76 copy the distances to the next lines
 
 # 0x40-0x4F: 3D view, walls (DD59, inner steps DD5A-DD6F)
 $VIEW_PG       0x40 # DD59,DD6F start, next column

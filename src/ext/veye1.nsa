@@ -1,0 +1,171 @@
+# 3D view: which picture, u * ray. Points: the end
+INCLUDE ../inc/unary.nsa
+INCLUDE ../inc/zpage.nsa
+INCLUDE ../inc/pages.nsa
+PAGE VEYE1_PG
+
+# assume: Y = $VMS, HL = instruction code 39 to 3F
+LD HL, $3$NULL
+ADDH DZ, ND               # inc state
+LDZ Y, $E_PH
+FNH DZ, PC                # which round? The cell holds the address + 1
+#9
+
+ADDR 0x07
+$P4                    #9 - column and size
+LD HL, $0
+LD Y, $P_IX
+FNFH DZ, XA
+LD Y, $COLUMN_PAGE
+FNFH M, NA
+#21
+LD Y, $LREG
+FNFH AZ, ND
+LD Y, $SEC_PAGE
+FNFH M, HLA
+#31
+LD Y, $P_GS
+ADDL DZ, X                # X = log of the depth
+LDP HL, $0
+LDN HL, $0xFF
+LD Y, $HREG
+#41
+MVHL AZ, ND               # sign of the column
+LD HL, $0
+LD Y, $SIZE_PAGE
+FNFH M, NA
+#52
+LD Y, $AREG
+FNFH AZ, ND
+LDZ HL, $DEC$NULL
+LDZ Y, $VMS
+FNH DZ, HLD               # one cycle not needed
+#63
+LD HL, $FETCH
+LD PC, $END1
+
+ADDR 0x38
+# all ends: cycles counted back from the last one
+$END3
+MVHL A, NA                # NOP
+#110
+$END1
+#110
+$END2
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+MVHL A, NA                # NOP
+NOP
+#123
+LD Y, $VMS
+DISHL DZ, PGA
+#129
+
+ADDR 0x58
+$E1                    #9 - direction, which picture
+LD HL, $4
+LD Y, $LREG
+ADDL DZ, X                # X = L+4
+LDZ Y, $HREG
+FNH DZ, Y
+#20
+FNFH M, NA                # direction
+LD Y, $E_ANG
+FNFH AZ, ND
+LDP HL, $0
+LDN HL, $0xC0
+#31
+LD Y, $E_TURN
+MVHL AZ, ND               # the other half turn has other signs
+LD HL, $5
+LD Y, $LREG
+#41
+ADDL DZ, X                # X = L+5
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH M, NA                # which picture
+#51
+LD HL, $ZERO?$NULL
+FNH A, HLA
+LDP HL, $0x10
+LDN HL, $0x80
+LD Y, $V_BUFPC
+MVHL AZ, ND
+#64
+LDP HL, $0x9A
+LDN HL, $0x9C
+LD Y, $V_ETP
+MVHL AZ, ND
+LD HL, $INC$NULL
+#75
+FNH A, HL
+LD Y, $V_EBP
+MVHL AZ, ND
+LD HL, $6
+#85
+LD Y, $LREG
+ADDL DZ, X                # X = L+6
+LDZ Y, $HREG
+FNH DZ, Y
+FNFH M, NA                # color of the ceiling
+#97
+LD Y, $V_CEIL
+FNFH AZ, ND
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#108
+LD PC, $END2
+
+ADDR 0xAE
+$E7                    #9 - ux * b
+LD HL, $0
+LDZ Y, $V_BH
+FNH DZ, HL
+LD Y, $E_UXL
+MULH DZ, NA
+#20
+MULL DZ, HL
+ADDH A, NA
+LD HL, $SWAP$NULL
+LDZ Y, $V_BL
+#30
+FNH DZ, HL
+LD Y, $E_UXH
+MULL DZ, HL
+ADDH A, NA
+#40
+LD HL, $0
+LDZ Y, $V_BH
+FNH DZ, HL
+LD Y, $E_UXH
+MULL DZ, HL
+#51
+LD Y, $E_M1
+ADDHL AZ, ND              # the middle: 16 * 16
+AFHL A, NA                # carry?
+#61
+LDP HL, $0
+LDN HL, $0x10
+LD Y, $V_D0H
+MVHL AZ, ND
+LD HL, $0
+#72
+LDZ Y, $E_M1
+FNH DZ, HL
+LD Y, $V_D0H
+ADDH DZ, ND
+LD HL, $0
+#83
+LDZ Y, $V_BH
+FNH DZ, HL
+LD Y, $E_UXH
+MULH DZ, HLA
+LD Y, $V_D0H
+#94
+ADDHL DZ, ND              # u * ray / 256
+LDZ HL, $INC$NULL
+LDZ Y, $INST
+FNH DZ, HLD               # next step
+#104
+LD PC, $END3
