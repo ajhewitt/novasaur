@@ -59,13 +59,12 @@ FNFH M, NA
 LD Y, $0x6F
 FNFH AZ, ND
 #108
-LD HL, $DEC$NULL
-LDZ Y, $S_RSTEP
-FNH DZ, HL
+LD HL, $0xE0
+LD Y, $S_RSTEP
+ANDH DZ, HLA              # last bit 0: the step that draws
 LD Y, $INST
 MVHL AZ, ND               # draw
-#120
-NOP
+#121
 NOP
 NOP
 #123

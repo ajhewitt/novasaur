@@ -8,15 +8,15 @@ PAGE VSPRR1_PG
 MVHL A, PCA               # fork: the code is the address
 #4
 
-ADDR 0x2C                 #4
+ADDR 0x35                 #4
 LD PC, $VSR2
 #6
 
-ADDR 0x30                 #4
+ADDR 0x39                 #4
 LD PC, $VSR3
 #6
 
-ADDR 0x32
+ADDR 0x3B
 $VSR2                    #6 - pieces 8-15
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
@@ -85,7 +85,7 @@ LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-ADDR 0x90
+ADDR 0x99
 $VSR3                    #6 - pieces 16-23
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state

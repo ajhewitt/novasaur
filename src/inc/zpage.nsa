@@ -163,22 +163,23 @@ $VSL2_INST     0x24
 $VSU4_INST     0x25
 $VSU5_INST     0x26
 $VSL1_INST     0x27
-$VSD6_INST     0x28
-$VSD1_INST     0x29
-$VSR1_INST     0x2A
-$VSD2_INST     0x2B
-$VSR2_INST     0x2C
-$VSD5_INST     0x2D
-$VSR5_INST     0x2E
-$VSD3_INST     0x2F
-$VSR3_INST     0x30
-$VSD4_INST     0x31
-$VSR4_INST     0x32
-$VSCOL_INST    0x33
-$VSCLS_INST    0x35
-$VSCLP_INST    0x36
-$VSTEP_INST    0x37
-$VSMIR_INST    0x38
+$VSCLP_INST    0x28
+$VSCLS_INST    0x29
+$VSMIR_INST    0x2A
+$VSTEP_INST    0x2B
+# a program's table chooses one of 30-3F: each of them must be a step of VSPR
+$VSD6_INST     0x31
+$VSD1_INST     0x32
+$VSR1_INST     0x33
+$VSD2_INST     0x34
+$VSR2_INST     0x35
+$VSD5_INST     0x36
+$VSR5_INST     0x37
+$VSD3_INST     0x38
+$VSR3_INST     0x39
+$VSD4_INST     0x3A
+$VSR4_INST     0x3B
+$VSCOL_INST    0x3C # and 30, 3D, 3E, 3F
 
 # Scaled sprites (game mode only): rows 00-0F and 20-77
 $S_SIZE        0x00

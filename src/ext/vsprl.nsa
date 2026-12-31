@@ -39,11 +39,11 @@ ADDR 0x27                 #4
 LD PC, $VSL1
 #6
 
-ADDR 0x35                 #4
+ADDR 0x29                 #4
 LD PC, $VSCLS
 #6
 
-ADDR 0x37                 #4 - first step for this class and size
+ADDR 0x2B                 #4 - first step for this class and size
 LD HL, $INC$NULL
 FNFH DZ, ND               # inc state
 LD Y, $S_GROUP
@@ -52,11 +52,12 @@ ADDL DZ, X                # X = column for this size
 LD HL, $1COM$NULL
 LDZ Y, $S_ROW
 FNH DZ, Y
-LD HL, $0
-FNFH M, HLA               # first step
+LD HL, $0x30
+MVH M, NA                 # upper half: n from the table, lower half: 3
 #25
+LD HL, $SWAP$NULL
 LD Y, $S_RSTEP
-MVHL AZ, ND
+FNH AZ, HLD               # 3n, whatever the table says it is a step of VSPR
 LD Y, $INST
 MVHL AZ, ND
 #37
@@ -64,7 +65,7 @@ LD Y, $VMS
 DISHL DZ, PGA
 #43
 
-ADDR 0x54
+ADDR 0x49
 $VSL2                    #6 - pieces 33-39
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
@@ -123,7 +124,7 @@ LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-ADDR 0xAA
+ADDR 0x9F
 $VSL1                    #6 - pieces 26-32
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state

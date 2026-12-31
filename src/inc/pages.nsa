@@ -57,23 +57,23 @@ $GATE_PG       0x32 # DD44-DD47,DD4C-DD4F
 $GLYPH_PG      0x38 # DD50
 $SPRITE_PG     0x39 # ED57
 
-# 0x50-0x5F: scaled sprites (DD59, inner steps DD20-DD38)
-$VSPR_PG       0x50 # DD59 start, DD38 mirrored pictures
+# 0x50-0x5F: scaled sprites (DD59, inner steps DD20-DD2B, DD30-DD3F)
+$VSPR_PG       0x50 # DD59 start, DD2A mirrored pictures
 $VSPRP_PG      0x51 # DD20,DD26 parameters for this size
 $VSPRU0_PG     0x52 # DD21,DD23 rows of the picture for the pieces above the horizon
 $VSPRU1_PG     0x53 # DD22,DD25
-$VSPRL_PG      0x54 # DD24,DD27 and below the horizon. DD35,DD37 first step for a column
-$VSPRC_PG      0x55 # DD33,DD34 next column: cut off at the walls
-$VSPRR0_PG     0x56 # DD2A,DD2E read the colors of one picture column
-$VSPRR1_PG     0x57 # DD2C,DD30
-$VSPRR2_PG     0x58 # DD32
-$VSPRD1_PG     0x59 # DD29 draw, top rows
-$VSPRD2_PG     0x5A # DD2B
-$VSPRD3_PG     0x5B # DD2F
-$VSPRD4_PG     0x5C # DD31
-$VSPRD5_PG     0x5D # DD2D
-$VSPRD6_PG     0x5E # DD28 draw, bottom rows
-$VSPRX_PG      0x5F # DD36 cut off at the edges of the view
+$VSPRL_PG      0x54 # DD24,DD27 and below the horizon. DD29,DD2B first step for a column
+$VSPRC_PG      0x55 # DD3C,DD30,DD3D-DD3F next column: cut off at the walls
+$VSPRR0_PG     0x56 # DD33,DD37 read the colors of one picture column
+$VSPRR1_PG     0x57 # DD35,DD39
+$VSPRR2_PG     0x58 # DD3B
+$VSPRD1_PG     0x59 # DD32 draw, top rows
+$VSPRD2_PG     0x5A # DD34
+$VSPRD3_PG     0x5B # DD38
+$VSPRD4_PG     0x5C # DD3A
+$VSPRD5_PG     0x5D # DD36
+$VSPRD6_PG     0x5E # DD31 draw, bottom rows
+$VSPRX_PG      0x5F # DD28 cut off at the edges of the view
 
 # 0x60-0x7F: user space (32), DDC0-DDFF (64). See user.nsa
 

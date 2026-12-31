@@ -26,9 +26,10 @@
 #                  picture (signed) before the first one. 1C: column of the table.
 #                  1E 1F: columns of the picture per screen column, 8.8, up to 0EFF,
 #                  low byte not 0
-#   columns F4-FF  table of first steps, so that empty rows cost no time: 2A if there
-#                  is something in rows 0-9 or 48-55 of the view, else 2C (10-17),
-#                  2E (38-47), 30 (18-27), 32 (28-37), 34 (nothing). 2A is always right
+#   columns F4-FF  table of first steps, so that empty rows cost no time: 30 if there
+#                  is something in rows 0-9 or 48-55 of the view, else 50 (10-17),
+#                  70 (38-47), 90 (18-27), B0 (28-37), D0 (nothing). 30 is always right.
+#                  Only the upper half counts
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
@@ -38,11 +39,11 @@ PAGE VSPR_PG
 MVHL A, PCA               # fork: the code is the address
 #4
 
-ADDR 0x38                 #4
+ADDR 0x2A                 #4
 LD PC, $VSMIR
 #6
 
-ADDR 0x3A
+ADDR 0x2C
 $GO
 LD HL, $VSU1_INST
 LD Y, $INST
@@ -66,7 +67,7 @@ ADDR 0x59                 #4
 LD PC, $VSPR
 #6
 
-ADDR 0x5E
+ADDR 0x5B
 $VSPR                    #6 - registers, left edge
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
@@ -132,7 +133,7 @@ LD Y, $VMS
 DISHL DZ, PGA
 #129
 
-ADDR 0xBA
+ADDR 0xB7
 $VSMIR                    #6 - mirrored: start at the other end, step backwards
 LD HL, $3$NULL
 ADDH DZ, ND               # inc state
