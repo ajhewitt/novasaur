@@ -47,7 +47,7 @@ The byte is set on a cold start (`src/sys/kbd_start.nsa`) and stays as it is unt
 |---|---|---|---|
 | FD 52 | MUL | HL = D × E | 53 µs |
 | FD 53 | MULS | HL = D × E, signed | 53 µs |
-| DD 54 | SIN | A = sine of A. 256 is a full turn, the result is −128 to 127 | 22 µs |
+| DD 54 | SIN | A = sine of A. 256 is a full turn, the result is −128 to 127 | 14 µs |
 
 All other registers and the flags stay as they are. The times on this page were measured in video mode 8 with one context running. `MOV A,B` takes 14 µs there.
 
@@ -214,7 +214,7 @@ The tables `$LOGP`, `$LOGN` and `$SIGN9` (FNC 13 to 15) are only used by the lib
 
 To add an instruction:
 
-1. Write the page as `src/user/name.nsa`. It may take 43, 86 or 129 machine cycles and adds 1, 2 or 3 to VMS. Every way through the page has to take exactly that long. `src/ext/sin.nsa` is a short example.
+1. Write the page as `src/user/name.nsa`. It may take 43, 86 or 129 machine cycles and adds 1, 2 or 3 to VMS. Every way through the page has to take exactly that long. `src/ext/sin.nsa` is a short example. Its work is done after 12 cycles, so it fetches the next instruction in the time that is left. Pages without that time end with `$FETCH`, like `gate.nsa`.
 2. Give it a number in `src/inc/user.nsa`: `$NAME_PG 0x60`.
 3. Put the page and its 1, 2 or 3 into `EXT` in `build/alu_hex.rb`, at the place of its code.
 4. If it takes several steps, give each one a code and list those in `USER_STEPS`. Then a program can only start it from the beginning.
