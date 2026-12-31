@@ -1,6 +1,6 @@
 # The user space of the ROM: pages 60-7F, codes DDC0-DDFF, sources in src/user. This file has the
-# names of what sits there now, the 3D library. To make room for something else: empty src/user,
-# start this file anew, and clear the rows C0-FF of EXT and the list USER_STEPS in build/alu_hex.rb
+# names of what sits there now, the 3D library. How to put something else there: see "Your own
+# instructions" in docs/extended-opcodes.md
 
 # 0x60-0x6F: walls
 $VIEW_PG       0x60 # DDC2,DDD6 start, next column

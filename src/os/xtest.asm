@@ -9,6 +9,7 @@
         .PROJECT        xtest.com
 ;
 XID     EQU     51DDH   ;A = VERSION
+LIBID   EQU     0C0DDH  ;A = WHAT SITS IN THE USER SPACE, 3D: THE 3D LIBRARY
 MUL     EQU     52FDH   ;HL = D*E
 MULS    EQU     53FDH   ;HL = D*E, SIGNED
 SIN     EQU     54DDH   ;A = SINE OF A
@@ -51,6 +52,19 @@ HAVE:   PUSH    PSW
         CALL    PRINT
         POP     PSW
         CALL    HEX2
+        LXI     D,MUSER
+        CALL    PRINT
+        XRA     A
+        DW      LIBID
+        LXI     D,MLIB
+        CPI     3DH
+        JZ      US1
+        LXI     D,MFREE
+        ORA     A
+        JZ      US1
+        CALL    HEX2
+        LXI     D,MOWN
+US1:    CALL    PRINT
 ;
 ; PRODUCTS AGAINST REPEATED ADDITION. D = 0,15,30..255 AND EVERY E
 ; REACHES EVERY PAIR OF DIGITS THE INSTRUCTION LOOKS UP
@@ -315,7 +329,11 @@ SP2:    INX     H
         DW      GRAB
         MOV     A,B
         ORA     A               ;B IS 0 AFTER A BLOCK THAT WAS DONE
-        LXI     D,MPROT
+        JZ      SY0
+        DW      58DDH           ;ITS SECOND HALF ALONE MUST NOT DO IT EITHER
+        MOV     A,B
+        ORA     A
+SY0:    LXI     D,MPROT
         JNZ     SY1
         LXI     D,MOPEN
 SY1:    CALL    PRINT
@@ -442,6 +460,10 @@ MHEAD:  DB      13,10,'XTEST: the instructions DD51-ED58$'
 MXID:   DB      13,10,'XID    $'
 MVER:   DB      'version $'
 MNONE:  DB      'not found. This ROM lacks DD51.',13,10,'$'
+MUSER:  DB      13,10,'USER   $'
+MLIB:   DB      '3D library$'
+MFREE:  DB      'empty$'
+MOWN:   DB      ', not the 3D library$'
 MMUL:   DB      13,10,'MUL    $'
 MMULS:  DB      13,10,'MULS   $'
 MSIN:   DB      13,10,'SIN    $'

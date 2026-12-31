@@ -12,14 +12,14 @@ VFILL   EQU     55EDH           ;ED 55
 
 (`FILL` is a directive in ASM80, so the instruction is called VFILL here. In the firmware its page is `fill.nsa`.)
 
-A place in video memory is H = row, L = column, one byte per pixel in the 256-color modes. "Memory" without "video" is the 64k of the context that runs the instruction. None of the instructions DD51 to DD6F reaches the program memory of another context.
+A place in video memory is H = row, L = column, one byte per pixel in the 256-color modes. "Memory" without "video" is the 64k of the context that runs the instruction. None of these instructions reaches the program memory of another context.
 
 On a ROM without them these codes do nothing, so a program can ask first:
 
 ```
 XID     EQU     51DDH
         XRA     A
-        DW      XID             ;A = 4, or still 0
+        DW      XID             ;A = 5, or still 0
         ORA     A
         JZ      OLDROM
 ```
@@ -28,7 +28,7 @@ XID     EQU     51DDH
 
 | Code | Name | Result | Time |
 |---|---|---|---|
-| DD 51 | XID | A = version of this set, now 4 | 22 µs |
+| DD 51 | XID | A = version of this set, now 5 | 22 µs |
 | FD 52 | MUL | HL = D × E | 53 µs |
 | FD 53 | MULS | HL = D × E, signed | 53 µs |
 | DD 54 | SIN | A = sine of A. 256 is a full turn, the result is −128 to 127 | 22 µs |
@@ -69,28 +69,39 @@ VFILL goes down the columns, eight rows per step. A tall, narrow block is quick,
         DW      VFILL
 ```
 
-## 3D view
+## Scaled sprites
 
-Four instructions draw a first-person view of a map with 32 × 32 cells: 160 × 56 pixels in columns 5 to 164, either in rows 0 to 55 or in rows 80 to 135 of video memory, so one picture can be shown while the other one is drawn.
+| Code | Name | What it does | Time |
+|---|---|---|---|
+| DD 59 | VSPR | Draws a picture of 32 × 32 pixels in one of 52 sizes | 0.6 ms (small) to 11 ms (large) |
 
-| Code | Name | What it does |
-|---|---|---|
-| DD 5F | VEYE | Sets up the view. HL points to 8 bytes: place, direction, which of the two pictures, colors |
-| DD 59 | VIEW | Draws the next B columns: ceiling, textured walls, floor. For the kernel only, because its parameters say where in video memory it draws |
-| DD 60 | VMAP | Where in this view is a point of the map, and how large is a wall at that distance? |
-| DD 5C | VSPR | Draws a picture of 32 × 32 pixels at that place and size. It is cut off at nearer walls, and mirrored on request |
+| Register | |
+|---|---|
+| A | Size, C0 (small) to F3 (large) |
+| B | 0: into rows 0 to 55 of video memory, anything else: into rows 80 to 135. One picture can be shown while the other one is drawn |
+| HL | Column of the middle of the picture, signed. Columns 5 to 164 are used, their middle is 85. What lies outside is cut off |
+| DE | The picture: D = first page of its bank, E = its first column, 00, 20, 40 ... A0. The last column instead, 1F, 3F ..., mirrors it |
 
-One picture goes like this:
+All registers stay as they are. The middle of the picture is always in the middle of the 56 rows, like something that stands on the floor at some distance.
 
-1. VEYE with A = 0 returns the number of columns of the first part in B, and L for VIEW.
-2. VIEW. It draws up to 128 columns, for more set B and L again.
-3. VEYE with A = 1. If B is not 0 now, the view has a second part: VIEW once more.
-4. VMAP for everything that stands on the map. A = 0 means that it is not in the view.
-5. VSPR for what is left, the most distant first.
+A bank is 32 pages in the program's own memory. It holds six pictures and, for each size, a table that says which row and column of the picture goes where. The header of `src/ext/vspr.nsa` describes every byte. Tables with mistakes draw nonsense, but they do no harm: VSPR stays inside of its rows and columns and always comes to an end.
 
-All walls together take about 50 ms, one VSPR between 0.6 ms (far away) and 11 ms (close).
+Row B2 of video memory can hide columns. It has a size for every column of the screen, and where that size is larger than A something stands in front. The 3D library puts the sizes of its walls there. Without walls, clear it once:
 
-The instructions need tables in the program's own memory: the map, wall colors for every size, rays for every direction, logarithms. The headers of `view.nsa`, `veye.nsa`, `vmap.nsa` and `vspr.nsa` in `src/ext` describe every table and every register. The four share one set of variables in the zero page (rows 00 to 7F), so only one program at a time can draw a view.
+```
+        LXI     H,0B205H        ;nothing in front
+        LXI     B,1*256+160
+        MVI     A,0C0H
+        DW      VFILL
+        ...
+        LXI     D,4000H         ;first picture of the bank at page 40
+        LXI     H,85            ;in the middle
+        MVI     B,0             ;rows 0-55
+        MVI     A,0E0H          ;size
+        DW      VSPR
+```
+
+VSPR uses the rows 00 to 0F and 20 to 77 of the zero page, which are not saved in a context switch. So only one program at a time can use it.
 
 ## Samples
 
@@ -104,6 +115,39 @@ Audio modes 4 to 7 play a recording from video memory. A page is columns 00 to E
 | 7 | 4 bits, logarithmic, two in a byte | 4800 per second | 100 ms |
 
 To start, write the mode to port 0A, then the last row to port 0C, then the first row to port 0D. Port 0D counts up while it plays. When it is past the last row the player stops, and it goes on as soon as port 0C is set to a later row. (In the 640 × 480 modes with 60 Hz the rates are 11% higher.)
+
+## The user space: 3D library
+
+Pages 60 to 7F of the ROM and the codes DD C0 to DD FF belong to the user. Out of the box they hold a library that draws a first-person view of a map. It is also the example for [instructions of your own](#your-own-instructions): all its pages are in `src/user`, all its names in `src/inc/user.nsa`.
+
+| Code | Name | What it does |
+|---|---|---|
+| DD C0 | LIBID | A = what sits in the user space: 3D for this library. Without anything there A stays as it is |
+| DD C1 | VEYE | Sets up the view. HL points to 8 bytes: place, direction, which of the two pictures, colors |
+| DD C2 | VIEW | Draws the next B columns: ceiling, textured walls, floor. For the kernel only, because its parameters say where in video memory it draws |
+| DD C3 | VMAP | Where in this view is a point of the map, and how large is a wall at that distance? |
+
+The map has 32 × 32 cells. The view is 160 × 56 pixels in columns 5 to 164, in rows 0 to 55 or 80 to 135 of video memory, the same place where VSPR draws. One picture goes like this:
+
+1. VEYE with A = 0 returns the number of columns of the first part in B, and L for VIEW.
+2. VIEW. It draws up to 128 columns, for more set B and L again.
+3. VEYE with A = 1. If B is not 0 now, the view has a second part: VIEW once more.
+4. VMAP for everything that stands on the map. A = 0 means that it is not in the view.
+5. VSPR for what is left, the most distant first. It is cut off at nearer walls.
+
+All walls together take about 50 ms. VEYE, VMAP and VSPR work in every context, so a program without walls can use them, too.
+
+The library needs tables in the program's own memory: the map, wall colors for every size, rays for every direction, logarithms. The headers of `view.nsa`, `veye.nsa` and `vmap.nsa` in `src/user` describe every table and every register. Like VSPR it uses the rows 00 to 7F of the zero page.
+
+A program that needs it asks first:
+
+```
+LIBID   EQU     0C0DDH
+        XRA     A
+        DW      LIBID
+        CPI     3DH
+        JNZ     NOLIB
+```
 
 ## All codes
 
@@ -141,21 +185,49 @@ To start, write the mode to port 0A, then the last row to port 0C, then the firs
 | DD 49 to 4B | NOTE | | MIDI note A for voice 1 to 3 |
 | DD 4C to 4F | GATE | | Voice 0 to 3 on |
 | DD 50 | GLYPH | | A = row B of character C in the font |
-| DD 51 to 60 | | | See above. DD 5A, 5B, 5D and 5E are inner steps |
+| DD 51 to ED 58 | | | See above |
+| DD 59 | VSPR | | Scaled sprite, see above |
 | DD 70 to 77 | MOV video,r | | Video memory [HL] = B, C, D, E, H, L, –, A |
 | DD 78 to 7F | MOV r,video | | The other way. Both leave columns F0 to FF alone |
-| DD 80 to FF | | | Free for the user |
+| DD C0 to C3 | | | 3D library, see above |
+| DD C4 to FF | | | The rest of the user space. C4 to DE are inner steps of the 3D library |
 
-Inner steps are parts of a long instruction. The codes 0D, 20 to 3F, 5A, 5B, 5D, 5E, 61 to 6F and 76 are inner steps of the instructions on this page. A program cannot start them, they do nothing.
+Inner steps are parts of a long instruction. The codes 0D, 20 to 2B, 30 to 3F and C4 to DE are inner steps of the instructions on this page, and so are 52, 53 and 55 to 58 after DD. A program cannot start them, they do nothing (`STEPS` and `USER_STEPS` in `build/alu_hex.rb`). All other codes are free for later parts of the standard set.
 
 ## Your own instructions
 
-Pages 60 to 7F and 88 to 8F of the ROM and the codes DD 80 to DD FF are reserved for this.
+The user space is yours: 32 pages (60 to 7F) and 64 codes (DD C0 to DD FF). The 3D library leaves the pages 7B to 7F and the codes DF to FF. If you want all of it, take the library out. Pest Ctrl will not run then, everything else will.
 
-1. Write the page as `src/ext/name.nsa`. It may take 43, 86 or 129 machine cycles and adds 1, 2 or 3 to VMS. Every way through the page has to take exactly that long. `sin.nsa` is a short example.
-2. Give it a number in `src/inc/pages.nsa`: `$NAME_PG 0x60`.
+1. Empty `src/user`.
+2. Empty `src/inc/user.nsa`. It has the names of the library's pages, codes and variables.
+3. In `build/alu_hex.rb` set the codes C0 to DE of `EXT` back to `0x90,1` and `USER_STEPS` to `[]`.
+
+The tables `$LOGP`, `$LOGN` and `$SIGN9` (FNC 13 to 15) are only used by the library, too.
+
+To add an instruction:
+
+1. Write the page as `src/user/name.nsa`. It may take 43, 86 or 129 machine cycles and adds 1, 2 or 3 to VMS. Every way through the page has to take exactly that long. `src/ext/sin.nsa` is a short example.
+2. Give it a number in `src/inc/user.nsa`: `$NAME_PG 0x60`.
 3. Put the page and its 1, 2 or 3 into `EXT` in `build/alu_hex.rb`, at the place of its code.
+4. If it takes several steps, give each one a code and list those in `USER_STEPS`. Then a program can only start it from the beginning.
+
+DD C0 is a good place for a LIBID of your own, so that programs can find out what is there.
+
+What sits where in the ROM:
+
+| ROM pages | |
+|---|---|
+| 00 to 1F | Dispatch, system |
+| 20 to 2F | Operating system and utilities, 2A to 2F are free |
+| 30 to 33 | Sound, 33 is free |
+| 34 to 3F | Graphics, 3A to 3F are free |
+| 40 to 4F | Free |
+| 50 to 5F | Scaled sprites |
+| 60 to 7F | User space |
+| 80 to 8F | Start. 88 to 8F are for the user, too |
+| 90 to DF | 8080 instructions |
+| E0 to F9 | Hardware (HAL) |
 
 ## Test
 
-`XTEST` (`src/os/xtest.asm`, `lib/xtest.com`) runs under CP/M and checks DD51 to ED58 on the real board. It also tells whether columns F0 to FF are protected.
+`XTEST` (`src/os/xtest.asm`, `lib/xtest.com`) runs under CP/M and checks DD51 to ED58 on the real board. It also tells what sits in the user space and whether columns F0 to FF are protected.
