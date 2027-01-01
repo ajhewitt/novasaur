@@ -1,0 +1,120 @@
+/* The box of Pest Ctrl. 96 px are one inch: back and front are 8 × 9.5 inches, the spine is 1.5 wide. */
+
+@font-face { font-family: "Saira Extra Condensed"; font-weight: 700; src: url(fonts/saira-extra-condensed-700.woff2) format("woff2") }
+@font-face { font-family: "Saira Extra Condensed"; font-weight: 800; src: url(fonts/saira-extra-condensed-800.woff2) format("woff2") }
+@font-face { font-family: "Saira Extra Condensed"; font-weight: 900; src: url(fonts/saira-extra-condensed-900.woff2) format("woff2") }
+@font-face { font-family: "Saira Condensed"; font-weight: 500; src: url(fonts/saira-condensed-500.woff2) format("woff2") }
+@font-face { font-family: "Saira Condensed"; font-weight: 600; src: url(fonts/saira-condensed-600.woff2) format("woff2") }
+@font-face { font-family: "Saira Condensed"; font-weight: 700; src: url(fonts/saira-condensed-700.woff2) format("woff2") }
+
+:root {
+  --night: #0c0610;       /* behind everything */
+  --cream: #fff6e0;       /* words */
+  --yellow: #ffc21a;      /* headlines and frames */
+  --paper: #efe3c4;       /* the field guide */
+  --blood: #9c1a0a;       /* headlines on paper */
+  --loud: "Saira Extra Condensed", "Arial Narrow", sans-serif;
+  --plain: "Saira Condensed", "Arial Narrow", sans-serif;
+}
+
+body { margin: 0 }
+h1, h2, h3, p, figure { margin: 0 }
+img, svg { display: block }
+
+.box { display: flex; width: 1680px; height: 912px }
+.panel { position: relative; isolation: isolate; flex: none; width: 768px; height: 912px; overflow: hidden; color: var(--cream); font-family: var(--loud) }
+
+/* the strip at the bottom with the hazard stripes, on all three panels */
+.panel > footer { position: absolute; left: 0; right: 0; top: 850px; box-sizing: border-box; height: 62px; padding: 9px 28px 0; display: flex; align-items: center; justify-content: space-between; background-color: var(--night); text-transform: uppercase; white-space: nowrap }
+.panel > footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: url(images/stripes.svg) right no-repeat }
+.floor { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 32px; letter-spacing: 1.2px; text-transform: uppercase }
+.button { box-sizing: border-box; width: 38px; height: 38px; border: 3px solid #b9bcc4; border-radius: 50%; background: #ff8a12 radial-gradient(circle, #fff3b0 0%, #ffb52b 45%, #f0560a 100%); box-shadow: 0 0 16px #ff7a10; color: #4a0c02; font-weight: 900; font-size: 30px; line-height: 32px; letter-spacing: normal; text-align: center }
+.genre { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-bottom: 2px; font-weight: 700; font-size: 15.5px; line-height: 1; letter-spacing: 1.1px }
+.genre b { font-weight: 800; font-size: 23.5px; letter-spacing: 1.3px; color: var(--yellow) }
+
+
+/* front */
+
+#front { background-color: var(--night) }
+.cover { position: absolute; top: 36px }
+.cover img { width: 768px; height: 847px }
+.cover::after { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 90px; background-image: linear-gradient(var(--night), rgba(12, 6, 16, 0)) }   /* the picture fades out behind the logo */
+#front h1 { position: absolute; left: -16px; top: -28px }
+#front h1 img { width: 800px; height: 294px }
+
+.emblem { position: absolute; left: 28px; top: 708px; width: 112px; height: 112px; border-radius: 23.3px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65); color: #f2dbb2; font-weight: 800; font-size: 13.1px; line-height: 13.1px; text-align: center; text-transform: uppercase; white-space: nowrap }
+.emblem svg { position: absolute; width: 112px; height: 112px }
+.emblem p { position: absolute; left: 0; right: 0 }
+.emblem .built { top: 23px; letter-spacing: 2.15px; text-indent: 2.15px }
+.emblem .number { top: 38.3px; font-weight: 900; font-size: 36.4px; line-height: 36px; letter-spacing: 0.56px; text-indent: 0.56px }
+.emblem .emulation { top: 76.7px; letter-spacing: 1.3px; text-indent: 1.3px }
+
+.burst { position: absolute; left: 612px; top: 700px; width: 128px; height: 128px; transform: rotate(-11deg) }
+.burst svg { position: absolute; width: 128px; height: 128px }
+.burst p { position: absolute; left: 14px; top: 38px; width: 100px; color: #a3140a; font-weight: 900; font-size: 27.5px; line-height: 0.95; text-align: center; text-transform: uppercase }
+
+
+/* spine */
+
+#spine { width: 144px; background: var(--night) linear-gradient(#0c0610 0%, #35101a 46%, #0c0610 92%) }
+#spine h1 { position: absolute; left: -8px; top: 12px }
+#spine h1 img { width: 160px; height: 515px }
+#spine .floor { position: absolute; top: 540px; width: 144px; height: 292px; flex-direction: column; justify-content: center; gap: 12px; font-size: 33px; line-height: 1; white-space: nowrap }
+#spine .floor span:first-child { writing-mode: vertical-rl }
+#spine .button { width: 42px; height: 42px; font-size: 33px; line-height: 36px; transform: rotate(90deg) }
+#spine footer { padding: 16px 0 0; display: block; color: var(--yellow); font-weight: 800; font-size: 21px; line-height: 19px; letter-spacing: 1.2px; text-align: center }
+
+
+/* back */
+
+#back { background: #1a0b14 radial-gradient(circle at 50% 30%, #4a1420 0%, #1a0b14 62%); font-family: var(--plain) }
+#back .content { box-sizing: border-box; height: 850px; padding: 19px 36px 0; display: flex; flex-direction: column; gap: 8px }
+#back h1, #back h2, #back h3 { font-family: var(--loud); text-transform: uppercase }
+#back h1 { font-weight: 900; font-size: 57px; line-height: 0.95; letter-spacing: 0.4px; color: var(--yellow) }
+#back header p { margin-top: 7px; font-weight: 500; font-size: 17.5px; line-height: 1.36; text-wrap: pretty }
+
+.screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; font-weight: 600; font-size: 14.5px; line-height: 1.2 }
+.screens img { box-sizing: border-box; width: 100%; aspect-ratio: 2 / 1; border: 2px solid var(--yellow); image-rendering: pixelated }
+.screens figcaption { margin-top: 3px }
+.screens b { font-weight: 700; color: var(--yellow) }
+
+/* The ribbon: cloth with the checkered flag, a headline, a yellow band with the features. The words lean, the ribbon does not. */
+.ribbon { position: relative; z-index: 1; height: 84px; margin: 4px -36px; transform: rotate(-1.2deg); font-family: var(--loud); font-weight: 900; line-height: 1; text-transform: uppercase; white-space: nowrap }
+.ribbon p { display: flex; justify-content: center; transform: skewX(-28deg) }
+.cloth { position: absolute; left: -14px; right: -14px; height: 84px; background-color: var(--cream); box-shadow: 0 5px 13px rgba(0, 0, 0, 0.6) }
+.cloth img { position: absolute; top: 3px; width: 796px; height: 52px }
+.cloth::after { content: ""; position: absolute; left: 0; right: 0; top: 58px; height: 23px; background-color: var(--yellow) }
+.headline { position: absolute; left: 8px; top: 0; width: 768px; height: 56px; overflow: visible; transform: skewX(-28deg); text-anchor: middle }
+#headline { font-size: 35px; letter-spacing: 0.4px; fill: var(--letters, #ffffff) }
+#headline .big { font-size: 56px; letter-spacing: 0.6px; fill: var(--letters, url(#gold)) }
+.headline .shadow { --letters: #051235 }
+.ribbon .features { position: absolute; left: 0; right: 0; top: 58px; height: 23px; align-items: center; gap: 19px; font-size: 19.5px; letter-spacing: 1px; color: #2a0a10 }
+.ribbon i { width: 18px; height: 18px; margin: 0 -0.15px; background-color: #b3160a; clip-path: polygon(9px 0.8px, 10.84px 6.47px, 16.8px 6.47px, 11.98px 9.97px, 13.82px 15.63px, 9px 12.13px, 4.18px 15.63px, 6.02px 9.97px, 1.2px 6.47px, 7.16px 6.47px) }   /* a star */
+
+.pests { padding: 6px 14px 7px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 12px; background-color: var(--paper); color: #2a1410; text-align: center }
+.pests h2 { grid-column: 1 / -1; font-weight: 900; font-size: 29px; line-height: 1; color: var(--blood) }
+.pest { font-weight: 600; font-size: 14.5px; line-height: 1.22 }
+.pest img { width: 100%; height: 94px; object-fit: contain }
+.pest h3 { position: relative; z-index: 1; margin-top: 3px; font-weight: 800; font-size: 24px; line-height: 1 }
+.pest .shots { font-weight: 700; color: var(--blood) }
+.boss { width: calc(100% + 16px); height: 35.4px; margin: 0 -8px; overflow: visible; transform: scale(1, 0.94); font-family: var(--loud); font-weight: 900; font-size: 47px; text-anchor: middle; text-transform: uppercase }
+#boss { fill: var(--letters, url(#fire)) }
+.boss .edge { --letters: #1a0406 }
+.boss .glow { --letters: #ff3c04; filter: drop-shadow(0 0 1px #ff3c04) drop-shadow(0 0 3.5px #ff3c04) drop-shadow(0 0 6px #ff7a12) }
+
+.facts { display: flex; justify-content: space-between; gap: 14px }
+.keys { display: grid; grid-template-columns: auto auto; gap: 5px 22px; align-content: start; font-weight: 600; font-size: 16px; line-height: 27px; white-space: nowrap }
+.keys p { display: flex; align-items: center; gap: 7px }
+kbd { padding: 0 9px; border-bottom: 4px solid #a49a83; border-radius: 4px; background-color: #f2ecdc; color: #1c1614; font-family: var(--loud); font-weight: 800; font-size: 17px; line-height: 22px }
+kbd.wide { padding: 0 20px }
+kbd.slim { padding: 0 8px }
+.requirements { width: 230px; font-weight: 500; font-size: 15px; line-height: 1.27; white-space: nowrap }
+#back .requirements h2 { font-weight: 800; font-size: 22px; line-height: 1.05; color: var(--yellow) }
+.requirements b { font-weight: 700; color: #7be9ff }
+.barcode { align-self: start; box-sizing: border-box; width: 158px; padding: 8px 12px 3px; background-color: #ffffff; color: #111111; text-align: center }
+.barcode img { width: 134px; height: 54px }
+.barcode p { font-family: var(--loud); font-weight: 700; font-size: 16px; line-height: 20px; letter-spacing: 4px }
+
+#back footer { padding: 9px 36px 0; font-family: var(--loud) }
+.mercy { font-weight: 900; font-size: 32px; letter-spacing: 1.2px }
+#back footer img { width: 89.1px; height: 43px; margin-bottom: 3px }

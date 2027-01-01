@@ -24,11 +24,15 @@ function png(width, height, pixel) {                 // pixel(x, y) gives 0xBBGG
   return Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const [program, picture, seconds = 5] = process.argv.slice(2);
-if (!picture) { console.error('usage: shot.js program.com|- picture.png [seconds]'); process.exit(2); }
-const m = start();
-if (program !== '-') m.program(path.basename(program).toUpperCase(), fs.readFileSync(program));
-m.run(+seconds);
-const { fb, FW } = m.nova, { x, w, h } = m.nova.view();
-fs.writeFileSync(picture, png(w, h, (px, py) => fb[py * FW + x + px]));
-console.log(`${picture}: ${w} x ${h}, mode ${m.nova.mode.n}`);
+module.exports = png;
+
+if (require.main === module) {
+  const [program, picture, seconds = 5] = process.argv.slice(2);
+  if (!picture) { console.error('usage: shot.js program.com|- picture.png [seconds]'); process.exit(2); }
+  const m = start();
+  if (program !== '-') m.program(path.basename(program).toUpperCase(), fs.readFileSync(program));
+  m.run(+seconds);
+  const { fb, FW } = m.nova, { x, w, h } = m.nova.view();
+  fs.writeFileSync(picture, png(w, h, (px, py) => fb[py * FW + x + px]));
+  console.log(`${picture}: ${w} x ${h}, mode ${m.nova.mode.n}`);
+}

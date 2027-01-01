@@ -21,9 +21,9 @@ The Novasaur is a full‑featured personal computer built from fewer than three 
 This repository contains the firmware, build tools and hardware designs for the Novasaur retro‑computer. At the root you'll find directories for build scripts, hardware CAD, documentation, fonts, libraries, sources and tests:
 
 ```
-LICENSE     build/     cad/      docs/      emulator/
-README.md   burn_rom   fonts/    lib/       make_rom
-src/        test/
+LICENSE     assets/    build/     cad/      docs/
+README.md   burn_rom   emulator/  fonts/    lib/
+make_rom    src/       test/
 ```
 
 ### Key Directories
@@ -32,6 +32,7 @@ src/        test/
 - **emulator/** – The whole machine in a web page, running the ROM from `make_rom`. The same code tests the firmware without a board, and GitHub does that for every pull request. See [its README](emulator/README.md).
 - **src/** – The firmware itself. Subdirectories hold BASIC programs, demos, extended opcodes, hardware drivers and the operating system. The games in `src/games` have a README each: [Pest Ctrl](src/games/pestctrl/README.md) and [Grazer](src/games/grazer/README.md).
 - **docs/** – Architecture and timing diagrams (open with Draw.io) and the reference of the [extended opcodes](docs/extended-opcodes.md): multiplication, block copies, sprites, samples, and the space for your own, where a 3D library sits.
+- **assets/** – Pictures, pages and print files for website, presentations, guides and games, with their sources. See [its README](assets/README.md).
 - **fonts/** – Text versions of the PC fonts used by the video subsystem.
 - **cad/** – Hardware design files including CUPL logic equations and KiCad schematics.
 - **test/** – Ruby scripts for experimenting with the CPU and video/audio timing.
@@ -54,5 +55,7 @@ Running `make_rom` invokes the assembler scripts on the firmware directories, co
 
 [![License](https://img.shields.io/badge/license-GPLv3-brightgreen.svg)](https://www.gnu.org/licenses/gpl-3.0.en.html)
 - Copyright 2024 © Solid State Machines LLC.
+
+The pictures in `assets` are [not under this license](assets/README.md#license).
 
 The font files (TTF and FON remakes and enhancements) come from [_The Ultimate Oldschool PC Font Pack_](http://int10h.org/oldschool-pc-fonts/), copyright 2016 VileR, and licensed under a [Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0/).
