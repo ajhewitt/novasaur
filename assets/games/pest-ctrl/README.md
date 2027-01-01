@@ -14,19 +14,9 @@ A box for [Pest Ctrl](../../../src/games/pestctrl/README.md) in the style of 199
 node assets/games/pest-ctrl/build.js        # writes to build/output/pest-ctrl
 ```
 
-| File | |
-|---|---|
-| `front.png`, `spine.png`, `back.png` | The panels, 300 dpi |
-| `flat.jpg`, `flat.pdf` | All three side by side. The PDF has the real size, 17.5 × 9.5 inches |
-| `print.pdf` | The same on a sheet of 18.5 × 10.5 inches, with 1/8 inch of bleed and crop marks for the edges and the two folds |
-
-Both PDFs are made for printing. Words, ribbon, stripes, labels and barcode are vectors and stay sharp at every size. The painting, the lettering and the pests are pictures. They come from `images`, with 250 dpi or more, and [can be made twice as fine](#make-new-pictures). Soft shadows and glows are pictures, too.
+These are the three panels, and PDFs for printing. [`common`](../../common/README.md#boxes) has the list, and what it needs. Words, ribbon, stripes, labels and barcode are vectors and stay sharp at every size. The painting, the lettering and the pests are pictures. They come from `images`, with 250 dpi or more, and [can be made twice as fine](#make-new-pictures).
 
 `box-flat.jpg` and `box-on-table.jpg` in this folder are for uploading, for example to Hackaday.
-
-`build.js` needs Node 18 or later and Chrome or Chromium (on Fedora: `sudo dnf install chromium`), and nothing else.
-
-The print sheet wraps around three sides of a box. For a complete carton with flaps, ask the printer for a template and put the three panels into it.
 
 ## Use its parts for something else
 
@@ -36,7 +26,6 @@ The print sheet wraps around three sides of a box. For a complete carton with fl
 | `biter.png`, `spitter.png`, `floater.png`, `queen.png` | The pests, on a transparent background |
 | `cover.jpg` | The painting without any words, 2475 × 2730 pixels |
 | `screen-….png` | The title and the five floors, every pixel of the game 6 × 6 pixels large. Each floor shows the best gun he can have when he gets there. They come from `screens.js` |
-| `solid-state-machines.png` | The logo of the company for a dark background |
 | `ribbon.svg`, `stripes.svg`, `barcode.svg` | The checkered flag, the hazard stripes, and PEST CTRL in Code 39 |
 
 | Color | |
@@ -60,16 +49,9 @@ node assets/games/pest-ctrl/screens.js store 12    # 12 pictures of one floor in
 
 It needs the ROM from `make_rom`. For other programs, `emulator/shot.js` saves the screen.
 
-The cover, the lettering, the portraits and the table are 3D scenes. There are no Blender files: the scripts in `scene` build every shape and every material, and Blender renders them as a Python module. So a new view takes a few lines. [`banner.py`](scene/banner.py) is an example: the queen and two biters for the top of a page or a slide.
+The cover, the lettering, the portraits and the table are 3D scenes in Python. [`common`](../../common/README.md#scenes) says what has to be installed for them. A new view takes a few lines, [`banner.py`](scene/banner.py) is an example: the queen and two biters for the top of a page or a slide.
 
-Blender as a module wants a certain version of Python. On Fedora:
-
-```
-sudo dnf install python3.13 gcc
-python3.13 -m venv ~/scene && source ~/scene/bin/activate
-pip install -r assets/games/pest-ctrl/scene/requirements.txt
-cd assets/games/pest-ctrl/scene
-```
+They run in `assets/games/pest-ctrl/scene`:
 
 | Command | Writes | On two cores |
 |---|---|---|
@@ -91,7 +73,7 @@ python3 cover.py 3960 12 && python3 paint.py 4950 5460       # an hour
 
 | File | |
 |---|---|
-| `kit.py` | Shapes, materials, lamps, camera |
+| `kit.py` | Where the folders are. The modelling kit itself is in `common` |
 | `materials.py` | Shells, eyes, wings, metal, wax |
 | `beetles.py`, `queen.py`, `insects.py` | The pests, and the parts that all of them share |
 | `exterminator.py` | The man with the plasma gun. Every joint can be placed |

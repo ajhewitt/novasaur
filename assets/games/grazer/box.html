@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- The box of Grazer, flat: back, spine and front side by side. Open it in a browser to see it.
+     box.css has the sizes and colors, build.js makes the pictures and the print sheet. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grazer, the box</title>
+<link rel="stylesheet" href="box.css">
+</head>
+<body>
+<main class="box">
+
+
+<section id="back" class="panel">
+  <div class="bands"><i></i><i></i><i></i></div>
+
+  <header>
+    <img src="images/grazer.png" alt="A small green dinosaur with red spikes and a yellow belly, on the run">
+    <h1>Lunchtime in the maze</h1>
+    <p>Grazer is small, green and always hungry. The maze is full of golden seeds, and he would like every one of them. The four beetles who live there see that differently.</p>
+    <p>A hot chili scares them, and for a few seconds it’s his turn to chase. But they always come back, and they get faster from level to level.</p>
+  </header>
+
+  <div class="screens">
+    <figure><img src="images/screen-seeds.png" alt="The maze with three beetles close to the dinosaur"><figcaption>Every seed counts.</figcaption></figure>
+    <figure><img src="images/screen-chili.png" alt="He has eaten a chili: all beetles are white and run away"><figcaption>A chili! Now they run.</figcaption></figure>
+    <figure><img src="images/screen-egg.png" alt="An egg lies in the middle of the maze, he is almost there"><figcaption>An egg! Be quick.</figcaption></figure>
+  </div>
+
+  <div class="beetles">
+    <h2>Meet the beetles</h2>
+    <div class="hunter"><img src="images/hunter.png" alt="A red beetle"><h3>Hunter</h3><p>Comes straight for you. No detours.</p></div>
+    <div class="sneak"><img src="images/sneak.png" alt="A magenta beetle"><h3>Sneak</h3><p>Aims four steps ahead of you.</p></div>
+    <div class="patrol"><img src="images/patrol.png" alt="A yellow beetle"><h3>Patrol</h3><p>Walks his rounds. Keep your distance.</p></div>
+    <div class="rover"><img src="images/rover.png" alt="A blue beetle that walks away"><h3>Rover</h3><p>Often forgets what he wanted.</p></div>
+  </div>
+
+  <div class="facts">
+    <div class="food">
+      <h2>Good things to eat</h2>
+      <p><img src="images/seed.png" alt=""><b>Seed</b>10 points</p>
+      <p><img src="images/chili.png" alt=""><b>Chili</b>50 points</p>
+      <p><img src="images/egg.png" alt=""><b>Egg</b>500 points</p>
+    </div>
+    <div class="needs">
+      <p>For one hungry player. Arrow keys or W&thinsp;A&thinsp;S&thinsp;D to run, P for a rest.</p>
+      <p>Needs a Novasaur with CP/M 2.2, a keyboard and a color monitor: 320&nbsp;×&nbsp;240 dots in 8&nbsp;brilliant colors!</p>
+    </div>
+    <div class="last">
+      <div class="barcode"><img src="images/barcode.svg" alt="Barcode that reads GRAZER"><p>GRAZER</p></div>
+      <img class="maker" src="../../common/solid-state-machines-on-light.png" alt="Solid State Machines">
+    </div>
+  </div>
+</section>
+
+
+<section id="spine" class="panel">
+  <div class="bands"><i></i><i></i><i></i></div>
+  <h1><img src="images/logo-tall.png" alt="Grazer"></h1>
+  <img class="rover" src="images/rover.png" alt="">
+  <footer>Novasaur<br>CP/M</footer>
+</section>
+
+
+<section id="front" class="panel">
+  <div class="bands"><i></i><i></i><i></i></div>
+  <div class="cover"><img src="images/cover.jpg" alt="A green dinosaur with red spikes runs through a maze with checkered orange walls to a red chili, with a red, a magenta, a yellow and a blue beetle in the corridors around him"></div>
+  <h1><img src="images/logo-wide.png" alt="Grazer"></h1>
+  <p class="motto">Eat every seed.<br>Mind the beetles.</p>
+  <p class="machine">For the Novasaur with CP/M</p>
+  <img class="chip" src="images/built-for-8080.svg" alt="Built for 8080 Emulation">
+</section>
+
+
+</main>
+</body>
+</html>

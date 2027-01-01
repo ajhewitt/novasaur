@@ -4,3 +4,5 @@ numpy
 opencv-python-headless
 OpenEXR
 Pillow
+scikit-image
+scipy

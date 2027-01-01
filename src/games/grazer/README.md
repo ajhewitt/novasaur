@@ -4,6 +4,8 @@ A maze chase. You are a small green dinosaur. Eat every seed and keep away from 
 
 ![Grazer](grazer.png)
 
+It comes in [a box](../../../assets/games/grazer/README.md).
+
 `lib/grazer.com` runs from CP/M: `A>GRAZER`. Space starts, arrows or WASD move, P pauses, Ctrl-Alt-Del leaves. It needs none of the new instructions and runs on any ROM since January 2024, because it draws its letters with GLYPH at DD50.
 
 ## How it works
