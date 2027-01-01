@@ -26,7 +26,7 @@ img, svg { display: block }
 
 /* the strip at the bottom with the hazard stripes, on all three panels */
 .panel > footer { position: absolute; left: 0; right: 0; top: 850px; box-sizing: border-box; height: 62px; padding: 9px 28px 0; display: flex; align-items: center; justify-content: space-between; background-color: var(--night); text-transform: uppercase; white-space: nowrap }
-.panel > footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background-image: repeating-linear-gradient(-45deg, #f7b90f 0 13px, #140a08 13px 26px) }
+.panel > footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: url(images/stripes.svg) right no-repeat }
 .floor { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 32px; letter-spacing: 1.2px; text-transform: uppercase }
 .button { box-sizing: border-box; width: 38px; height: 38px; border: 3px solid #b9bcc4; border-radius: 50%; background: #ff8a12 radial-gradient(circle, #fff3b0 0%, #ffb52b 45%, #f0560a 100%); box-shadow: 0 0 16px #ff7a10; color: #4a0c02; font-weight: 900; font-size: 30px; line-height: 32px; letter-spacing: normal; text-align: center }
 .genre { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-bottom: 2px; font-weight: 700; font-size: 15.5px; line-height: 1; letter-spacing: 1.1px }
@@ -84,12 +84,12 @@ img, svg { display: block }
 .cloth { position: absolute; left: -14px; right: -14px; height: 84px; background-color: var(--cream); box-shadow: 0 5px 13px rgba(0, 0, 0, 0.6) }
 .cloth img { position: absolute; top: 3px; width: 796px; height: 52px }
 .cloth::after { content: ""; position: absolute; left: 0; right: 0; top: 58px; height: 23px; background-color: var(--yellow) }
-.ribbon .headline { position: absolute; left: 8px; right: -8px; top: 0; align-items: baseline; gap: 15px; font-size: 35px; letter-spacing: 0.4px; color: #ffffff }
-.ribbon .headline strong { padding: 0 6px 0 2px; margin: 0 -6px 0 -2px; font-weight: 900; font-size: 56px; letter-spacing: 0.6px; background-image: linear-gradient(#ffffff 28%, #ffe27a 50%, #ff9a1f 78%); background-clip: text; color: transparent }
-.ribbon .shadow { left: 10.4px; right: -10.4px; top: 2.4px; color: #051235 }
-.ribbon .shadow strong { background: none; color: inherit }
+.headline { position: absolute; left: 8px; top: 0; width: 768px; height: 56px; overflow: visible; transform: skewX(-28deg); text-anchor: middle }
+#headline { font-size: 35px; letter-spacing: 0.4px; fill: var(--letters, #ffffff) }
+#headline .big { font-size: 56px; letter-spacing: 0.6px; fill: var(--letters, url(#gold)) }
+.headline .shadow { --letters: #051235 }
 .ribbon .features { position: absolute; left: 0; right: 0; top: 58px; height: 23px; align-items: center; gap: 19px; font-size: 19.5px; letter-spacing: 1px; color: #2a0a10 }
-.ribbon i { font-style: normal; font-size: 16px; color: #b3160a }
+.ribbon i { width: 18px; height: 18px; margin: 0 -0.15px; background-color: #b3160a; clip-path: polygon(9px 0.8px, 10.84px 6.47px, 16.8px 6.47px, 11.98px 9.97px, 13.82px 15.63px, 9px 12.13px, 4.18px 15.63px, 6.02px 9.97px, 1.2px 6.47px, 7.16px 6.47px) }   /* a star */
 
 .pests { padding: 6px 14px 7px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 12px; background-color: var(--paper); color: #2a1410; text-align: center }
 .pests h2 { grid-column: 1 / -1; font-weight: 900; font-size: 29px; line-height: 1; color: var(--blood) }
@@ -97,8 +97,10 @@ img, svg { display: block }
 .pest img { width: 100%; height: 94px; object-fit: contain }
 .pest h3 { position: relative; z-index: 1; margin-top: 3px; font-weight: 800; font-size: 24px; line-height: 1 }
 .pest .shots { font-weight: 700; color: var(--blood) }
-.boss { height: 35.4px; margin: 0 -8px; display: flex; align-items: center; justify-content: center }
-.boss span { padding: 0 3px; font-family: var(--loud); font-weight: 900; font-size: 47px; line-height: 1; text-transform: uppercase; white-space: nowrap; transform: scale(1, 0.94); background-image: linear-gradient(#fff3a6 8%, #ffc21a 34%, #f4690c 62%, #a30d05 92%); background-clip: text; color: transparent; filter: drop-shadow(0.9px 0 0 #1a0406) drop-shadow(-0.9px 0 0 #1a0406) drop-shadow(0 0.9px 0 #1a0406) drop-shadow(0 -0.9px 0 #1a0406) drop-shadow(0 1.5px 0 #1a0406) drop-shadow(0 0 3.5px #ff3c04) drop-shadow(0 0 6px #ff7a12) }
+.boss { width: calc(100% + 16px); height: 35.4px; margin: 0 -8px; overflow: visible; transform: scale(1, 0.94); font-family: var(--loud); font-weight: 900; font-size: 47px; text-anchor: middle; text-transform: uppercase }
+#boss { fill: var(--letters, url(#fire)) }
+.boss .edge { --letters: #1a0406 }
+.boss .glow { --letters: #ff3c04; filter: drop-shadow(0 0 1px #ff3c04) drop-shadow(0 0 3.5px #ff3c04) drop-shadow(0 0 6px #ff7a12) }
 
 .facts { display: flex; justify-content: space-between; gap: 14px }
 .keys { display: grid; grid-template-columns: auto auto; gap: 5px 22px; align-content: start; font-weight: 600; font-size: 16px; line-height: 27px; white-space: nowrap }

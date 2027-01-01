@@ -17,12 +17,14 @@ node assets/games/pest-ctrl/build.js        # writes to build/output/pest-ctrl
 | File | |
 |---|---|
 | `front.png`, `spine.png`, `back.png` | The panels, 300 dpi |
-| `flat.jpg` | All three side by side |
-| `print.pdf` | The sheet for the printer: 18.5 × 10.5 inches, 600 dpi, with 1/8 inch of bleed and crop marks for the edges and the two folds |
+| `flat.jpg`, `flat.pdf` | All three side by side. The PDF has the real size, 17.5 × 9.5 inches |
+| `print.pdf` | The same on a sheet of 18.5 × 10.5 inches, with 1/8 inch of bleed and crop marks for the edges and the two folds |
+
+Both PDFs are made for printing. Words, ribbon, stripes, labels and barcode are vectors and stay sharp at every size. The painting, the lettering and the pests are pictures. They come from `images`, with 250 dpi or more. Soft shadows and glows are pictures, too.
 
 It needs Node 18 or later and Chrome or Chromium (on Fedora: `sudo dnf install chromium`), and nothing else.
 
-The sheet wraps around three sides of a box. For a complete carton with flaps, ask the printer for a template and put the three panels into it.
+The print sheet wraps around three sides of a box. For a complete carton with flaps, ask the printer for a template and put the three panels into it.
 
 ## Use its parts for something else
 
@@ -33,7 +35,7 @@ The sheet wraps around three sides of a box. For a complete carton with flaps, a
 | `cover.jpg` | The painting without any words, 2475 × 2730 pixels |
 | `screen-….png` | The title and the five floors, every pixel of the game 6 × 6 pixels large. For other programs, `emulator/shot.js` saves the screen |
 | `solid-state-machines.png` | The logo of the company for a dark background |
-| `ribbon.svg`, `barcode.svg` | The checkered flag, and PEST CTRL in Code 39 |
+| `ribbon.svg`, `stripes.svg`, `barcode.svg` | The checkered flag, the hazard stripes, and PEST CTRL in Code 39 |
 
 | Color | |
 |---|---|

@@ -4,8 +4,11 @@
 //   node build.js [folder]           writes to build/output/pest-ctrl if there is no folder
 //
 //   front.png, spine.png, back.png   the panels, 300 dpi
-//   flat.jpg                         all three side by side, 3000 pixels wide
-//   print.pdf                        the sheet for the printer, 600 dpi, with bleed and crop marks
+//   flat.jpg, flat.pdf               all three side by side, as a picture and in real size for printing
+//   print.pdf                        the same with bleed and crop marks
+//
+// Words and shapes are vectors in the PDFs, so they are sharp at every size. The painting, the lettering, the portraits
+// and the screenshots are pictures there, too, just as they are in the folder images. So are soft shadows.
 //
 // It needs Node 18 or later, and Chrome or Chromium. CHROME=/path/to/it if it is in an unusual place.
 'use strict';
@@ -64,6 +67,11 @@ class Chrome {
     await this.send('Emulation.setDeviceMetricsOverride', { width: Math.ceil(x + width), height: Math.ceil(y + height), deviceScaleFactor: scale, mobile: false });
     return Buffer.from((await this.send('Page.captureScreenshot', { format, quality, clip: { x, y, width, height, scale: 1 } })).data, 'base64');
   }
+  async pdf(width, height) {
+    await this.send('Emulation.clearDeviceMetricsOverride');
+    const inches = { paperWidth: width / PX, paperHeight: height / PX, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0 };
+    return Buffer.from((await this.send('Page.printToPDF', { ...inches, printBackground: true, generateTaggedPDF: false })).data, 'base64');
+  }
   async close() {
     this.session = undefined; this.send('Browser.close').catch(() => {});
     await this.gone; fs.rmSync(this.home, { recursive: true, force: true, maxRetries: 5 });
@@ -91,12 +99,14 @@ function sheet(margin, bleed) {
     return parent.appendChild(d);
   };
   const paper = place(document.body, 0, 0, w + 2 * margin, h + 2 * margin, 'background: #fff');
+  paper.id = 'paper';
   for (const edge of ['top', 'bottom', '']) {
     const height = edge ? bleed : h, y = { top: -bleed, bottom: h, '': 0 }[edge];
     const row = place(paper, margin - bleed, margin + y, w + 2 * bleed, height, 'overflow: hidden');
     for (const side of [-1, 1, 0]) {
       const part = edge || side ? box.cloneNode(true) : box;
       if (side < 0) part.querySelector('.ribbon').style.visibility = 'hidden';
+      if (part !== box) part.classList.add('copy');
       place(row, bleed + side * w, edge === 'bottom' ? bleed - h : 0, w, h,
         `transform-origin: center ${edge || 'top'}; transform: scale(${side ? -1 : 1}, ${edge ? 1000 : 1})`).append(part);
     }
@@ -105,31 +115,32 @@ function sheet(margin, bleed) {
   const mark = (...at) => place(paper, ...at, 'background: #000');
   for (const x of [...folds, w]) { mark(margin + x - 0.4, 4, 0.8, 26); mark(margin + x - 0.4, margin + h + 18, 0.8, 26); }
   for (const y of [0, h]) { mark(4, margin + y - 0.4, 26, 0.8); mark(margin + w + 18, margin + y - 0.4, 26, 0.8); }
-  return [paper.offsetWidth, paper.offsetHeight];
+  const a = margin - bleed;
+  return { size: [w + 2 * margin, h + 2 * margin], edges: [[a, a, w + 2 * bleed, bleed], [a, margin + h, w + 2 * bleed, bleed], [a, margin, bleed, h], [margin + w, margin, bleed, h]] };
 }
 
+// Runs in the page: pictures of the edges instead of the copies that made them. They get cut off, and a PDF with nine
+// boxes in it would be slow.
+function frame(pictures) {
+  for (const copy of document.querySelectorAll('.copy')) copy.remove();
+  return Promise.all(pictures.map(([x, y, w, h, png]) => {
+    const i = new Image(w, h);
+    i.style.cssText = `position: absolute; left: ${x}px; top: ${y}px`;
+    i.src = 'data:image/png;base64,' + png;
+    document.getElementById('paper').prepend(i);
+    return i.decode();
+  })).then(() => 0);
+}
 
-// A PDF with one picture that fills the page. Viewers and printers draw gradients, masks and shadows in different ways.
-// A picture looks the same everywhere.
-function pdf(title, jpeg, [width, height], dpi) {
-  const pt = v => +(v * 72 / PX).toFixed(3), inside = d => `[${[d, d, width - d, height - d].map(pt).join(' ')}]`;
-  const parts = [], at = []; let length = 0;
-  const put = (...a) => { for (const b of a) { parts.push(Buffer.from(b, 'latin1')); length += parts[parts.length - 1].length; } };
-  const object = (head, body) => {
-    at.push(length); put(`${at.length} 0 obj\n`);
-    if (body) put(`<< ${head} /Length ${body.length} >>\nstream\n`, body, '\nendstream\nendobj\n'); else put(`<< ${head} >>\nendobj\n`);
-  };
-  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
-  object('/Type /Catalog /Pages 2 0 R');
-  object('/Type /Pages /Kids [3 0 R] /Count 1');
-  object(`/Type /Page /Parent 2 0 R /MediaBox ${inside(0)} /BleedBox ${inside(MARGIN - BLEED)} /TrimBox ${inside(MARGIN)} /Resources << /XObject << /P 4 0 R >> >> /Contents 5 0 R`);
-  object(`/Type /XObject /Subtype /Image /Width ${width / PX * dpi} /Height ${height / PX * dpi} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, jpeg);
-  object('', `${pt(width)} 0 0 ${pt(height)} 0 0 cm /P Do`);
-  object(`/Title (${title})`);
-  const table = length;
-  put(`xref\n0 ${at.length + 1}\n0000000000 65535 f \n`, ...at.map(a => String(a).padStart(10, '0') + ' 00000 n \n'));
-  put(`trailer\n<< /Size ${at.length + 1} /Root 1 0 R /Info ${at.length} 0 R >>\nstartxref\n${table}\n%%EOF\n`);
-  return Buffer.concat(parts);
+// Says in a PDF where the sheet is cut (TrimBox) and how far the colors go beyond that (BleedBox). A PDF can be
+// continued at its end: with a new version of the page, and a table that says where it is.
+function cut(pdf, [width, height]) {
+  const text = pdf.toString('latin1'), [, n, page] = text.match(/(\d+) 0 obj\n(<<\/Type \/Page\n[^]*?)>>\nendobj/);
+  const inside = d => `[${[d, d, width - d, height - d].map(v => v * 72 / PX).join(' ')}]`;
+  const more = `${n} 0 obj\n${page}\n/TrimBox ${inside(MARGIN)}\n/BleedBox ${inside(MARGIN - BLEED)}>>\nendobj\n`;
+  const [, trailer, table] = text.match(/trailer\n<<([^]*?)>>\nstartxref\n(\d+)\n%%EOF\s*$/);
+  const at = String(pdf.length).padStart(10, '0');
+  return Buffer.concat([pdf, Buffer.from(`${more}xref\n${n} 1\n${at} 00000 n \ntrailer\n<<${trailer}\n/Prev ${table}>>\nstartxref\n${pdf.length + more.length}\n%%EOF\n`, 'latin1')]);
 }
 
 
@@ -144,8 +155,11 @@ async function main() {
       save(name + '.png', await chrome.picture(x, y, w, h, 300 / PX, 'png'));
     }
     save('flat.jpg', await chrome.picture(0, 0, 1680, 912, 3000 / 1680, 'jpeg', 90));
-    const size = await chrome.run(sheet, MARGIN, BLEED);
-    save('print.pdf', pdf('Pest Ctrl, box', await chrome.picture(0, 0, ...size, 600 / PX, 'jpeg', 92), size, 600));
+    save('flat.pdf', await chrome.pdf(1680, 912));
+    const { size, edges } = await chrome.run(sheet, MARGIN, BLEED), pictures = [];
+    for (const e of edges) pictures.push([...e, (await chrome.picture(...e, 600 / PX, 'png')).toString('base64')]);
+    await chrome.run(frame, pictures);
+    save('print.pdf', cut(await chrome.pdf(...size), size));
   } finally { await chrome.close(); }
   console.log('in ' + path.relative(process.cwd(), out));
 }

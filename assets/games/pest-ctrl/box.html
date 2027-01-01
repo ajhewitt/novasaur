@@ -30,10 +30,12 @@
 
     <div class="ribbon">
       <div class="cloth"><img src="images/ribbon.svg" alt=""></div>
-      <!-- The headline is there twice: its shadow has to lie below all of its letters. Change both. -->
-      <p class="headline shadow" aria-hidden="true"><span>Built on custom</span><strong>3D accelerator</strong><span>technology!</span></p>
-      <p class="headline"><span>Built on custom</span><strong>3D accelerator</strong><span>technology!</span></p>
-      <p class="features"><span>Blazing blitter!</span><i>★</i><span>Sprite scaling!</span><i>★</i><span>Texture mapping!</span><i>★</i><span>PCM sound!</span></p>
+      <svg class="headline">
+        <linearGradient id="gold" gradientUnits="userSpaceOnUse" x2="0" y2="56"><stop offset="0.28" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffe27a"/><stop offset="0.78" stop-color="#ff9a1f"/></linearGradient>
+        <use class="shadow" href="#headline" x="3.06" y="2"/>
+        <text id="headline" x="50%" y="47">Built on custom<tspan class="big" dx="15">3D accelerator</tspan><tspan dx="15">technology!</tspan></text>
+      </svg>
+      <p class="features"><span>Blazing blitter!</span><i></i><span>Sprite scaling!</span><i></i><span>Texture mapping!</span><i></i><span>PCM sound!</span></p>
     </div>
 
     <div class="pests">
@@ -41,7 +43,15 @@
       <div class="pest"><img src="images/biter.png" alt="A green beetle with orange claws"><h3>Biter</h3><p>Runs at you. Bites.</p><p class="shots">Takes 2 shots</p></div>
       <div class="pest"><img src="images/spitter.png" alt="A violet beetle with a glowing green belly"><h3>Spitter</h3><p>Stands back. Spits venom.</p><p class="shots">Takes 3 shots</p></div>
       <div class="pest"><img src="images/floater.png" alt="A red beetle with one eye, horns and blue wings"><h3>Floater</h3><p>Hovers. Throws fireballs.</p><p class="shots">Takes 5 shots</p></div>
-      <div class="pest"><img src="images/queen.png" alt="The queen: red, crowned, with scythes and a belly full of eggs"><h3>The queen</h3><p class="boss"><span>Final Boss</span></p></div>
+      <div class="pest"><img src="images/queen.png" alt="The queen: red, crowned, with scythes and a belly full of eggs"><h3>The queen</h3>
+        <svg class="boss">
+          <linearGradient id="fire" gradientUnits="userSpaceOnUse" x2="0" y1="-5.8" y2="41.2"><stop offset="0.08" stop-color="#fff3a6"/><stop offset="0.34" stop-color="#ffc21a"/><stop offset="0.62" stop-color="#f4690c"/><stop offset="0.92" stop-color="#a30d05"/></linearGradient>
+          <use class="glow" href="#boss"/>
+          <use class="edge" href="#boss" x="-1" y="-1"/><use class="edge" href="#boss" y="-1"/>
+          <use class="edge" href="#boss" x="-1" y="1"/><use class="edge" href="#boss" y="1"/>
+          <text id="boss" x="50%" y="33.2">Final Boss</text>
+        </svg>
+      </div>
     </div>
 
     <div class="facts">
