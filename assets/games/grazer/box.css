@@ -1,0 +1,84 @@
+/* The box of Grazer. 96 px are one inch: back and front are 8 × 9.5 inches, the spine is 1.5 wide. */
+
+@font-face { font-family: Fredoka; font-weight: 500; src: url(fonts/fredoka-500.woff2) format("woff2") }
+@font-face { font-family: Fredoka; font-weight: 600; src: url(fonts/fredoka-600.woff2) format("woff2") }
+@font-face { font-family: Fredoka; font-weight: 700; src: url(fonts/fredoka-700.woff2) format("woff2") }
+
+:root {                   /* the four rings in the logo of Solid State Machines */
+  --olive: #77702b;
+  --mustard: #dca42a;
+  --rust: #bb6428;
+  --cream: #f6e2c0;
+  --brown: #53301c;       /* words */
+  --violet: #34195f;      /* the floor of the maze */
+}
+
+body { margin: 0 }
+h1, h2, h3, p, figure { margin: 0 }
+img, svg { display: block }
+
+.box { display: flex; width: 1680px; height: 912px; background: var(--olive) }
+.panel { position: relative; isolation: isolate; flex: none; box-sizing: border-box; width: 768px; height: 912px; overflow: hidden; background: var(--olive); color: var(--brown); font-family: Fredoka, "Arial Rounded MT Bold", sans-serif }
+.bands i { position: absolute; inset: 18px; border-radius: 62px; background: var(--mustard) }
+.bands i + i { inset: 35px; border-radius: 47px; background: var(--rust) }
+.bands i + i + i { inset: 52px; border-radius: 32px; background: var(--cream) }
+
+
+/* front */
+
+.cover { position: absolute; left: 66px; right: 66px; top: 66px; height: 652px; border-radius: 22px; overflow: hidden; background: #120b35 }
+.cover img { position: absolute; left: -8px; top: -14px; width: 652px }
+#front h1 { position: absolute; left: 7px; top: 8px }
+#front h1 img { width: 754px }
+.motto { position: absolute; left: 84px; top: 734px; font-weight: 700; font-size: 39px; line-height: 38px; letter-spacing: -0.2px; text-transform: uppercase }
+.machine { position: absolute; left: 85px; top: 817px; font-weight: 500; font-size: 17px; letter-spacing: 0.2px }
+#front .maker { position: absolute; right: 84px; top: 741px; width: 176px }
+
+
+/* spine */
+
+#spine { width: 144px }
+#spine .bands i { inset: 18px 10px; border-radius: 46px }
+#spine .bands i + i { inset: 30px 21px; border-radius: 36px }
+#spine .bands i + i + i { inset: 42px 32px; border-radius: 26px }
+#spine h1 { position: absolute; left: -10px; top: 20px }
+#spine h1 img { width: 164px }
+#spine .rover { position: absolute; left: 8px; top: 704px; width: 128px }
+#spine footer { position: absolute; left: 0; right: 0; top: 800px; font-weight: 600; font-size: 15px; line-height: 17px; text-align: center }
+
+
+/* back */
+
+#back { padding: 64px 76px 0 }
+#back > * { position: relative }
+#back .bands { position: static }
+#back h1, #back h2, #back h3 { font-weight: 700; line-height: 1 }
+
+#back header { height: 226px; padding-left: 242px; font-weight: 500; font-size: 16px; line-height: 1.34 }
+#back header img { position: absolute; left: -76px; top: -6px; width: 322px }
+#back header h1 { padding-top: 10px; font-size: 35.5px; letter-spacing: -0.4px; white-space: nowrap; color: #a8401a }
+#back header p { margin-top: 7px; text-wrap: pretty }
+
+.screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font-weight: 600; font-size: 14.5px; line-height: 1.2; text-align: center }
+.screens img { box-sizing: border-box; width: 100%; aspect-ratio: 4 / 3; border: 8px solid #000; border-radius: 14px; background: #000 }
+.screens figcaption { margin-top: 5px }
+
+.beetles { margin: 14px -10px 0; padding: 13px 10px 13px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 6px; border-radius: 22px; background: var(--violet); color: var(--cream); font-weight: 500; font-size: 14.5px; line-height: 1.2; text-align: center }
+#back .beetles h2 { grid-column: 1 / -1; font-size: 27px; color: #ffc93c }
+.beetles img { width: 100%; margin-top: -2px }
+#back .beetles h3 { font-size: 21px }
+.beetles p { margin: 3px 4px 0 }
+.hunter h3 { color: #ff6a55 } .sneak h3 { color: #ff7be6 } .patrol h3 { color: #ffc93c } .rover h3 { color: #93a5ff }
+
+.facts { margin-top: 15px; display: flex; gap: 20px; font-weight: 500; font-size: 14px; line-height: 1.27 }
+.food { display: grid; grid-template-columns: repeat(3, 66px); gap: 0 6px; text-align: center }
+.food h2 { grid-column: 1 / -1; font-size: 21px; color: #a8401a }
+.food img { width: 62px; margin: -2px auto -4px }
+.food b { display: block; font-weight: 600 }
+.needs { flex: 1 }
+.needs p + p { margin-top: 5px }
+.last { width: 142px }
+.last .maker { width: 116px; margin: 10px auto 0 }
+.barcode { box-sizing: border-box; padding: 8px 11px 3px; border-radius: 6px; background: #fff; color: #111; text-align: center }
+.barcode img { width: 120px; height: 46px }
+.barcode p { font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: 4px }

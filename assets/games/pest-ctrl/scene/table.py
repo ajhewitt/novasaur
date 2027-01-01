@@ -11,25 +11,9 @@ import bpy
 from mathutils import Vector
 import materials
 from beetles import biter
-from kit import M, OUT, Material, camera, light, link, mesh, render, reset
+from kit import M, OUT, Material, camera, light, mesh, render, reset
+from carton import HEIGHT, carton
 from logo import key, metal_and_plastic, word
-
-WIDTH, DEPTH, HEIGHT = 8 / 4, 1.5 / 4, 9.5 / 4
-
-
-def printed(name):
-    """cardboard with a bit of varnish, and the picture of a panel on it"""
-    m = Material(name)
-    t = m.node("TexImage")
-    t.image = bpy.data.images.load(str(OUT / (name + ".png")))
-    m.link(m.node("TexCoord").outputs["UV"], t.inputs[0])
-    m.surface(
-        Base_Color=t.outputs[0],
-        Roughness=0.42,
-        Coat_Weight=0.28,
-        Coat_Roughness=0.16,
-        Normal=m.bump(m.noise(m.coord(), 2.2, 4, 0.5), 0.05, 0.02),
-    )
 
 
 def wood():
@@ -44,36 +28,14 @@ def wood():
     )
 
 
-def carton():
-    """front and spine are printed, the rest is dark"""
-    w, d, h = WIDTH, DEPTH, HEIGHT
-    Material("card").surface(Base_Color=(0.03, 0.012, 0.02), Roughness=0.4)
-    o = link(bpy.data.objects.new("box", None))
-    for corners, mat in (
-        (((0, 0, 0), (w, 0, 0), (w, 0, h), (0, 0, h)), "front"),
-        (((0, d, 0), (0, 0, 0), (0, 0, h), (0, d, h)), "spine"),
-        (((0, 0, h), (w, 0, h), (w, d, h), (0, d, h)), "card"),
-        (((w, 0, 0), (w, d, 0), (w, d, h), (w, 0, h)), "card"),
-        (((w, d, 0), (0, d, 0), (0, d, h), (w, d, h)), "card"),
-    ):
-        side = mesh(mat, corners, [(0, 1, 2, 3)], M[mat], False)
-        uv = side.data.uv_layers.new(name="UVMap")
-        for i, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
-            uv.data[i].uv = c
-        side.parent = o
-    return o
-
-
 def build():
     s = reset((0.02, 0.014, 0.028))
     materials.build()
     metal_and_plastic()
-    printed("front")
-    printed("spine")
     wood()
     mesh("table", [(-30, -12, 0), (30, -12, 0), (30, 30, 0), (-30, 30, 0)], [(0, 1, 2, 3)], M["table"])
 
-    o = carton()
+    o = carton(OUT, (0.03, 0.012, 0.02))
     o.rotation_euler, o.location = (0, 0, math.radians(24)), (-0.98, -0.12, 0)
     bpy.context.view_layer.update()
     edge = o.matrix_world @ Vector((0.60, 0.17, HEIGHT))
