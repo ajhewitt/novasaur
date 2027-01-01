@@ -1,4 +1,5 @@
 # Delay of comms tx on fetch1
+INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
 PAGE DTSYNCF1_PG
 

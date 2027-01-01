@@ -1,4 +1,5 @@
 # Delay of comms tx on execute
+INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
 PAGE DTSYNCE_PG
 

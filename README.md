@@ -38,7 +38,7 @@ src/        test/
 
 ### Build & ROM Creation
 
-Running `make_rom` invokes the assembler scripts on the firmware directories, combines prebuilt binaries from `lib/`, generates ALU and font data, and finally uses `minipro` to program a physical SST39SF020A chip.
+Running `make_rom` invokes the assembler scripts on the firmware directories, combines prebuilt binaries from `lib/`, generates ALU and font data, and finally calls `burn_rom`, which erases the chip in the programmer, checks that it is blank, writes and verifies (with `minipro`). `make_rom -n` stops after the image.
 
 ### Learning Path
 
