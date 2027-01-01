@@ -2,6 +2,8 @@
 
 python3 logo.py            logo-wide.png: with the one who did it, for the front
 python3 logo.py tall       logo-tall.png: without him and turned to the side, for the spine
+
+With a 2 at the end they get twice as large, for a print that people look at from near.
 """
 
 import math
@@ -237,9 +239,10 @@ def build(beetle):
 
 def outlined(im, width, spread):
     """a dark line around it, and behind that a glow. Everything else is cut off"""
-    edge = 200
+    edge = 5 * spread
     im = cv2.copyMakeBorder(im, edge, edge, edge, edge, cv2.BORDER_CONSTANT).astype(np.float32) / 255
-    line = cv2.GaussianBlur(cv2.dilate(im[..., 3], cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * width + 1,) * 2)), (0, 0), 1.2)
+    shape = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * width + 1, 2 * width + 1))
+    line = cv2.GaussianBlur(cv2.dilate(im[..., 3], shape), (0, 0), 1.2)
     glow = cv2.GaussianBlur(line, (0, 0), spread) * 0.78
     color, alpha = np.zeros_like(im[..., :3]), np.zeros_like(line)
     for c, a in (((10, 70, 255), glow), ((8, 3, 10), line), (im[..., :3] * 255, im[..., 3])):  # blue, green, red
@@ -251,19 +254,19 @@ def outlined(im, width, spread):
     return out[y.min() : y.max() + 1, x.min() : x.max() + 1]
 
 
-def main(tall=False):
+def main(tall, size):
     OUT.mkdir(parents=True, exist_ok=True)
     build(not tall)
     transparent(bpy.context.scene)
-    w, h, line, glow = (1800, 690, 9, 30) if tall else (2400, 920, 11, 46)
+    w, h, line, glow = (size * v for v in ((1800, 690, 9, 30) if tall else (2400, 920, 11, 46)))
     render(OUT / "logo.png", w, h, 24)
     im = outlined(cv2.imread(str(OUT / "logo.png"), cv2.IMREAD_UNCHANGED), line, glow)
     if tall:
         cv2.imwrite(str(OUT / "logo-tall.png"), cv2.rotate(im, cv2.ROTATE_90_CLOCKWISE))
     else:
-        im = cv2.resize(im, (2100, im.shape[0] * 2100 // im.shape[1]), interpolation=cv2.INTER_AREA)
+        im = cv2.resize(im, (2100 * size, im.shape[0] * 2100 * size // im.shape[1]), interpolation=cv2.INTER_AREA)
         cv2.imwrite(str(OUT / "logo-wide.png"), im)
 
 
 if __name__ == "__main__":
-    main("tall" in sys.argv[1:])
+    main("tall" in sys.argv, 2 if sys.argv[-1] == "2" else 1)

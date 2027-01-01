@@ -20,9 +20,11 @@ node assets/games/pest-ctrl/build.js        # writes to build/output/pest-ctrl
 | `flat.jpg`, `flat.pdf` | All three side by side. The PDF has the real size, 17.5 × 9.5 inches |
 | `print.pdf` | The same on a sheet of 18.5 × 10.5 inches, with 1/8 inch of bleed and crop marks for the edges and the two folds |
 
-Both PDFs are made for printing. Words, ribbon, stripes, labels and barcode are vectors and stay sharp at every size. The painting, the lettering and the pests are pictures. They come from `images`, with 250 dpi or more. Soft shadows and glows are pictures, too.
+Both PDFs are made for printing. Words, ribbon, stripes, labels and barcode are vectors and stay sharp at every size. The painting, the lettering and the pests are pictures. They come from `images`, with 250 dpi or more, and [can be made twice as fine](#make-new-pictures). Soft shadows and glows are pictures, too.
 
-It needs Node 18 or later and Chrome or Chromium (on Fedora: `sudo dnf install chromium`), and nothing else.
+`box-flat.jpg` and `box-on-table.jpg` in this folder are for uploading, for example to Hackaday.
+
+`build.js` needs Node 18 or later and Chrome or Chromium (on Fedora: `sudo dnf install chromium`), and nothing else.
 
 The print sheet wraps around three sides of a box. For a complete carton with flaps, ask the printer for a template and put the three panels into it.
 
@@ -70,6 +72,13 @@ cd assets/games/pest-ctrl/scene
 | `python3 banner.py` | `banner.png` | 2 minutes |
 
 They write to `build/output/pest-ctrl`, too. A picture gets onto the box when you copy it to `images`.
+
+For a print that people look at from near, the painting and the lettering can be twice as fine. Those pictures are not in git, because they are 13 MB. Make them like this, copy them over the ones in `images`, and then run `build.js`:
+
+```
+python3 logo.py 2 && python3 logo.py tall 2                  # 7 minutes
+python3 cover.py 3960 12 && python3 paint.py 4950 5460       # an hour
+```
 
 | File | |
 |---|---|
