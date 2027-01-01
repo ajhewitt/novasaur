@@ -2344,10 +2344,10 @@ PAN5:   PUSH    B
         DCR     C
         JNZ     PAN5
         LXI     D, PPEP
-        LXI     H, 132<<8|138
+        LXI     H, 132<<8|139   ;ONE BYTE OF SPACE TO THE MAZE
         CALL    BLIT
         LXI     D, PEGG
-        LXI     H, 144<<8|138
+        LXI     H, 144<<8|139
         JMP     BLIT
 PAN6:   PUSH    H               ;SPRITE FACING LEFT
         LHLD    TABB+96+16
