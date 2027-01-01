@@ -26,13 +26,14 @@ img, svg { display: block }
 
 /* front */
 
-.cover { position: absolute; left: 66px; right: 66px; top: 66px; height: 652px; border-radius: 22px; overflow: hidden; background: #120b35 }
-.cover img { position: absolute; left: -8px; top: -14px; width: 652px }
+/* The window of the picture, 636 × 652. Its corner at the lower right is cut out for the chip, with 14 px around it. */
+.cover { position: absolute; left: 66px; top: 66px; width: 636px; height: 652px; clip-path: path("M22 0H614A22 22 0 0 1 636 22V568A22 22 0 0 1 614 590H472A26 26 0 0 0 446 616V630A22 22 0 0 1 424 652H22A22 22 0 0 1 0 630V22A22 22 0 0 1 22 0Z") }
+.cover img { position: absolute; left: -8px; top: -34px; width: 652px }
 #front h1 { position: absolute; left: 7px; top: 8px }
 #front h1 img { width: 754px }
 .motto { position: absolute; left: 84px; top: 734px; font-weight: 700; font-size: 39px; line-height: 38px; letter-spacing: -0.2px; text-transform: uppercase }
 .machine { position: absolute; left: 85px; top: 817px; font-weight: 500; font-size: 17px; letter-spacing: 0.2px }
-#front .maker { position: absolute; right: 84px; top: 741px; width: 176px }
+.chip { position: absolute; left: 526px; top: 670px; width: 176px }
 
 
 /* spine */

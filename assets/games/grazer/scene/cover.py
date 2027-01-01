@@ -41,7 +41,8 @@ def seeds():
     there = {tuple(np.round(np.array(a) + (np.array(b) - a) * t / 3, 3)) for a, b in maze.ways() for t in range(4)}
     eaten = lambda i, j: j == HERO[1] and i < HERO[0] + 0.45
     under = lambda i, j: any(abs(i - a) < 0.34 and abs(j - b) < 0.3 for _, a, b, *_ in BEETLES) or any(math.hypot(i - a, j - b) < 0.2 for a, b in (CHILI, EGG))
-    return [c for c in sorted(there) if c not in maze.NEST and not (c[1] == 2 and 2 < c[0] < 4) and not eaten(*c) and not under(*c)]
+    cut = lambda i, j: j == 5 and i < 4.5  # in front of the wall at the lower left, where the picture ends
+    return [c for c in sorted(there) if c not in maze.NEST and not (c[1] == 2 and 2 < c[0] < 4) and not eaten(*c) and not under(*c) and not cut(*c)]
 
 
 def build(fine=0.025):

@@ -27,6 +27,7 @@ These are the three panels, and PDFs for printing. [`common`](../../common/READM
 | `seed.png`, `chili.png`, `egg.png` | What he eats, on a transparent background |
 | `cover.jpg` | The chase without any words, 2040 × 2162 pixels |
 | `screen-….png` | Three moments of the game, every pixel 3 × 3 pixels large. They come from `screens.js` |
+| `built-for-8080.svg` | The chip on the front: Built for 8080 Emulation |
 | `barcode.svg` | GRAZER in Code 39 |
 
 | Color | |
