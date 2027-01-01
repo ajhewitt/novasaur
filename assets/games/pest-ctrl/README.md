@@ -44,3 +44,37 @@ The sheet wraps around three sides of a box. For a complete carton with flaps, a
 | `#f7b90f`, `#140a08` | Hazard stripes |
 
 Headlines are in Saira Extra Condensed, everything else is in Saira Condensed. Both are free ([license](fonts/OFL.txt)).
+
+## Make new pictures
+
+The cover, the lettering, the portraits and the table are 3D scenes. There are no Blender files: the scripts in `scene` build every shape and every material, and Blender renders them as a Python module. So a new view takes a few lines. [`banner.py`](scene/banner.py) is an example: the queen and two biters for the top of a page or a slide.
+
+Blender as a module wants a certain version of Python. On Fedora:
+
+```
+sudo dnf install python3.13 gcc
+python3.13 -m venv ~/scene && source ~/scene/bin/activate
+pip install -r assets/games/pest-ctrl/scene/requirements.txt
+cd assets/games/pest-ctrl/scene
+```
+
+| Command | Writes | On two cores |
+|---|---|---|
+| `python3 cover.py 500 8 && python3 paint.py 500 552` | A small `cover.jpg` to try something | Half a minute |
+| `python3 cover.py && python3 paint.py` | `cover.jpg` | 18 minutes |
+| `python3 logo.py`, `python3 logo.py tall` | `logo-wide.png`, `logo-tall.png` | 1 minute and half a minute |
+| `python3 portraits.py` | The four pests | 3 minutes |
+| `python3 table.py` | `table.jpg`. It needs `front.png` and `spine.png` from `build.js` | 5 minutes |
+| `python3 banner.py` | `banner.png` | 2 minutes |
+
+They write to `build/output/pest-ctrl`, too. A picture gets onto the box when you copy it to `images`.
+
+| File | |
+|---|---|
+| `kit.py` | Shapes, materials, lamps, camera |
+| `materials.py` | Shells, eyes, wings, metal, wax |
+| `beetles.py`, `queen.py`, `insects.py` | The pests, and the parts that all of them share |
+| `exterminator.py` | The man with the plasma gun. Every joint can be placed |
+| `hall.py`, `debris.py` | The nest and the elevator, and what flies through the air |
+| `cover.py` | Puts all of them on the cover and renders it |
+| `paint.py`, `effects.py`, `brush.c` | Haze, fire, plasma, brush strokes and sparks |

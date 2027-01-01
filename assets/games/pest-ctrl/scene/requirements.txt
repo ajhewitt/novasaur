@@ -1,0 +1,6 @@
+# Blender as a module: every version is made for one version of Python, this one for 3.13
+bpy==5.3.1
+numpy
+opencv-python-headless
+OpenEXR
+Pillow

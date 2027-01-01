@@ -20,6 +20,7 @@ The box shows how it is meant:
 - **The layout as a web page** (`box.html`, `box.css`). An inch is 96 pixels, so the same file works on a screen and in print. The words in it are text that can be changed, searched and translated.
 - **A script** that turns the page into pictures and a print sheet (`build.js`). They go to `build/output`, which git ignores. Only the few that a README shows are kept here.
 - **The parts**: pictures in `images`, with a transparent background where that makes sense, and typefaces in `fonts` with their license.
+- **The sources of the pictures**, if they are code. The cover, the logo and the portraits are 3D scenes in Python (`scene`).
 
 Print sheets, raw photos and other large files stay out. Git never forgets them, and everyone who clones the firmware would get them, too.
 
