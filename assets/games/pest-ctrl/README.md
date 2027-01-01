@@ -35,7 +35,7 @@ The print sheet wraps around three sides of a box. For a complete carton with fl
 | `logo-wide.png`, `logo-tall.png` | The lettering, on a transparent background |
 | `biter.png`, `spitter.png`, `floater.png`, `queen.png` | The pests, on a transparent background |
 | `cover.jpg` | The painting without any words, 2475 × 2730 pixels |
-| `screen-….png` | The title and the five floors, every pixel of the game 6 × 6 pixels large. For other programs, `emulator/shot.js` saves the screen |
+| `screen-….png` | The title and the five floors, every pixel of the game 6 × 6 pixels large. Each floor shows the best gun he can have when he gets there. They come from `screens.js` |
 | `solid-state-machines.png` | The logo of the company for a dark background |
 | `ribbon.svg`, `stripes.svg`, `barcode.svg` | The checkered flag, the hazard stripes, and PEST CTRL in Code 39 |
 
@@ -50,6 +50,15 @@ The print sheet wraps around three sides of a box. For a complete carton with fl
 Headlines are in Saira Extra Condensed, everything else is in Saira Condensed. Both are free ([license](fonts/OFL.txt)).
 
 ## Make new pictures
+
+The pictures of the game come out of the running game. `screens.js` puts him and a few beetles where they look good, and lets them fight. Places, guns and beetles are in a list at its top:
+
+```
+node assets/games/pest-ctrl/screens.js             # all six, in half a minute
+node assets/games/pest-ctrl/screens.js store 12    # 12 pictures of one floor in a row, to choose from
+```
+
+It needs the ROM from `make_rom`. For other programs, `emulator/shot.js` saves the screen.
 
 The cover, the lettering, the portraits and the table are 3D scenes. There are no Blender files: the scripts in `scene` build every shape and every material, and Blender renders them as a Python module. So a new view takes a few lines. [`banner.py`](scene/banner.py) is an example: the queen and two biters for the top of a page or a slide.
 
