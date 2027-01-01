@@ -295,6 +295,13 @@ for (const p of programs.filter(p => p.file !== 'XTEST.COM' && fs.existsSync(pat
   };
 }
 
+// The games bring their own tests: functions that get start()
+const GAMES = path.join(ROOT, 'src/games');
+for (const game of fs.readdirSync(GAMES)) {
+  const file = path.join(GAMES, game, 'test.js'); if (!fs.existsSync(file)) continue;
+  for (const [name, test] of Object.entries(require(file))) tests[name] = () => test(start);
+}
+
 function report({ done, refused, wrong }) {
   assert.ok(!wrong.length, `${wrong.length} wrong, for example ${wrong.slice(0, 3).join('; ')}`);
   return `${done} right` + (refused === undefined ? '' : `, ${refused} refused`);
