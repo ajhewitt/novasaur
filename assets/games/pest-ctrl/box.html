@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- The box of Pest Ctrl, flat: back, spine and front side by side. Open it in a browser to see it.
+     box.css has the sizes and colors, build.js makes the pictures and the print sheet. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pest Ctrl, the box</title>
+<link rel="stylesheet" href="box.css">
+</head>
+<body>
+<main class="box">
+
+
+<section id="back" class="panel">
+  <div class="content">
+
+    <header>
+      <h1>They said it was a few beetles.</h1>
+      <p>There are 120 of them, on five floors. They bite, they spit, they throw fire, and the big one wears a crown. You’re the exterminator, with two fists, a hard hat and an elevator that only goes up. Each floor hides the key to the next. Pick up a bug blaster and bigger guns on the way, then take out the queen.</p>
+    </header>
+
+    <div class="screens">
+      <figure><img src="images/screen-title.png" alt="Title screen: all four kinds of beetles above the words Pest Ctrl"><figcaption><b>Press Space.</b> Good luck.</figcaption></figure>
+      <figure><img src="images/screen-cellar.png" alt="Floor 1: two green beetles in a stone cellar, gun firing"><figcaption><b>1 Cellar.</b> Down here, they just bite.</figcaption></figure>
+      <figure><img src="images/screen-store.png" alt="Floor 2: a beetle and flying venom between wooden crates, a key in the background"><figcaption><b>2 Store.</b> Up here, they also spit.</figcaption></figure>
+      <figure><img src="images/screen-lab.png" alt="Floor 3: a flying beetle throws fire in a green laboratory, a plasma ball beside it"><figcaption><b>3 Lab.</b> Now some of them can fly.</figcaption></figure>
+      <figure><img src="images/screen-nest.png" alt="Floor 4: a plasma ball hits a flying beetle in a purple nest"><figcaption><b>4 Nest.</b> Bring the plasma gun.</figcaption></figure>
+      <figure><img src="images/screen-queen.png" alt="Floor 5: the queen of the beetles, a plasma ball on its way to her"><figcaption><b>5 The Hive.</b> She’s been expecting you.</figcaption></figure>
+    </div>
+
+    <div class="ribbon">
+      <div class="cloth"><img src="images/ribbon.svg" alt=""></div>
+      <!-- The headline is there twice: its shadow has to lie below all of its letters. Change both. -->
+      <p class="headline shadow" aria-hidden="true"><span>Built on custom</span><strong>3D accelerator</strong><span>technology!</span></p>
+      <p class="headline"><span>Built on custom</span><strong>3D accelerator</strong><span>technology!</span></p>
+      <p class="features"><span>Blazing blitter!</span><i>★</i><span>Sprite scaling!</span><i>★</i><span>Texture mapping!</span><i>★</i><span>PCM sound!</span></p>
+    </div>
+
+    <div class="pests">
+      <h2>Know your pests</h2>
+      <div class="pest"><img src="images/biter.png" alt="A green beetle with orange claws"><h3>Biter</h3><p>Runs at you. Bites.</p><p class="shots">Takes 2 shots</p></div>
+      <div class="pest"><img src="images/spitter.png" alt="A violet beetle with a glowing green belly"><h3>Spitter</h3><p>Stands back. Spits venom.</p><p class="shots">Takes 3 shots</p></div>
+      <div class="pest"><img src="images/floater.png" alt="A red beetle with one eye, horns and blue wings"><h3>Floater</h3><p>Hovers. Throws fireballs.</p><p class="shots">Takes 5 shots</p></div>
+      <div class="pest"><img src="images/queen.png" alt="The queen: red, crowned, with scythes and a belly full of eggs"><h3>The queen</h3><p class="boss"><span>Final Boss</span></p></div>
+    </div>
+
+    <div class="facts">
+      <div class="keys">
+        <p><kbd>CTRL</kbd>fire, punch</p>
+        <p><kbd class="wide">SPACE</kbd>doors, elevator</p>
+        <p><kbd>ARROWS</kbd>move</p>
+        <p><kbd>Q</kbd><kbd>E</kbd>sidestep</p>
+        <p><kbd class="slim">1</kbd><kbd class="slim">2</kbd><kbd class="slim">3</kbd>guns</p>
+        <p><kbd>M</kbd>music</p>
+      </div>
+      <div class="requirements">
+        <h2>System requirements</h2>
+        <p>Novasaur or 100% compatible, CP/M,<br><b>3D accelerator library in ROM</b>,<br>SVGA monitor, PS/2 keyboard,<br>speakers, 34 seconds to load</p>
+      </div>
+      <div class="barcode"><img src="images/barcode.svg" alt="Barcode that reads PEST CTRL"><p>PEST CTRL</p></div>
+    </div>
+
+  </div>
+  <footer>
+    <p class="mercy">No CPU. No ALU. No mercy.</p>
+    <img src="images/solid-state-machines.png" alt="Solid State Machines">
+    <p class="genre"><b>First-person shooter</b><span>160 × 80 pixels! 256 colors!</span></p>
+  </footer>
+</section>
+
+
+<section id="spine" class="panel">
+  <h1><img src="images/logo-tall.png" alt="Pest Ctrl"></h1>
+  <p class="floor"><span>The Menace on Floor</span><span class="button">5</span></p>
+  <footer>Novasaur<br>CP/M</footer>
+</section>
+
+
+<section id="front" class="panel">
+  <div class="cover"><img src="images/cover.jpg" alt="An exterminator in yellow overalls fires a plasma gun out of an elevator and holds a beetle's snapped-off tusk in his other hand, while more giant beetles attack and their crowned queen towers over him"></div>
+  <h1><img src="images/logo-wide.png" alt="Pest Ctrl"></h1>
+
+  <!-- after the logo of Solid State Machines: its four rings around a chip with round pins -->
+  <div class="emblem">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <rect width="120" height="120" rx="25" fill="#746629"/>
+      <rect x="4.3" y="4.3" width="111.4" height="111.4" rx="21" fill="#daa229"/>
+      <rect x="8.6" y="8.6" width="102.8" height="102.8" rx="17" fill="#b76226"/>
+      <rect x="12.9" y="12.9" width="94.2" height="94.2" rx="13" fill="#f2dbb2"/>
+      <g id="pins" fill="#4b2e1c">
+        <rect x="29.1" y="14.7" width="5" height="90.6" rx="2.5"/>
+        <rect x="43.3" y="14.7" width="5" height="90.6" rx="2.5"/>
+        <rect x="57.5" y="14.7" width="5" height="90.6" rx="2.5"/>
+        <rect x="71.7" y="14.7" width="5" height="90.6" rx="2.5"/>
+        <rect x="85.9" y="14.7" width="5" height="90.6" rx="2.5"/>
+      </g>
+      <use href="#pins" transform="rotate(90 60 60)"/>
+      <rect x="20.5" y="20.5" width="79" height="79" rx="7.5" fill="#4b2e1c"/>
+      <rect x="24.9" y="41" width="70.2" height="38" rx="6.5" fill="none" stroke="#daa229" stroke-width="3"/>
+    </svg>
+    <p class="built">Built for</p>
+    <p class="number">8080</p>
+    <p class="emulation">Emulation</p>
+  </div>
+
+  <div class="burst">
+    <svg viewBox="0 0 128 128" aria-hidden="true"><polygon points="64,2 72.9,13.8 85.2,5.7 89.5,19.8 103.9,16.5 103.1,31.2 117.7,33 111.9,46.6 125.1,53.2 115,64 125.1,74.8 111.9,81.4 117.7,95 103.1,96.8 103.9,111.5 89.5,108.2 85.2,122.3 72.9,114.2 64,126 55.1,114.2 42.8,122.3 38.5,108.2 24.1,111.5 24.9,96.8 10.3,95 16.1,81.4 2.9,74.8 13,64 2.9,53.2 16.1,46.6 10.3,33 24.9,31.2 24.1,16.5 38.5,19.8 42.8,5.7 55.1,13.8" fill="#ffd21f" stroke="#1a0808" stroke-width="3" stroke-linejoin="round"/></svg>
+    <p>No CPU required!</p>
+  </div>
+
+  <footer>
+    <p class="floor"><span>The Menace on Floor</span><span class="button">5</span></p>
+    <p class="genre"><b>First-person shooter</b><span>For the Novasaur with CP/M</span></p>
+  </footer>
+</section>
+
+
+</main>
+</body>
+</html>

@@ -4,6 +4,8 @@ A first-person shooter in 160 × 80 pixels and 256 colors. There are 120 beetles
 
 ![Title and the five floors](pestctrl.png)
 
+It comes in [a box](../../../assets/games/pest-ctrl/README.md).
+
 `lib/pestctrl.com` runs from CP/M: `A>PESTCTRL`. It needs the ROM of the CP/M Novasaur from v2 on, as `make_rom` builds it, and says so if it finds another one (`HWSTAT` in the [extended opcodes](../../../docs/extended-opcodes.md)). Loading takes 34 seconds. The file checks itself, and tells you if it was damaged on the way to the board.
 
 | Key | |
