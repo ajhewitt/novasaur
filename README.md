@@ -33,18 +33,18 @@ Both are 8080 programs for CP/M. The machine has [extra instructions](docs/exten
 
 | GPU | | CPU | |
 |---|---|---|---|
-| `H` | Horizontal memory index, a counter | `X`, `Y` | Memory index, low and high |
+| `H` | Horizontal memory index (counter) | `X`, `Y` | Memory index, low and high |
 | `V` | Vertical memory index | `A` | Accumulator |
 | `S` | Scan line, V-sync | `HL` | ALU operand, high/low nibble |
 | `F` | Colors, font select | `PC`, `Pg` | Program counter and page |
-| `G` | Glyph, audio sample during H-sync | `C` | Control word, includes ALU function `Fn` |
+| `G` | Glyph, audio sample during H-sync | `C` | Control word, includes ALU `Fn` |
 | `B` | Pipeline cache, for GPU and CPU | `Ei`, `Eo`, `I`, `O` | Serial port, keyboard, expansion |
 
 **The ROM does the math.** Two numbers and a function make an address, and the result is what is stored there.
 
-**GPU and CPU take turns.** Each of them gets the memory 8 million times a second. The picture never waits, and the CPU never notices.
+**GPU and CPU take turns.** Each of them gets a memory 16.5 million times a second. The picture never waits, and the CPU never notices.
 
-**The 8080 is a program.** The native code in the ROM reads 8080 instructions and carries them out. So CP/M from 1979 runs here, and there is room for instructions that Intel never had.
+**The 8080 is a program.** The native code in the ROM reads 8080 instructions and carries them out (0.06 MIPS). So CP/M from 1979 runs here, and there is room for instructions that Intel never had.
 
 **There are seven of them.** One is the kernel, two run CP/M, on the screen and on the serial port, and four are the disk drive. They only talk to each other in messages.
 
@@ -54,12 +54,12 @@ Both are 8080 programs for CP/M. The machine has [extra instructions](docs/exten
 
 ![The open case: rows of TTL chips, VGA and a keyboard plugged in, the red light is on](assets/readme/novasaur.jpg)
 
-- **Logic:** 34 TTL chips (74F), 22 for the CPU and 12 for the GPU, and one GAL
+- **Logic:** 34 TTL chips (74F), 22 for the CPU and 12 for the GPU, and one 70's PAL
 - **Memory:** 512k RAM and 256k ROM
-- **Clock:** 33 MHz for the dots, 8.25 MHz for GPU and CPU
+- **Clock:** 33 MHz dot clock, 8.25 MHz for GPU and CPU (3.5 MIPS)
 - **Text:** 80 × 36 and up to 104 × 60 characters
 - **Graphics:** up to 208 × 160 in 256 colors, or 416 × 240 in 8 colors
-- **Sound:** four voices with wavetables and envelopes, and samples
+- **Sound:** four voices with wave table, ADSR envelope, and PCM playback
 - **Disk:** 250k in RAM, kept by a battery
 - **Ports:** VGA, PS/2 keyboard, RS-232, audio, expansion
 
