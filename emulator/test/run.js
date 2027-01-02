@@ -330,10 +330,9 @@ for (const p of programs.filter(p => p.file !== 'XTEST.COM' && fs.existsSync(pat
   };
 }
 
-// The games bring their own tests: functions that get start()
-const GAMES = path.join(ROOT, 'src/games');
-for (const game of fs.readdirSync(GAMES)) {
-  const file = path.join(GAMES, game, 'test.js'); if (!fs.existsSync(file)) continue;
+// Games and apps bring their own tests: functions that get start()
+for (const dir of ['src/games', 'src/apps']) for (const name of fs.readdirSync(path.join(ROOT, dir))) {
+  const file = path.join(ROOT, dir, name, 'test.js'); if (!fs.existsSync(file)) continue;
   for (const [name, test] of Object.entries(require(file))) tests[name] = () => test(start);
 }
 

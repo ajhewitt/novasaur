@@ -18,14 +18,15 @@ node emulator/build.js
 
 Open `build/output/emulator.html`. The games are in the list of programs, `DIR B:` shows what else is in the ROM, and `B:BASIC` starts BASIC.
 
-## Games
+## Games and apps
 
 ![The boxes of Pest Ctrl and Grazer](assets/readme/games.jpg)
 
 - **[Pest Ctrl](src/games/pestctrl/README.md)**, a 3D shooter: five floors of giant beetles
 - **[Grazer](src/games/grazer/README.md)**, a maze game: a small dinosaur, a lot of seeds, and four beetles
+- **[Tracker](src/apps/tracker/README.md)**, which plays MIDI files: the notes fall onto the keys of a piano
 
-Both are 8080 programs for CP/M. The machine has [extra instructions](docs/extended-opcodes.md) for what has to be fast, and your own programs can use them, too.
+All of them are 8080 programs for CP/M. The machine has [extra instructions](docs/extended-opcodes.md) for what has to be fast, and your own programs can use them, too.
 
 ## How it works
 
