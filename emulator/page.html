@@ -93,7 +93,7 @@ aside p{margin:8px 0;color:var(--dim)}
   <section aria-label="Programs">
     <h2>Run a program</h2>
     <label class="file">Load file<input id="file" type="file" multiple></label>
-    <p>Or drop it on the screen. A .com or Intel .hex file is saved to A: and started. Any other file is just saved.</p>
+    <p>Or drop it on the screen. A .com or Intel .hex file is saved to A: and started, and the tracker plays a .mid file. Any other file is just saved.</p>
     <div class="row" id="programsRow"></div>
     <p id="msg" role="status"></p>
     <h2 style="margin-top:16px">Drive A:</h2>
@@ -353,7 +353,11 @@ function atPromptThen(cmd, fresh) {
   else { restart(); job = { cmd, at: nova.cyc + nova.HZ }; }
 }
 function restart() { script.length = 0; job = null; held.clear(); nova.reset(); resume(); }
-function runCmd(name, fresh) { atPromptThen(/\.COM$/i.test(name) ? name.replace(/\.COM$/i, '') + '\r' : 'DIR ' + name + '\r', fresh); }
+function runCmd(name, fresh) {
+  const tracker = /\.MID$/i.test(name) && programs.find(p => p.file === 'TRACKER.COM');
+  if (tracker) nova.writeFile(tracker.file, b64(tracker.data));
+  atPromptThen((tracker ? 'TRACKER ' + name : /\.COM$/i.test(name) ? name.replace(/\.COM$/i, '') : 'DIR ' + name) + '\r', fresh);
+}
 function intelHex(text) {
   const recs = []; let ext = false;
   for (const l of text.split(/\r?\n/)) {
@@ -387,6 +391,7 @@ async function loadFiles(list) {
     } else if (/\.(asm|txt|bas|sub|inc)$/i.test(name)) {
       const t = new TextDecoder('latin1').decode(data).replace(/\r?\n/g, '\r\n'); data = Uint8Array.from(t + '\x1a', c => c.charCodeAt(0) & 255);
     }
+    name = name.replace(/\.midi$/i, '.MID');
     if (data.length > 0xE300 && /\.com$/i.test(name)) throw new Error(name + ' is too big for the CP/M program area');
     last = nova.writeFile(name, data); say(last + ' saved to A:');
   } catch (e) { say(e.message); }
@@ -408,7 +413,7 @@ function listFiles() {
   const l = nova.listA(), k = JSON.stringify(l); if (k === fkey) return; fkey = k;
   $('files').replaceChildren(...l.map(f => {
     const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
-    b.textContent = f.name; b.title = /\.COM$/.test(f.name) ? 'Run' : 'Show in DIR'; b.onclick = () => { runCmd(f.name); focus(); };
+    b.textContent = f.name; b.title = /\.COM$/.test(f.name) ? 'Run' : /\.MID$/.test(f.name) ? 'Play' : 'Show in DIR'; b.onclick = () => { runCmd(f.name); focus(); };
     s.textContent = (f.size / 1024).toFixed(1) + ' KB'; li.append(b, s); return li;
   }));
   if (!l.length) { const li = document.createElement('li'); li.textContent = 'No files yet'; $('files').append(li); }
@@ -482,7 +487,7 @@ function run(cycles) {                   // in slices, so typed text and prompts
     if (nova.stopped) { setPause(true); return; }
     pumpScript();
     if (job && job.cmd && nova.cyc > job.at && nova.atPrompt()) {
-      const p = programs.find(p => p.file === job.cmd.trim() + '.COM');
+      const p = programs.find(p => p.file === job.cmd.trim().split(' ')[0] + '.COM');
       typeText(job.cmd); job = { at: nova.cyc, seq: nova.mode.seq, own: 0, loads: p && p.loads };
     } else if (job && job.warm) {        // it unpacks behind its first page (rows 80-159): stay fast until the title (rows 0-79)
       const v = nova.ram[0xB0FF];

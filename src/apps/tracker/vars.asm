@@ -1,0 +1,59 @@
+;
+; ---------------------------------------------------------------------
+; VARIABLES, ALL OF THEM 0 AT THE START OF A SONG
+; ---------------------------------------------------------------------
+;
+CLEARB:
+VARS:   DS      16              ;VOICE 1 TO 3 AT 4, 8, 12: NOTE, CHANNEL, HELD, START
+T:      DS      2               ;FRAMES SINCE THE START = WHAT SOUNDS NOW
+DT:     DS      2               ;THE NEXT FRAME TO DRAW
+TR:     DS      1               ;BOTH AS ROWS: THE SAME, OR HALF IF SLOW
+DR:     DS      1
+SLOW:   DS      1
+PT:     DS      2               ;WHERE THE PARSER IS
+LASTE:  DS      1               ;TIME OF THE LAST EVENT
+WPTR:   DS      2               ;THE RING: NEXT EVENT TO WRITE,
+DPTR:   DS      2               ;TO DRAW,
+PPTR:   DS      2               ;TO PLAY
+NOWF:   DS      1               ;TICKS OF THE SONG, FRACTION FIRST
+NOW:    DS      2
+TPF:    DS      3               ;TICKS PER FRAME * 256
+PPQF:   DS      4
+COUNT:  DS      1
+NTRK:   DS      1
+OPTR:   DS      2
+TAIL:   DS      1
+PARAM:  DS      1
+CHANP:  DS      2
+LASTF:  DS      1
+FRAMES: DS      1               ;SINCE THE LAST ROUND
+KROW:   DS      1               ;FIRST ROW OF THE KEYS
+CUT:    DS      2               ;FRAMES UNTIL A DRUM CHANGES, AND WHAT IT CHANGES TO
+LINE:   DS      1
+KQR:    DS      1
+KQW:    DS      1
+REL1:   DS      1
+REL2:   DS      1
+REL3:   DS      1
+PAUSED: DS      1
+KUP:    DS      1
+STALLS: DS      1               ;HOW OFTEN THE SONG HAD TO WAIT
+NEWN:   DS      17              ;NEW NOTES OF THIS ROW
+KQ:     DS      32              ;KEYS THAT CHANGE THEIR COLOR
+CHANS:  DS      64              ;INSTRUMENT, VOLUME+EXPRESSION, THEIR PRODUCT, PEDAL+LAST VOICE
+ORDER:  DS      34              ;THE TRACKS, FF AT THE END
+        ORG     ($+255)&0FF00H
+TRACKS: DS      256
+CLEARN  EQU     $-CLEARB
+FBASE:  DB      0               ;THE RING: FIRST PAGE, AND THE ONE AFTER THE LAST
+FEND:   DB      0
+        ORG     ($+255)&0FF00H
+ROW0:   DS      256             ;THE NEXT ROW, WITHOUT A LINE,
+ROW1:   DS      256             ;WITH THE LINE OF THE BASS DRUM,
+ROW2:   DS      256             ;OF THE SNARE DRUM
+KUPPER: DS      256             ;THE KEYS WITH THEIR COLORS
+KLOWER: DS      256
+;
+; THE SONG. A FILE GOES HERE, TOO
+;
+SONG:

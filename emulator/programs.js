@@ -13,6 +13,10 @@ module.exports = [
     about: 'a maze chase. Space starts, arrows or WASD move, P pauses. Eat every seed and keep away from the beetles. After a pepper you can stomp on them.'
   },
   {
+    file: 'TRACKER.COM', name: 'Tracker', loads: 'mode',
+    about: 'plays MIDI files on the four voices. It brings a song, and you can load or drop your own. Space pauses, Esc leaves. Gray notes are those that got no voice.'
+  },
+  {
     file: 'LINEZ.COM', name: 'Linez',
     about: 'colored lines, the first demo for the machine.'
   },
