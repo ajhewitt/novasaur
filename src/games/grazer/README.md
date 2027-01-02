@@ -6,13 +6,13 @@ A maze chase. You are a small green dinosaur. Eat every seed and keep away from 
 
 It comes in [a box](../../../assets/games/grazer/README.md).
 
-`lib/grazer.com` runs from CP/M: `A>GRAZER`. Space starts, arrows or WASD move, P pauses, Ctrl-Alt-Del leaves. It needs none of the new instructions and runs on any ROM since January 2024, because it draws its letters with GLYPH at DD50.
+`lib/grazer.com` runs from CP/M: `A>GRAZER`. Space starts, arrows or WASD move, P pauses, Ctrl-Alt-Del leaves. It runs on any ROM since January 2024, because it draws its letters with GLYPH at DD50. Sound needs ROM v2, with an older one the game is silent.
 
 ## How it works
 
 - Video mode 4: 320 × 240 pixels in 8 colors, two pixels in a byte. The world moves 37 times a second.
 - The sprites are programs. `art.js` compares each picture with the next one and compiles the difference into 8080 code that writes only the bytes that change, on a short way through them.
-- Sound goes straight to the voice registers, so it does not need the sound instructions either.
+- Sound is VOICE, NOTE and GATE. An effect names a wave and its envelope and then the notes, in steps of 1/15 s, the pace of the envelopes. Voice 1 plays the effects, voice 2 the footsteps, and voice 0 adds noise when you stomp or get caught.
 
 ## Files
 

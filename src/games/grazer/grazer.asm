@@ -9,8 +9,9 @@
 ;
 ; The world moves every other frame, 2 pixels at a time. Sprites are code
 ; made by a small compiler (see the second half): each step writes only the
-; bytes that differ. Sound uses the voice ports, so it does not need the
-; voice opcodes. Text needs the glyph opcode at DD50 (ROMs since January 2024).
+; bytes that differ. Text needs the glyph opcode at DD50 (ROMs since January
+; 2024). Sound uses VOICE, NOTE and GATE at DD40. They work since ROM v2, with
+; an older one the game is silent.
 ;
 ; Start with SPACE. Arrow keys or WASD move, P pauses, Ctrl-Alt-Del leaves.
 ;
@@ -20,14 +21,19 @@ GLYPH   EQU     50DDH   ;A = ROW B OF CHARACTER C
 MOVVB   EQU     70DDH   ;VIDEO [HL] = B
 MOVVA   EQU     77DDH   ;VIDEO [HL] = A
 RAND    EQU     1ADDH   ;BC = NEXT RANDOM NUMBER
+VOICE0  EQU     40DDH   ;WAVE A, ATTACK B, DECAY C, SUSTAIN D, RELEASE E
+VOICE1  EQU     41DDH
+VOICE2  EQU     42DDH
+OFF0    EQU     44DDH   ;GATE OFF: RELEASE
+OFF1    EQU     45DDH
+OFF2    EQU     46DDH
+NOTE1   EQU     49DDH   ;MIDI NOTE A
+NOTE2   EQU     4ADDH
+ON0     EQU     4CDDH   ;GATE ON
+ON1     EQU     4DDDH
+ON2     EQU     4EDDH
 ;
 KSCAN   EQU     0AH     ;IN: RAW SCAN CODE, 0 = NONE.  OUT: VOICES
-PITCH1  EQU     13H     ;LOW, HIGH
-WAVE1   EQU     15H     ;LEVEL, WAVE
-RELSE1  EQU     19H
-PITCH2  EQU     1AH
-WAVE2   EQU     1CH
-RELSE2  EQU     20H
 VSTART  EQU     30H
 FRAME   EQU     3BH             ;-5 TO -1, ONE UP EVERY FRAME
 ;
@@ -120,6 +126,12 @@ CLS1:   DW      MOVVB
 CLV:    MVI     M, 0
         INR     L
         JNZ     CLV
+        MVI     A, HISS         ;ALL THREE QUIET, WHOEVER USED THEM BEFORE
+        LXI     B, 0F00H
+        LXI     D, 15
+        DW      VOICE0
+        DW      VOICE1
+        DW      VOICE2
         LXI     D, VECD         ;TABLES THAT WANT A PAGE OF THEIR OWN
         LXI     H, VEC
         MVI     C, 59
@@ -193,17 +205,15 @@ NEWLV:  CALL    HIDE
 ;
 ; START, OR GO ON AFTER LOSING A LIFE
 ;
-READY:  CALL    SHOWLF
+READY:  MVI     A, 3
+        STA     FLAG            ;NO FOOTSTEPS YET
+        CALL    SHOWLF
         CALL    PLACEP
         CALL    PLACEB
         LXI     D, MREADY
         CALL    MSG
         MVI     A, 2
         OUT     KSCAN
-        MVI     A, 0D0H
-        OUT     RELSE1
-        MVI     A, 0A0H
-        OUT     RELSE2
         LXI     H, TUNE
         CALL    PLAYFX
         MVI     B, 75
@@ -228,9 +238,10 @@ PLAY:   CALL    TICK
         LDA     PAUSED
         ORA     A
         JNZ     PLAY
-        CALL    SOUND
         CALL    PLAYER
+        CALL    POLL
         CALL    BEETLS
+        CALL    POLL
         CALL    TOUCH
         CALL    TIMERS
         CALL    DIGIT1
@@ -306,12 +317,11 @@ HI3:    LXI     D, MOVER
         CALL    FILLMZ
         JMP     TITLE
 ;
-; WAIT B TICKS WITH SOUND
+; WAIT B TICKS
 ;
 WAIT:   PUSH    B
         CALL    TICK
         CALL    KEYS
-        CALL    SOUND
         CALL    DIGIT1
         POP     B
         DCR     B
@@ -323,18 +333,8 @@ WAIT:   PUSH    B
 ;
 TICK:   MVI     A, 1
         STA     HEALOK
-TICK1:  LXI     H, LASTF
-        IN      FRAME
-        MOV     B, A
-        SUB     M
+TICK1:  CALL    POLL
         JZ      TICK3
-        JNC     TICK5
-        ADI     5               ;COUNTER STARTED OVER
-TICK5:
-        MOV     M, B
-        INX     H               ;FCOUNT
-        ADD     M
-        MOV     M, A
 TICK2:  LDA     FCOUNT
         SUI     2
         JC      TICK1
@@ -365,6 +365,30 @@ HEAL1:  MOV     M, A
         JZ      TICK1           ;NOT ON SCREEN
         CALL    WHOLE
         JMP     TICK1
+;
+; COUNT THE FRAMES, Z = NO NEW ONE. EVERY FIVE THE SOUND GOES ON, JUST BEFORE
+; THE ENVELOPE OF VOICE 1 DOES. THAT LEAVES ONE FRAME, SO CALL IT OFTEN.
+;
+POLL:   LXI     H, LASTF
+        IN      FRAME
+        ADI     3               ;0 = THE ENVELOPE OF VOICE 1 IS NEXT
+        JC      POLL1
+        ADI     5
+POLL1:  MOV     B, A
+        SUB     M
+        RZ
+        MOV     M, B
+        INX     H               ;FCOUNT
+        JNC     POLL2
+        ADI     5               ;STARTED OVER
+        ADD     M
+        MOV     M, A
+        CALL    SOUND
+        ORI     1
+        RET
+POLL2:  ADD     M
+        MOV     M, A
+        RET
 ;
 ; ---------------------------------------------------------------------
 ; KEYBOARD: [E0] [F0] CODE, F0 = RELEASED
@@ -895,19 +919,8 @@ EGGE:   XRA     A
         JMP     PLAYFX
 SEEDE:  LXI     D, 0010H
         CALL    ADDSC
-        LXI     H, MUNCH        ;TWO SOUNDS IN TURN
-        MOV     A, M
-        XRI     1
-        MOV     M, A
-        LXI     H, SMUN1
-        JZ      SEED1
-        LXI     H, SMUN2
-SEED1:  LDA     SPRIO           ;NOT OVER A MORE IMPORTANT ONE
-        ORA     A
-        JNZ     COUNT
-        CALL    PLAYFX
-        XRA     A
-        STA     SPRIO
+        MVI     A, 2            ;KEEPS THE MUNCHING GOING FOR TWO STEPS
+        STA     MUNCH
 COUNT:  LHLD    LEFT
         DCX     H
         SHLD    LEFT
@@ -949,10 +962,13 @@ BEETLS: LXI     H, CLOCKN
         MOV     M, A
         MVI     H, EP+1
         CALL    BEETLE
+        CALL    POLL
         MVI     H, EP+2
         CALL    BEETLE
+        CALL    POLL
         MVI     H, EP+3
         CALL    BEETLE
+        CALL    POLL
         MVI     H, EP+4
 ;
 BEETLE: MVI     L, FST
@@ -1428,178 +1444,183 @@ TIM4:   LXI     H, EGGT
         JMP     DRAWIT
 ;
 ; ---------------------------------------------------------------------
-; SOUND. EFFECTS ARE LISTS OF PITCH (2 BYTES), LEVEL+WAVE, TICKS
+; SOUND. ENVELOPES MOVE 15 TIMES A SECOND, AND THE NOTES GO WITH THEM. WHAT
+; PLAYS IS RELEASED IN EVERY STEP, THEN NEW NOTES START. A GATE THAT OPENS
+; DURING THE RELEASE LEADS STRAIGHT TO THE SUSTAIN LEVEL, WITHOUT THE ATTACK.
+;
+; AN EFFECT: WAVE, LEVEL, RELEASE, RELEASE OF THE NOISE
+;            NOTE, STEPS (+HIT: WITH NOISE ON VOICE 0) ... 0
 ; ---------------------------------------------------------------------
 ;
-PLAYFX: MVI     A, 1
-        STA     SPRIO
+SAW     EQU     1
+SQUARE  EQU     2
+HISS    EQU     14              ;NOISE. THE MACHINE TAKES 14 AND 15 IN TURN
+HIT     EQU     80H
+;
+PLAYFX: MVI     A, 0FFH         ;FROM THE START WITH THE NEXT STEP
         STA     STIME
         SHLD    SPTR
         RET
 ;
-SOUND:  LXI     H, STIME
+SOUND:  DW      OFF0
+        DW      OFF1
+        DW      OFF2
+        LXI     H, STIME
         MOV     A, M
         ORA     A
-        JZ      SND2
+        JZ      SND1            ;NOTHING TO PLAY
+        INR     A
+        JZ      SND2            ;A NEW EFFECT
         DCR     M
-        JNZ     SND2
+        JNZ     SND4            ;THE NOTE GOES ON
         LHLD    SPTR
-        MOV     E, M
+        MOV     A, M
+        ORA     A
+        JNZ     SND3
+SND1:   LDA     MUNCH           ;EATING: TWO NOTES IN TURN
+        ORA     A
+        JZ      SND4
+        LXI     H, MUNCHN
+        MOV     A, M
+        XRI     1
+        MOV     M, A
+        LXI     H, SMUN1
+        JZ      SND5
+        LXI     H, SMUN2
+SND5:   SHLD    SPTR
+SND2:   LHLD    SPTR
+        LXI     B, 0F00H
+        MOV     A, M
         INX     H
         MOV     D, M
         INX     H
+        MOV     E, M
+        INX     H
+        DW      VOICE1
+        MOV     A, M
+        STA     SHISS
+        INX     H
+        MOV     A, M
+SND3:   DW      NOTE1
+        DW      ON1
+        INX     H
         MOV     A, M
         INX     H
-        ORA     A
-        JZ      SND1            ;END OF LIST
-        MOV     B, A
-        MOV     A, E
-        OUT     PITCH1
-        MOV     A, D
-        OUT     PITCH1+1
-        MOV     A, B
-        OUT     WAVE1
-        MOV     A, M
-        INX     H
-        STA     STIME
         SHLD    SPTR
-        JMP     SND2
-SND1:   STA     SPRIO
-SND2:   LXI     H, BEAT         ;FOOTSTEPS, FASTER AS SEEDS RUN OUT
+        MOV     B, A
+        ANI     7FH
+        STA     STIME
+        XRA     B
+        JZ      SND4
+        LXI     H, SHISS
+        MOV     E, M
+        LXI     B, 0F00H
+        MVI     D, 15
+        MVI     A, HISS
+        DW      VOICE0
+        DW      ON0
+;
+SND4:   LXI     H, MUNCH
+        MOV     A, M
+        ORA     A
+        JZ      SND6
+        DCR     M
+SND6:   LXI     H, FLAG         ;FOOTSTEPS, FASTER AS SEEDS RUN OUT
+        LDA     PAUSED
+        ORA     M
+        RNZ
+        LXI     H, BEAT
         DCR     M
         RP
         LDA     FRIGHT
         ORA     A
-        MVI     A, 3
-        JNZ     SND3
+        MVI     A, 1
+        JNZ     SND7
         LHLD    LEFT
+        MOV     D, H
+        MOV     E, L
         DAD     H
-        DAD     H
-        DAD     H
+        DAD     D
         DAD     H
         MOV     A, H
-        ADI     5
-SND3:   LXI     H, BEAT
+        ADI     2
+SND7:   LXI     H, BEAT
         MOV     M, A
         INX     H               ;BEATN
         INR     M
+        MVI     A, SQUARE
+        LXI     B, 0F00H
+        LXI     D, 10<<8|5
+        DW      VOICE2
         LDA     FRIGHT
         ORA     A
-        MOV     A, M
-        LXI     H, NA2
-        JZ      SND4
-        LXI     H, NE4
-SND4:   RAR
-        JC      SND5
-        LXI     D, NE2-NA2
-        DAD     D
-SND5:   MOV     A, L
-        OUT     PITCH2
-        MOV     A, H
-        OUT     PITCH2+1
-        MVI     A, 0A4H
-        OUT     WAVE2
+        MOV     A, M            ;TWO NOTES IN TURN
+        LXI     B, NA2<<8|NE2
+        JZ      SND8
+        LXI     B, NE4<<8|ND4   ;HIGHER WHILE THE BEETLES ARE SCARED
+SND8:   RAR
+        MOV     A, B
+        JC      SND9
+        MOV     A, C
+SND9:   DW      NOTE2
+        DW      ON2
         RET
 ;
-SMUN1:  DW      NE5
-        DB      0C4H, 1
-        DW      NA5
-        DB      0C4H, 2
-        DW      0
+SMUN1:  DB      SQUARE, 12, 6, 0
+        DB      NE5, 2
         DB      0
-SMUN2:  DW      NA5
-        DB      0C4H, 1
-        DW      NE5
-        DB      0C4H, 2
-        DW      0
+SMUN2:  DB      SQUARE, 12, 6, 0
+        DB      NA5, 2
         DB      0
-SPEP:   DW      NC4
-        DB      0F5H, 1
-        DW      NE4
-        DB      0F5H, 1
-        DW      NG4
-        DB      0F5H, 1
-        DW      NC5
-        DB      0F5H, 1
-        DW      NE5
-        DB      0F5H, 1
-        DW      NG5
-        DB      0F5H, 3
-        DW      0
+SPEP:   DB      SAW, 15, 3, 0
+        DB      NC4, 1
+        DB      NE4, 1
+        DB      NG4, 1
+        DB      NC5, 1
+        DB      NE5, 1
+        DB      NG5, 3
         DB      0
-SEGG:   DW      NC5
-        DB      0F4H, 2
-        DW      NF5
-        DB      0F4H, 2
-        DW      NA5
-        DB      0F4H, 2
-        DW      NC6
-        DB      0F4H, 5
-        DW      0
+SEGG:   DB      SQUARE, 15, 3, 0
+        DB      NC5, 1
+        DB      NF5, 1
+        DB      NA5, 1
+        DB      NC6, 4
         DB      0
-SSTOMP: DW      NC6
-        DB      0F5H, 1
-        DW      NG5
-        DB      0F5H, 1
-        DW      NC5
-        DB      0F5H, 1
-        DW      NG4
-        DB      0F5H, 1
-        DW      NC4
-        DB      0F5H, 1
-        DW      NG3
-        DB      0F5H, 4
-        DW      0
+SSTOMP: DB      SAW, 15, 3, 3
+        DB      NC6, 1+HIT
+        DB      NG5, 1
+        DB      NC5, 1
+        DB      NG4, 1
+        DB      NC4, 1
+        DB      NG3, 3
         DB      0
-TUNE:   DW      ND4             ;A LITTLE MARCH
-        DB      0F4H, 6
-        DW      NA4
-        DB      0F4H, 3
-        DW      NA4
-        DB      0F4H, 3
-        DW      NB4
-        DB      0F4H, 6
-        DW      NFS4
-        DB      0F4H, 6
-        DW      NG4
-        DB      0F4H, 3
-        DW      NE4
-        DB      0F4H, 3
-        DW      NCS4
-        DB      0F4H, 6
-        DW      ND4
-        DB      0F4H, 12
-        DW      0
+TUNE:   DB      SQUARE, 15, 2, 0        ;A LITTLE MARCH
+        DB      ND4, 2
+        DB      NA4, 1
+        DB      NA4, 1
+        DB      NB4, 2
+        DB      NFS4, 2
+        DB      NG4, 1
+        DB      NE4, 1
+        DB      NCS4, 2
+        DB      ND4, 4
         DB      0
-TUNEUP: DW      ND4
-        DB      0F4H, 4
-        DW      NFS4
-        DB      0F4H, 4
-        DW      NA4
-        DB      0F4H, 4
-        DW      ND5
-        DB      0F4H, 8
-        DW      NB4
-        DB      0F4H, 4
-        DW      ND5
-        DB      0F4H, 16
-        DW      0
+TUNEUP: DB      SQUARE, 15, 2, 0
+        DB      ND4, 2
+        DB      NFS4, 2
+        DB      NA4, 2
+        DB      ND5, 4
+        DB      NB4, 2
+        DB      ND5, 8
         DB      0
-TUNEDN: DW      NB4
-        DB      0F5H, 4
-        DW      NAS4
-        DB      0F5H, 4
-        DW      NA4
-        DB      0F5H, 4
-        DW      NGS4
-        DB      0F5H, 4
-        DW      NF4
-        DB      0F5H, 6
-        DW      NCS4
-        DB      0F5H, 6
-        DW      NG3
-        DB      0F5H, 16
-        DW      0
+TUNEDN: DB      SAW, 15, 2, 2
+        DB      NB4, 2
+        DB      NAS4, 2
+        DB      NA4, 2
+        DB      NGS4, 2
+        DB      NF4, 2
+        DB      NCS4, 2
+        DB      NG3, 6+HIT
         DB      0
 ;
 ; ---------------------------------------------------------------------
@@ -2392,12 +2413,12 @@ SPACE   EQU     VARS+6
 PAUSED  EQU     VARS+7
 DEMO    EQU     VARS+8
 SCAT    EQU     VARS+9
-FLAG    EQU     VARS+10         ;1 CAUGHT, 2 LEVEL CLEARED
+FLAG    EQU     VARS+10         ;1 CAUGHT, 2 LEVEL CLEARED, 3 NOT STARTED
 FRIGHT  EQU     VARS+11
 CHAIN   EQU     VARS+12
 EGGT    EQU     VARS+13
-MUNCH   EQU     VARS+14
-SPRIO   EQU     VARS+15
+MUNCH   EQU     VARS+14         ;STEPS TO GO ON MUNCHING
+MUNCHN  EQU     VARS+15
 STIME   EQU     VARS+16
 SPTR    EQU     VARS+17
 BEAT    EQU     VARS+19
@@ -2418,3 +2439,4 @@ MASK    EQU     VARS+45
 TCOL    EQU     VARS+46
 CLOCKN  EQU     VARS+48
 CLOCKS  EQU     VARS+49
+SHISS   EQU     VARS+50         ;RELEASE OF THE NOISE
