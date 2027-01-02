@@ -503,17 +503,16 @@ WMMWWWWW
 ........
 ........
 ........`);
-const note = n => Math.round((440 * 2 ** ((n - 69) / 12) * 65536) / (8250000 / 215 / 4));
 const names = ['C', 'CS', 'D', 'DS', 'E', 'F', 'FS', 'G', 'GS', 'A', 'AS', 'B'];
 let s = `;
 ; ---------------------------------------------------------------------
 ; GENERATED DATA: SPRITE CODE, MAZE, NOTES
 ; ---------------------------------------------------------------------
 ;
-; PITCH VALUES FOR THE VOICE REGISTERS AT 9593 SAMPLES A SECOND
+; MIDI NOTES
 ;
 `;
-for (let n = 36; n < 97; n++) s += `N${names[n % 12]}${Math.floor(n / 12) - 1}`.padEnd(8) + 'EQU     ' + note(n) + '\n';
+for (let n = 36; n < 97; n++) s += `N${names[n % 12]}${Math.floor(n / 12) - 1}`.padEnd(8) + 'EQU     ' + n + '\n';
 s += `;
 ; WHAT EACH JUNCTION CONNECTS TO: 1 RIGHT, 2 DOWN, 4 LEFT, 8 UP
 ;
