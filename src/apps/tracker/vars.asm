@@ -25,8 +25,11 @@ OPTR:   DS      2
 TAIL:   DS      1
 PARAM:  DS      1
 CHANP:  DS      2
-LASTF:  DS      1
-FRAMES: DS      1               ;SINCE THE LAST ROUND
+LASTF:  DS      1               ;FRAME OF THE LAST TICK
+FRAMES: DS      1               ;FRAMES SINCE THEN
+PFRAME: DS      1               ;FRAME IN WHICH THE PARSER BEGAN
+WAITF:  DS      1               ;THE SAME FOR THE TIME BEFORE THE START
+WAITN:  DS      1
 KROW:   DS      1               ;FIRST ROW OF THE KEYS
 CUT:    DS      2               ;FRAMES UNTIL A DRUM CHANGES, AND WHAT IT CHANGES TO
 LINE:   DS      1
@@ -35,7 +38,7 @@ KQW:    DS      1
 REL1:   DS      1
 REL2:   DS      1
 REL3:   DS      1
-PAUSED: DS      1
+PAUSED: DS      1               ;1: BY THE SPACE BAR, 2: BEFORE THE START
 KUP:    DS      1
 STALLS: DS      1               ;HOW OFTEN THE SONG HAD TO WAIT
 NEWN:   DS      17              ;NEW NOTES OF THIS ROW

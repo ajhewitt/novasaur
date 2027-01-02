@@ -14,9 +14,12 @@
 ; NEXT ROWS OF THE SONG ARE DRAWN.
 ;
 ; THREE PARTS SHARE THE TIME OF A FRAME:
-;       STEP    ONCE PER FRAME: KEYS, VSTART, AND THE NOTES THAT ARE DUE
+;       TICK    ONCE PER FRAME: KEYS, VSTART, AND THE NOTES THAT ARE DUE
 ;       DRAW    DRAWS THE NEXT ROW, 192 FRAMES BEFORE IT SOUNDS
 ;       PARSE   READS THE MIDI FILE, AS FAR AHEAD AS THERE IS ROOM
+; THE HAL LOADS VSTART WHEN A FRAME BEGINS. SO TICK SETS IT FOR THE NEXT FRAME,
+; AND THEN HAS TO DRAW THE FIRST ROW OF THE KEYS BEFORE THE BEAM GETS THERE, 10 MS
+; LATER. WHAT TAKES LONG LOOKS FOR A NEW FRAME IN BETWEEN (POLL).
 ; PARSE WRITES EVENTS OF 4 BYTES INTO A RING: TIME (FRAMES, LOW BYTE), CODE,
 ; NOTE, LEVEL+INSTRUMENT. DRAW AND STEP READ THEM, EACH WITH ITS OWN POINTER.
 ;
@@ -26,6 +29,8 @@ VFILL   EQU     55EDH   ;FILL B ROWS, C COLUMNS AT HL WITH A
 BLIT    EQU     56EDH   ;COPY B ROWS, C COLUMNS FROM DE TO HL
 MUL     EQU     52FDH   ;HL = D * E
 REBOOT  EQU     03EDH   ;RESTART IN VIDEO MODE A
+CPROM   EQU     01EDH   ;COPY C+1 PAGES OF ROM PAGE E TO PAGE D
+IPCSND  EQU     08DDH   ;ANSWER TO PROCESSOR A, WHICH WAITS: ITS BC, DE, HL
 GLYPH   EQU     50DDH   ;A = ROW B OF CHARACTER C. 16-31: THE LARGE FONT
 MOVVA   EQU     77DDH   ;MOV VIDEO [HL], A
 HWSTAT  EQU     51DDH   ;A = HARDWARE STATUS, BITS 0-3: FIRMWARE. STAYS 0 BEFORE V2
@@ -33,7 +38,11 @@ VOICE0  EQU     40DDH   ;WAVE A, ATTACK B, DECAY C, SUSTAIN D, RELEASE E
 OFF0    EQU     44DDH   ;GATE OFF
 ;
 KSCAN   EQU     0AH     ;IN: KEYS, OUT: AUDIO MODE
+RXEN    EQU     0BH     ;SERIAL INPUT ON
 WAVE0   EQU     0EH     ;LEVEL, WAVE
+VIDH    EQU     2AH     ;ROWS ON SCREEN
+CONH    EQU     2BH     ;CONSOLE: ROWS LEFT, NEGATIVE
+CONY    EQU     2DH     ;CONSOLE: ROW OF VIDEO MEMORY
 VSTART  EQU     30H     ;ROW OF VIDEO MEMORY ABOVE THE FIRST ONE ON SCREEN
 VMODE   EQU     31H
 FRAME   EQU     3BH     ;-5 TO -1
@@ -42,6 +51,7 @@ BDOS    EQU     5
 FCB     EQU     5CH
 ;
 MODE    EQU     36
+TEXT    EQU     62      ;80 X 37, THE ONE AFTER POWER ON
 COL     EQU     5       ;FIRST COLUMN ON SCREEN
 ROWS    EQU     192     ;ROWS ABOVE THE KEYS = FRAMES FROM THE TOP TO THE KEYS
 KEYUP   EQU     32      ;ROWS WITH BLACK KEYS
@@ -134,6 +144,7 @@ GO2:    MVI     A, 1
         LHLD    SONGE
         MVI     L, MODE         ;H = LAST PAGE
         CALL    3CH             ;MOVE THERE AND BEGIN AGAIN
+        JMP     0               ;AND BACK, SEE LEAVE. CP/M LOADS THE CCP AGAIN
 PRINT:  MVI     C, 9
         JMP     BDOS
 ;
@@ -154,8 +165,7 @@ NOMIDI: DB      'Not a MIDI file', 13, 10, '$'
 KERNEL: LXI     SP, 0E500H
         IN      VMODE           ;ESC STARTS US ONCE MORE, IN A TEXT MODE
         CPI     MODE
-        MVI     A, 0
-        JNZ     0               ;THEN ALL CONTEXTS BEGIN AGAIN
+        JNZ     BACK
         OUT     KSCAN           ;SOUND OFF
         LDA     SONGE+1         ;THE RING TAKES 8K BEHIND THE SONG, OR WHAT IS LEFT
         INR     A
@@ -166,7 +176,8 @@ KERNEL: LXI     SP, 0E500H
         MVI     A, 0E3H
 INIT1:  STA     FEND
 ;
-AGAIN:  LXI     H, CLEARB       ;CLEAR THE VARIABLES
+AGAIN:  LXI     SP, 0E500H
+        LXI     H, CLEARB       ;CLEAR THE VARIABLES
         LXI     B, CLEARN
 INIT2:  MVI     M, 0
         INX     H
@@ -174,6 +185,8 @@ INIT2:  MVI     M, 0
         MOV     A, B
         ORA     C
         JNZ     INIT2
+        MVI     A, 2            ;NOTHING MOVES YET
+        STA     PAUSED
         MVI     A, 80H          ;ALL VOICES ARE FREE
         STA     VARS+4
         STA     VARS+8
@@ -206,12 +219,18 @@ INIT2:  MVI     M, 0
 ; READ 8 SECONDS OF THE SONG, OR WHAT CAN BE DONE IN 1.5. IF THAT TAKES MORE
 ; THAN A QUARTER OF THE TIME THEY PLAY, THE PICTURE HAS TO MOVE SLOWER
 ;
-AHEAD:  LXI     H, LASTF
+AHEAD:  CALL    POLL            ;BUT THE KEYS WORK
+        LXI     H, WAITF
         IN      FRAME
         CMP     M
         JZ      AHEAD1
         MOV     M, A
-        LXI     H, FRAMES
+        LXI     H, KUP          ;THE KEYBOARD MAY HAVE SENT AN F0 WHEN WE MOVED HERE, AND
+        MOV     A, M            ;ITS CODE GOT LOST. IT MUST NOT EAT THE NEXT KEY
+        ORA     A
+        JZ      AHEAD0
+        DCR     M
+AHEAD0: LXI     H, WAITN
         INR     M
         MOV     A, M
         CPI     112
@@ -234,7 +253,7 @@ AHEAD2: LHLD    PT              ;FRAMES READ / 4 - FRAMES IT TOOK
         RRC
         ANI     3FH
         ORA     B
-        LXI     H, FRAMES
+        LXI     H, WAITN
         SUB     M
         JNC     AHEAD3
         MVI     A, 1            ;THE ROWS ON SCREEN ARE 384 FRAMES NOW: TIME
@@ -243,45 +262,18 @@ AHEAD2: LHLD    PT              ;FRAMES READ / 4 - FRAMES IT TOOK
         SHLD    T
 AHEAD3: MVI     A, 3            ;VOICE 0 TO 3
         OUT     KSCAN
-        IN      FRAME
-        STA     LASTF
-        JMP     MAIN
 ;
 ; ---------------------------------------------------------------------
 ; MAIN LOOP
 ; ---------------------------------------------------------------------
 ;
-MAIN:   LXI     H, LASTF
-        IN      FRAME
-        MOV     B, A
-        SUB     M
-        JZ      SPARE           ;STILL THE SAME FRAME
-        MOV     M, B
-        JNC     MAIN1
-        ADI     5               ;COUNTER STARTED OVER
-MAIN1:  STA     FRAMES
-        IN      KSCAN
-        ORA     A
-        CNZ     KEYS
-        LDA     PAUSED
-        ORA     A
-        JNZ     SPARE1
-MAIN2:  LDA     DR              ;IS THE ROW THAT COMES INTO VIEW READY?
-        LXI     H, TR
-        SUB     M
-        CPI     ROWS+1
-        JC      LATE            ;NO: THE SONG HAS TO WAIT
-        CALL    STEP
-        LXI     H, FRAMES
-        DCR     M
-        JNZ     MAIN2
-        JMP     SPARE
-LATE:   LXI     H, STALLS
-        INR     M
-;
 ; WHAT IS LEFT OF THE FRAME: NEXT ROWS, KEYS THAT CHANGE THEIR COLOR, AND THEN
 ; THE MIDI FILE
 ;
+MAIN:   LXI     H, LASTF
+        IN      FRAME
+        CMP     M
+        CNZ     TICK
 SPARE:  LDA     DR
         LXI     H, TR
         SUB     M
@@ -294,6 +286,67 @@ SPARE1: LDA     KQR
         CALL    PARSE
         JMP     MAIN
 ;
+; IN BETWEEN: HAS A NEW FRAME BEGUN? ONLY A CHANGES
+;
+POLL:   PUSH    H
+        LXI     H, LASTF
+        IN      FRAME
+        CMP     M
+        JZ      POLL1
+        PUSH    D
+        PUSH    B
+        CALL    TICK
+        POP     B
+        POP     D
+POLL1:  POP     H
+        RET
+;
+; A NEW FRAME. HL: LASTF, A: FRAME
+;
+TICK:   MOV     B, A
+        SUB     M
+        MOV     M, B
+        DCR     A
+        JNZ     TICK4
+TICK1:  LDA     PAUSED
+        ORA     A
+        JNZ     TICKP
+        LDA     DR              ;IS THE ROW THAT COMES INTO VIEW READY?
+        LXI     H, TR
+        SUB     M
+        CPI     ROWS+1
+        JC      LATE            ;NO: THE SONG HAS TO WAIT
+        CALL    STEP
+TICK2:  IN      KSCAN
+        ORA     A
+        RZ
+        JMP     KEYS
+LATE:   LXI     H, STALLS
+        INR     M
+        JMP     TICK2
+;
+TICKP:  ANI     2               ;THE SONG BEGINS WHEN ENOUGH ROWS ARE READY,
+        JZ      TICK2
+        LDA     DR
+        CPI     ROWS+LEAD
+        JC      TICK2
+        LXI     H, PAUSED       ;UNLESS SOMEONE HIT SPACE ALREADY
+        MOV     A, M
+        ANI     1
+        MOV     M, A
+        CALL    SETVS
+        JMP     TICK2
+;
+TICK4:  JP      TICK5           ;THE COUNTER STARTED OVER
+        ADI     5
+        JZ      TICK1
+TICK5:  STA     FRAMES          ;SO MANY FRAMES WERE MISSED
+TICK6:  CALL    TICK1
+        LXI     H, FRAMES
+        DCR     M
+        JNZ     TICK6
+        JMP     TICK1
+;
 ; ---------------------------------------------------------------------
 ; STEP: THE NEXT FRAME. TIME t IS IN ROW -t OF VIDEO MEMORY, OR -t/2
 ; ---------------------------------------------------------------------
@@ -303,7 +356,7 @@ STEP:   LHLD    T
         SHLD    T
         LDA     SLOW
         ANA     L
-        JNZ     STEP1           ;THE PICTURE STAYS WHERE IT IS
+        JNZ     STEPV           ;IT WILL MOVE WITH THE NEXT FRAME
         LXI     H, TR
         INR     M
         XRA     A               ;FIRST ROW OF THE KEYS = -(TR-1)
@@ -321,7 +374,10 @@ STEP:   LHLD    T
         LXI     D, KLOWER+COL
         LXI     B, 1<<8|160
         DW      BLIT
-        LDA     KROW
+        LDA     SLOW
+        ORA     A
+        JNZ     STEP1           ;THE PICTURE STAYS FOR TWO FRAMES
+STEPV:  LDA     KROW
         ADI     255-ROWS-1      ;FOR THE NEXT FRAME
         OUT     VSTART
 STEP1:  LXI     H, CUT          ;A DRUM CHANGES ITS WAVE, OR IT ENDS
@@ -340,11 +396,16 @@ STEP1:  LXI     H, CUT          ;A DRUM CHANGES ITS WAVE, OR IT ENDS
         ORA     M
 STEP2:  OUT     WAVE0
 ;
-; THE EVENTS OF THIS FRAME
+; THE EVENTS OF THIS FRAME. WHAT DOES NOT FIT INTO IT IS LEFT FOR THE NEXT ONE
 ;
 PLAY:   LDA     T+1
         ORA     A
         RM                      ;BEFORE THE START
+        JMP     PLAY0
+PLAYN:  LXI     H, LASTF
+        IN      FRAME
+        CMP     M
+        RNZ
 PLAY0:  LHLD    PPTR
         LDA     WPTR
         CMP     L
@@ -352,9 +413,10 @@ PLAY0:  LHLD    PPTR
         LDA     WPTR+1
         CMP     H
         RZ
-PLAY1:  LDA     T
-        CMP     M
-        RNZ
+PLAY1:  LDA     T               ;THE NEXT ONE IS NEVER MORE THAN 240 FRAMES AWAY
+        SUB     M
+        CPI     16
+        RNC
         INR     L
         MOV     D, M            ;CODE
         INR     L
@@ -371,7 +433,7 @@ PLAY2:  SHLD    PPTR
         MOV     A, D
         ADD     A
         JC      PLAYON
-        JZ      PLAY0
+        JZ      PLAYN
         CPI     2
         JZ      STOP1
         CPI     4
@@ -379,7 +441,7 @@ PLAY2:  SHLD    PPTR
         CPI     6
         JZ      STOP3
         CPI     ENDEV<<1
-        JNZ     PLAY0
+        JNZ     PLAYN
         JMP     AGAIN
 PLAYON: JZ      DRUM
         CPI     2
@@ -388,7 +450,27 @@ PLAYON: JZ      DRUM
         JZ      NOTE2
         CPI     6
         JZ      NOTE3
-        JMP     PLAY0
+        JMP     PLAYN
+;
+; VSTART FOR THE NEXT FRAME, WHEN THE PICTURE STOPS OR BEGINS TO MOVE
+;
+SETVS:  LDA     PAUSED
+        ORA     A
+        JNZ     SETVS1
+        LDA     SLOW
+        ORA     A
+        JZ      STEPV1
+        LDA     T
+        RRC
+        JC      STEPV1
+SETVS1: LDA     KROW
+        ADI     255-ROWS
+        OUT     VSTART
+        RET
+STEPV1: LDA     KROW
+        ADI     255-ROWS-1
+        OUT     VSTART
+        RET
 ;
 ; DRUMS ON VOICE 0: NOISE, OR WAVE 0 AT THE FREQUENCY OF THE PICTURE
 ;
@@ -432,7 +514,7 @@ DRUM1:  ORA     M
         DW      OFF0
         ORA     C
         OUT     WAVE0
-        JMP     PLAY0
+        JMP     PLAYN
 ;
 ; A KEY GETS COLOR A, 0 = ITS OWN. NOTE B
 ;
@@ -449,7 +531,7 @@ KEYQ:   MOV     C, A
         MOV     M, B
         INX     H
         MOV     M, C
-        JMP     PLAY0
+        JMP     PLAYN
 ;
 ;VOICES
 ;
@@ -542,6 +624,10 @@ KEYB1:  MVI     H, KUPPER>>8
 DRAW:   LHLD    DT
         XCHG
         LHLD    PT              ;ALL FRAMES OF THIS ROW HAVE TO BE KNOWN
+        MOV     A, H
+        SUB     D
+        CPI     2
+        JNC     DRAWK           ;MORE THAN 256 FRAMES AHEAD
         LDA     SLOW
         CMA
         ADD     L
@@ -553,7 +639,7 @@ DRAW0:  MOV     A, L            ;PT - 1 - SLOW - DT
         MOV     A, H
         SBB     D
         JM      SPARE1          ;NOT KNOWN YET
-        LHLD    DPTR
+DRAWK:  LHLD    DPTR
 DRAW1:  LDA     WPTR
         CMP     L
         JNZ     DRAW2
@@ -601,7 +687,7 @@ DRAW3:  MOV     A, D
         DCR     L
         MOV     M, C
         POP     H
-        JMP     DRAW1
+        JMP     DRAWN
 DRAWON: ANI     7FH
         JZ      DRAWDR
         PUSH    H               ;A NEW NOTE: REMEMBER IT
@@ -618,7 +704,7 @@ DRAWON: ANI     7FH
         INR     L
         MOV     M, D
 DRAW4:  POP     H
-        JMP     DRAW1
+        JMP     DRAWN
 DRAWDR: PUSH    H               ;A DRUM: A LINE ACROSS THE SCREEN
         MVI     H, DRLINE>>8
         MOV     A, C
@@ -630,8 +716,10 @@ DRAWDR: PUSH    H               ;A DRUM: A LINE ACROSS THE SCREEN
         ORA     B
         MOV     M, A
         POP     H
-        JMP     DRAW1
+        JMP     DRAWN
 ;
+DRAWN:  CALL    POLL
+        JMP     DRAW1
 DRAW5:  LDA     SLOW            ;TWO FRAMES IN ONE ROW?
         ORA     A
         JZ      DRAW9
@@ -663,6 +751,8 @@ DRAW6:  LXI     H, DR
         MOV     A, M
         ORA     A
         JZ      DRAW8
+        CALL    POLL
+        MOV     A, M
         MVI     M, 0
         CPI     8
         JC      DRAW7
@@ -707,7 +797,7 @@ DRAW8:  LHLD    DT
         JNC     DRAW10
         INR     H
 DRAW10: SHLD    DT
-        JMP     SPARE
+        JMP     MAIN
 ;
 ; ---------------------------------------------------------------------
 ; PARSE: READ THE MIDI FILE UNTIL THE NEXT FRAME BEGINS. THE TRACKS ARE SORTED
@@ -725,6 +815,8 @@ PARSE:  LHLD    WPTR            ;IS THERE A PAGE OF ROOM?
 PARSE1: LDA     PPTR+1
         CMP     H
         RZ
+        LDA     LASTF           ;NOT THE PORT: A FRAME MAY HAVE BEGUN JUST NOW
+        STA     PFRAME
 PARSE2: LDA     ORDER
         MOV     L, A
         MVI     H, TRACKS>>8
@@ -762,7 +854,7 @@ NEXTFR: LHLD    PT
         CPI     240
         MVI     B, NOPEV
         CNC     EMIT
-MORE:   LXI     H, LASTF
+MORE:   LXI     H, PFRAME
         IN      FRAME
         CMP     M
         JZ      PARSE2
@@ -847,7 +939,13 @@ NEXT:   MOV     A, M
         ORA     A
         JM      NEXTL           ;MORE THAN 7 BITS
         JNZ     NEXT0
-        LDA     ORDER           ;AT THE SAME TIME: NO NEED TO LOOK AT THE OTHERS
+        LDA     PFRAME          ;AT THE SAME TIME: NO NEED TO LOOK AT THE OTHERS,
+        MOV     C, A            ;AS LONG AS THIS FRAME LASTS
+        IN      FRAME
+        SUB     C
+        MVI     A, 0
+        JNZ     NEXT0
+        LDA     ORDER
         ADI     3
         MOV     E, A
         MVI     D, TRACKS>>8
@@ -1041,7 +1139,10 @@ SETTP1: XCHG
         SHLD    TPF
         RET
 ;
-DIV:    MVI     A, 16           ;DE = HL:DE / BC, HL = REST
+DIV:    CALL    POLL            ;DE = HL:DE / BC, HL = REST. 3 MS FOR 8 BITS
+        CALL    DIV8
+        CALL    POLL
+DIV8:   MVI     A, 8
 DIV1:   STA     COUNT
         XCHG
         DAD     H
@@ -1879,6 +1980,9 @@ KEYS:   LXI     H, KUP
         MOV     A, M
         XRI     1
         MOV     M, A
+        PUSH    PSW
+        CALL    SETVS
+        POP     PSW
         JZ      KEYS1N
         DW      OFF0            ;LET EVERYTHING FADE
         DW      OFF0+100H
@@ -1893,15 +1997,39 @@ KEYS1N: IN      KSCAN
         ORA     A
         RZ
         JMP     KEYS
-KEYS2N: MVI     M, 1
+KEYS2N: MVI     M, 3
         JMP     KEYS1N
+;
+; BACK TO CP/M. ITS MEMORY IS AS IT WAS, AND IT STILL WAITS FOR THE KERNEL TO SAY
+; THAT OUR LAST RECORD ARRIVED (CALL 3CH). BUT WE ARE WHERE THE KERNEL WAS
 ;
 LEAVE:  XRA     A
         OUT     KSCAN
         LXI     H, 0            ;NOTHING OF THE PICTURE STAYS
         LXI     B, 128<<8|240
         CALL    BOTH
-        MVI     A, 255          ;THE CONSOLE BEGINS AT ROW 0
+        MVI     A, TEXT
+        DW      REBOOT          ;STARTS AT 100H
+;
+BACK:   MVI     A, 255          ;AN EMPTY SCREEN FOR THE CONSOLE
         OUT     VSTART
-        MVI     A, 62           ;TEXT, 80 X 37
-        DW      REBOOT
+        XRA     A
+        OUT     CONY
+        IN      VIDH
+        CMA
+        INR     A
+        OUT     CONH
+        LXI     D, 0F002H       ;THE KERNEL, AS IN BOOT.ASM
+        MVI     C, 15
+        DW      CPROM
+        LXI     B, 0101H        ;THE ANSWER CP/M WAITS FOR. THE ONE ON THE SERIAL
+        LXI     D, 0            ;PORT MAY WAIT FOR A KEY: NONE
+        MVI     A, 2
+        DW      IPCSND
+        MVI     A, 3
+        DW      IPCSND
+        XRA     A
+        STA     0E500H          ;NO BREAK
+        INR     A
+        OUT     RXEN
+        JMP     0F000H
