@@ -1,5 +1,4 @@
 #!/usr/bin/env ruby
-#require 'distribution'
 
 def print_ext_addr(addr)
   print_data [2, 0, 0, 4, (addr >> 8) & 0xff, addr & 0xff]
@@ -68,13 +67,33 @@ def print_af(offset, opts = {})
   end
 end
 
+# Gaussian noise for wave 14, chosen by ear. Wave 15 is the same upside down. Voice 0 starts them again in
+# every frame, and the sign of the other voices picks one. What repeats is the average of both: nothing.
+NOISE = [
+   -12, -75,  37, -39, -25,   9,  52, -28,   5, -43,  27, -54,  48,  -2,  -8, -77,
+    -2, -63,   2,  24,  39,  41,  55,  81,  30, -73, -46, -67,  46,  -4, -32,  -9,
+    -5, -62, -49, -83,  26, -47,  -2,  -3, -27,  67,  -9,  62,  49, -26, -18,  11,
+    50, -17,  17,   1, -24,   6,  28, -60,  93,  19,  -6, -64, -22,  23, -71, -46,
+    57,  33,  42, -15, -24,  23, -38,  40,   6,  10,   5,  17, -50, -16,  86,  89,
+     8, -61,  16,  65,  75,   8, -29,  64, -22,  22,  -5,  39,   5,  17, 111,  14,
+    27, -21,  21, -11, -29,-103,   8,  28,  38,  -6,  18,  -1,-111, -23, -19,  33,
+   -34, -65,  29, -30, -59,  71,  59, -18,   0,  35, -81,  57,  32, -37, -57,   9,
+   -33,   2,  25,  34, -49,  83,  21,  53,   7, -41,  63,  22,  73, -35, -12, -31,
+   -20, -13, -14,  -4, -44,  16, -23,  12,  14, -42,  43, -41,  36,   0,-127,  46,
+   -20, -52, -37, -55,  26,  37, -17, -13,  10, -86,  54,  44,   1, -31,  31,  20,
+   -93, -39,  19, -89, -68,   2, -19,  68,   3,  -7, -56,  20, -25,  47, -16,   4,
+    -3,  25,   7, -21, -32,  -1,  11,  32, -53,  -7, -70, -15,  41, -33,  56,  24,
+     4, 103, -10, -28,  15,  13,   3,  31,  45,  43, 127,  -8, -27,  15, -79,  70,
+    60,  12, -57, -48, -26,  61, -10, -36, -36, -14, -40, -17,  18,  34,  79,  12,
+   -11,  77,  -8,  13, -51, -97,  36,  51, -34, -12,  49, -43,  97,  29,  -5, -45
+].freeze
+
 MAX_VOICE = 13
 # ALU function: WAV (wavetable sythesizer)
 # Gain/Wave - HL, sample index - acc
 # L) A = signed 7-bit sample of bandlimited (L even) square (L odd) or sawtooth
 # H) A = attenuate from -12db in -1.5dB steps to mute
 def print_wav(offset, opts = {})
-  #normal = Distribution::Normal.rng                     # RNG with mean 0, sigma 1
   h = 16.times.map do |n|                               # fundamental (f), harmonics (2f-16f)
     f = 128.0/(n.to_f+1.0)
     256.times.map {|i| Math.sin(i.to_f * Math::PI/f)}
@@ -85,10 +104,7 @@ def print_wav(offset, opts = {})
       [*0..255].pack('C*').unpack('c*').map {|i| (i.to_f*m).round&0xFF}
     else
       if a > MAX_VOICE                                  # noise in position 14 and 15
-        256.times.map { rand(256) }                     # simple random noise
-#       300.times.map { (normal.call*48).round }.       # normal dist scaled by 48
-#         select {|i| i.between? -128, 127}.            # select within dynamic range
-#           first(256).map {|i| i&0xFF}                 # sample 256 and convert to byte
+        NOISE.map {|i| (a.even? ? i : -i)&0xFF}         # 15 is 14 upside down
       else
         w = 256.times.map do |i|
           h.first(a+1).each_with_index.map do |j,k|     # limit band to a+1

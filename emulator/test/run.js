@@ -104,6 +104,41 @@ LAST:   NOP
     for (let level = 0; level < 16; level++) for (let before = 0; before < 256; before++) assert.strictEqual(m.nova.ram[0x12000 + level * 256 + before], level << 4 | before & 15);
   },
 
+  'the noise does not repeat'() {                    // voice 0, with and without a quiet noise on voice 1
+    const alike = quiet => {
+      const m = start(), n = m.nova, heard = [];
+      m.assemble(inKernel(8) + `
+        MVI     A,1             ;1+1 VOICES
+        OUT     0AH
+        MVI     A,14            ;VOICE 1: NOISE WITH THIS SUSTAIN LEVEL, NOTE 28
+        LXI     B,0F00H
+        LXI     D,${quiet * 256 + 15}
+        DW      41DDH
+        MVI     A,28
+        DW      49DDH
+        DW      45DDH           ;OFF, ON: STRAIGHT TO THE SUSTAIN LEVEL
+        DW      4DDDH
+        MVI     A,14            ;VOICE 0: NOISE, FULL LEVEL
+        MVI     D,15
+        DW      40DDH
+        DW      4CDDH
+HERE:   JMP     HERE
+LAST:   NOP
+`);
+      m.waitFor(() => n.ram[0x8EFF] === 0xFE); m.run(0.5);
+      assert.strictEqual(n.ram[0x95FF], quiet * 16 + 14, 'voice 1');
+      for (let from = n.aw, part = 0; part < 50; part++) { m.run(0.02); for (; from < n.aw; from++) heard.push(n.abuf[from & n.AN - 1]); }
+      const middle = heard.reduce((a, b) => a + b) / heard.length, v = heard.map(x => x - middle), frame = n.timing.lines;
+      let same = 0, all = 0;
+      for (let i = 0; i < v.length - frame; i++) { same += v[i] * v[i + frame]; all += v[i] ** 2; }
+      return same / all;
+    };
+    const alone = alike(0), mixed = alike(4);
+    assert.ok(alone > 0.99, `alone it should repeat, but only ${alone.toFixed(2)} of it does`);
+    assert.ok(Math.abs(mixed) < 0.15, `${mixed.toFixed(2)} of it repeats`);
+    return `${Math.round(alone * 100)}% repeats alone, ${Math.round(mixed * 100)}% with a quiet noise on voice 1`;
+  },
+
   'XFER sends a file'() {                            // to an XMODEM receiver that asks for CRC
     const m = start(), want = lib('dump.com'), got = [], byte = i => m.sent().charCodeAt(i);
     const crc = (c, b) => { c ^= b << 8; for (let i = 0; i < 8; i++) c = (c << 1 ^ (c & 0x8000 ? 0x1021 : 0)) & 0xFFFF; return c; };
