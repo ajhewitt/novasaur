@@ -36,7 +36,7 @@ node emulator/test/run.js               # everything, about a minute
 node emulator/test/run.js blocks        # only the tests with this word in their name
 ```
 
-They start the ROM from `make_rom` without a browser and check that it boots, that the drives, BASIC and the serial port work, that XTEST passes, that the block instructions draw what a model says and stay out of the system's columns, that scaled sprites do no harm whatever their tables say, that a program cannot start the inner steps of long instructions or reach the messages of other contexts, and that every hex file in `lib` is what its source in `src` gives. The games bring their own tests: a robot plays them, and the screen is compared with what it should show.
+They start the ROM from `make_rom` without a browser and check that it boots, that the drives, BASIC and the serial port work, that XTEST passes, that the block instructions draw what a model says and stay out of the system's columns, that scaled sprites do no harm whatever their tables say, that a program cannot start the inner steps of long instructions or reach the messages of other contexts, and that every hex file in `lib` is what its source in `src` gives. The games bring their own tests: a robot plays them, and the screen is compared with what it should show. The tracker has some, too: they compare what sounds with the MIDI file.
 
 `node emulator/shot.js program.com picture.png` runs a program and saves the screen.
 
