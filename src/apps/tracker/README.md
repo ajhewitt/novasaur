@@ -6,7 +6,7 @@ Plays MIDI files. The notes fall onto the keys of a piano, and they sound when t
 
 `lib/tracker.com` runs from CP/M. `A>TRACKER SONG` plays SONG.MID, and `A>TRACKER` plays the song that comes with it: "In the Hall of the Mountain King" by Edvard Grieg. Space pauses, Esc goes back to CP/M. It needs ROM v2.
 
-Three notes sound at a time, on voices 1 to 3, and voice 0 plays the drums (channel 10). When a song needs more, one of the three makes room, or the new note stays silent and is drawn in gray. Every MIDI program gets one of 15 sounds. Volume, expression, the sustain pedal and tempo changes work, pitch bend does not. A file can have 48 kB and 31 tracks.
+Three notes sound at a time, on voices 1 to 3, and voice 0 plays the drums (channel 10). When a song needs more, the bass and the melodies come first, and chords make room. What stays silent is drawn in gray, and a long note comes back when a voice is free. Of several drums at the same time, the most important one is heard: snare, clap, crash, kick, and hi-hats last. Every MIDI program gets one of 15 sounds. Volume, expression, the sustain pedal and tempo changes work, pitch bend does not. A file can have 48 kB and 31 tracks. CP/M reads about 3 kB per second, and shows a dot for each of them.
 
 ## How it works
 

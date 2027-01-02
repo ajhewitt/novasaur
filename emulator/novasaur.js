@@ -337,9 +337,9 @@ function createNovasaur(rom, opts) {
     }
     return true;
   }
-  function fcbName(name) {
+  function fcbName(name) {               // without the characters that end a name on the command line, and _ is one of them
     const m = name.toUpperCase().replace(/^.*[\\/]/, '').match(/^(.*?)(?:\.([^.]*))?$/);
-    const cl = s => (s || '').replace(/[^A-Z0-9$#@!%()\-+&_]/g, '');
+    const cl = s => (s || '').replace(/[^A-Z0-9$#@!%()\-+&]/g, '');
     return [(cl(m[1]) || 'FILE').slice(0, 8).padEnd(8), cl(m[2]).slice(0, 3).padEnd(3)];
   }
   function listA() {

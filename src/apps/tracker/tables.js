@@ -60,20 +60,24 @@ const INSTRUMENTS = [
 const programs = new Uint8Array(256);
 for (let p = 0; p < 128; p++) programs[p] = p === 45 || p === 46 ? 13 : p >= 52 && p <= 54 ? 6 : p === 81 ? 11
   : [0, 1, 2, 3, 4, 5, 5, 7, 8, 9, 10, 6, 12, 13, 14, 15][p >> 3];
-// Drums of voice 0: wave, release, then after so many frames another wave or the end, loudness. Last: which line goes
-// across the screen. Wave 0 has the frequency of the picture on this voice, 75 Hz
+// Who gives way when there are more notes than voices: 0 the bass last, then melodies, and pads first
+const RANKS = [2, 2, 1, 2, 0, 2, 3, 1, 1, 1, 1, 1, 3, 2, 3, 3];
+// Drums of voice 0: wave, release, then after so many frames another wave or the end, loudness, and for how many frames
+// less important drums leave it alone. Last: which line goes across the screen. Wave 0 has the frequency of the picture
+// on this voice, 75 Hz. When several drums hit at the same time, the last one in this list is heard
 const END = 0x80, DRUMS = [
-  [NOISE, 1, 1, END, 0, 0],
-  [NOISE, 4, 1, SINE, 15, 1],  // 1 bass drum
-  [SINE, 3, 1, NOISE, 15, 2],  // 2 snare drum
-  [NOISE, 5, 3, END, 9, 0],    // 3 closed hi-hat
-  [NOISE, 2, 0, END, 9, 0],    // 4 open hi-hat, ride
-  [NOISE, 1, 0, END, 14, 2],   // 5 crash
-  [NOISE, 3, 1, SINE, 13, 0],  // 6 toms
-  [NOISE, 6, 2, END, 13, 0]    // 7 claves, clap, small things
+  [NOISE, 1, 1, END, 0, 0, 0],
+  [NOISE, 5, 3, END, 9, 1, 0],    // 1 closed hi-hat, shaker
+  [NOISE, 6, 2, END, 13, 1, 0],   // 2 small things
+  [NOISE, 2, 0, END, 9, 1, 0],    // 3 open hi-hat, ride
+  [NOISE, 3, 1, SINE, 13, 6, 0],  // 4 toms
+  [NOISE, 4, 1, SINE, 15, 7, 1],  // 5 bass drum
+  [NOISE, 1, 0, END, 14, 20, 2],  // 6 crash
+  [NOISE, 6, 3, END, 14, 7, 2],   // 7 clap, side stick
+  [SINE, 3, 1, NOISE, 15, 7, 2]   // 8 snare drum
 ];
-const KIT = { 35: 1, 36: 1, 37: 7, 38: 2, 39: 7, 40: 2, 41: 6, 42: 3, 43: 6, 44: 3, 45: 6, 46: 4, 47: 6, 48: 6, 49: 5, 50: 6, 51: 4, 52: 5, 53: 4,
-  54: 3, 55: 5, 56: 7, 57: 5, 58: 4, 59: 4, 60: 7, 61: 7, 62: 7, 63: 7, 64: 7, 65: 7, 66: 7, 67: 7, 68: 7, 69: 3, 70: 3, 75: 7, 76: 7, 77: 7, 80: 3, 81: 4 };
+const KIT = { 35: 5, 36: 5, 37: 7, 38: 8, 39: 7, 40: 8, 41: 4, 42: 1, 43: 4, 44: 1, 45: 4, 46: 3, 47: 4, 48: 4, 49: 6, 50: 4, 51: 3, 52: 6, 53: 3,
+  54: 1, 55: 6, 56: 2, 57: 6, 58: 3, 59: 3, 60: 2, 61: 2, 62: 2, 63: 2, 64: 2, 65: 2, 66: 2, 67: 2, 68: 2, 69: 1, 70: 1, 75: 2, 76: 2, 77: 2, 80: 1, 81: 3 };
 for (const [n, d] of Object.entries(KIT)) programs[128 + +n] = d;
 const release = r => -r * 8;                                               // what the register of the HAL holds
 // Level of a note from volume (12 is the usual 100) and velocity, both 0 to 15. At most 12, the drums need the rest
@@ -140,8 +144,8 @@ LINE1   EQU     ${LINES[0]}
 LINE2   EQU     ${LINES[1]}
         ORG     ($+255)&0FF00H
 ${page('NX', notes)}${page('LANES', lanes)}${page('KEYS1', keys1)}${page('KEYS2', keys2)}${page('PROGS', programs)}${page('LEVELS', levels)}${page('SCALE', scale)
-}${page('INSTR', INSTRUMENTS.flatMap(([s, d, r, w]) => [s, d, release(r) & 255, w]))}${page('DRUMS', DRUMS.flatMap(d => [...d.slice(0, 5), 0, 0, 0]))}${page('DRLINE', DRUMS.map(d => d[5]))
-}${page('COLORS', COLORS.flat())}        ORG     ($+255)&0FF00H
+}${page('INSTR', INSTRUMENTS.flatMap(([s, d, r, w]) => [s, d, release(r) & 255, w]))}${page('DRUMS', DRUMS.flatMap(d => [...d.slice(0, 6), 0, 0]))}${page('DRLINE', DRUMS.map(d => d[6]))
+}${page('COLORS', COLORS.flat())}${page('RANKS', RANKS)}        ORG     ($+255)&0FF00H
 `;
 
 module.exports = { voices, data, column: n => column(visible(n)), COLORS, INSTRUMENTS, DRUMS, programs, levels, scale };

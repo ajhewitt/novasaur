@@ -139,6 +139,12 @@ LAST:   NOP
     return `${Math.round(alone * 100)}% repeats alone, ${Math.round(mixed * 100)}% with a quiet noise on voice 1`;
   },
 
+  'any file name works on the command line'() {     // _ ends a name there, just like a blank
+    const m = start(), name = m.nova.writeFile('a_file with.too many-words.txt', Buffer.from('here it is\r\n\x1a'));
+    m.type('\x03'); m.run(0.3); m.command('TYPE ' + name); m.waitFor(/here it is/);
+    return name;
+  },
+
   'XFER sends a file'() {                            // to an XMODEM receiver that asks for CRC
     const m = start(), want = lib('dump.com'), got = [], byte = i => m.sent().charCodeAt(i);
     const crc = (c, b) => { c ^= b << 8; for (let i = 0; i < 8; i++) c = (c << 1 ^ (c & 0x8000 ? 0x1021 : 0)) & 0xFFFF; return c; };

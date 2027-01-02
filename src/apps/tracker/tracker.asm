@@ -40,9 +40,12 @@ OFF0    EQU     44DDH   ;GATE OFF
 KSCAN   EQU     0AH     ;IN: KEYS, OUT: AUDIO MODE
 RXEN    EQU     0BH     ;SERIAL INPUT ON
 WAVE0   EQU     0EH     ;LEVEL, WAVE
+VIDL    EQU     28H     ;CONSOLE: FIRST COLUMN,
+VIDR    EQU     29H     ;THE ONE AFTER THE LAST,
 VIDH    EQU     2AH     ;ROWS ON SCREEN
 CONH    EQU     2BH     ;CONSOLE: ROWS LEFT, NEGATIVE
 CONY    EQU     2DH     ;CONSOLE: ROW OF VIDEO MEMORY
+CONF    EQU     2FH     ;CONSOLE: FONT AND COLOR
 VSTART  EQU     30H     ;ROW OF VIDEO MEMORY ABOVE THE FIRST ONE ON SCREEN
 VMODE   EQU     31H
 FRAME   EQU     3BH     ;-5 TO -1
@@ -56,6 +59,8 @@ COL     EQU     5       ;FIRST COLUMN ON SCREEN
 ROWS    EQU     192     ;ROWS ABOVE THE KEYS = FRAMES FROM THE TOP TO THE KEYS
 KEYUP   EQU     32      ;ROWS WITH BLACK KEYS
 KEYLOW  EQU     16      ;ROWS BELOW THEM
+CHORD   EQU     3       ;NOTES OF A CHANNEL THAT MAKE A CHORD
+HOLDOF  EQU     12      ;FRAMES BEFORE A NOTE THAT WAITS GETS A FREE VOICE
 LEAD    EQU     14      ;ROWS DRAWN AHEAD AT MOST
 ;
 NOPEV   EQU     40H     ;NOTHING, KEEPS THE TIMES LESS THAN 256 FRAMES APART
@@ -113,8 +118,17 @@ READ:   PUSH    H
         DAD     D
         MOV     A, H
         CPI     0DEH
-        JC      READ
-        LXI     D, TOOBIG
+        JNC     READ0
+        ANI     3
+        ORA     L
+        JNZ     READ
+        PUSH    H               ;A DOT FOR EVERY KILOBYTE, ABOUT 3 PER SECOND
+        MVI     E, '.'
+        MVI     C, 2
+        CALL    BDOS
+        POP     H
+        JMP     READ
+READ0:  LXI     D, TOOBIG
         JMP     PRINT
 READ1:  SHLD    SONGE
         LXI     H, FCB+1        ;THE NAME, FOR SONGS WITHOUT A TITLE
@@ -155,8 +169,8 @@ MTHD:   DB      'M', 'T', 'h', 'd', 0, 0, 0, 6
 HELLO:  DB      'TRACKER', 13, 10, '$'
 OLDROM: DB      'This needs v2 of the ROM', 13, 10, '$'
 NOFILE: DB      'No file', 13, 10, '$'
-TOOBIG: DB      'The file is too big', 13, 10, '$'
-NOMIDI: DB      'Not a MIDI file', 13, 10, '$'
+TOOBIG: DB      13, 10, 'The file is too big', 13, 10, '$'
+NOMIDI: DB      13, 10, 'Not a MIDI file', 13, 10, '$'
 ;
 ; ---------------------------------------------------------------------
 ; THE KERNEL PART
@@ -204,10 +218,8 @@ INIT2:  MVI     M, 0
         SHLD    DT
         MOV     A, L
         STA     DR
-        LXI     H, ROWS+8       ;THE SONG BEGINS A LITTLE LATER
-        SHLD    PT
-        MOV     A, L
-        STA     LASTE
+        LXI     H, ROWS+8       ;THE SONG BEGINS A LITTLE LATER. LASTE IS 0: THE FIRST EVENT
+        SHLD    PT              ;MUST NOT BE MORE THAN 240 FRAMES AWAY, EITHER
         MVI     A, HISS         ;ALL QUIET
         LXI     B, 0F00H
         LXI     D, 15
@@ -847,6 +859,9 @@ PARSE2: LDA     ORDER
 NEXTFR: LHLD    PT
         INX     H
         SHLD    PT
+        LDA     RTIME
+        CMP     L
+        CZ      RESUME
         LDA     LASTE
         MOV     B, A
         MOV     A, L
@@ -1254,7 +1269,7 @@ PEDAL1: INR     L
         MVI     H, VARS>>8
         MOV     A, M
         ORA     A
-        JZ      PEDAL1
+        JP      PEDAL1
         DCR     L
         MOV     A, M
         INR     L
@@ -1264,10 +1279,25 @@ PEDAL1: INR     L
         DCR     L
         DCR     L
         CALL    FREE
+        CALL    FREED
         POP     H
         JMP     PEDAL1
 ;
-ALLOFF: MVI     L, 1
+ALLOFF: XRA     A
+        STA     NWAIT
+        MOV     L, C
+        MVI     H, POLY>>8
+        MOV     A, M
+        MVI     M, 0
+        CPI     CHORD
+        JC      ALLOF0
+        MOV     A, C
+        ADI     RANK&0FFH
+        MOV     L, A
+        MOV     A, M
+        SUI     8
+        MOV     M, A
+ALLOF0: MVI     L, 1
 ALLOF1: INR     L
         INR     L
         INR     L
@@ -1294,10 +1324,27 @@ PROGRM: MOV     E, M
         MVI     D, PROGS>>8
         LDAX    D
         MOV     M, A
+        ADI     RANKS&0FFH      ;WHO GIVES WAY FIRST
+        MOV     L, A
+        MVI     H, RANKS>>8
+        MOV     E, M
+        MVI     H, RANK>>8
+        MOV     L, C
+        MOV     A, M
+        CPI     CHORD
+        MOV     A, E
+        JC      PROGR1
+        ADI     8
+PROGR1: MOV     E, A
+        MOV     A, C
+        ADI     RANK&0FFH
+        MOV     L, A
+        MOV     M, E
         POP     H
         JMP     NEXT
 ;
-; A VOICE: NOTE (+80H = FREE), CHANNEL, HELD BY THE PEDAL, WHEN IT STARTED
+; A VOICE: NOTE (+80H = FREE), CHANNEL, WHEN IT STARTED, UPPER HALF FIRST (+80H = ONLY
+; THE PEDAL HOLDS IT)
 ; HL: VOICE THAT ENDS. ITS EVENT, AND TO THE END OF THE LINE
 ;
 FREE:   PUSH    B
@@ -1322,7 +1369,27 @@ FREE:   PUSH    B
 NOTEOF: MOV     B, M
         INX     H
         INX     H
-NOTEO1: PUSH    H
+NOTEO1: MOV     A, C
+        CPI     9
+        JZ      NEXT            ;DRUMS END BY THEMSELVES
+        PUSH    H
+        MOV     L, C            ;ONE NOTE LESS ON THIS CHANNEL
+        MVI     H, POLY>>8
+        MOV     A, M
+        ORA     A
+        JZ      NOTEO0
+        DCR     M
+        CPI     CHORD
+        JNZ     NOTEO0
+        MOV     A, C            ;NO CHORD ANY MORE
+        ADI     RANK&0FFH
+        MOV     L, A
+        MOV     A, M
+        SUI     8
+        MOV     M, A
+NOTEO0: LDA     NWAIT
+        ORA     A
+        CNZ     UNWAIT
         LXI     H, VARS+4
         MVI     D, 3
         MVI     E, 0            ;DOES ANYONE PLAY THIS NOTE?
@@ -1359,11 +1426,14 @@ NOTEO4: XCHG                    ;DE: VOICE
         ANI     40H
         JNZ     NOTEO6
         CALL    FREE
+        CALL    FREED
         POP     H
         JMP     NEXT
 NOTEO6: INR     L
         INR     L
-        MVI     M, 1
+        MOV     A, M
+        ORI     80H
+        MOV     M, A
         POP     H
         JMP     NEXT
 ;
@@ -1401,7 +1471,19 @@ NOTEON: MOV     B, M
         MOV     A, E
         CPI     15
         JZ      NOTEX           ;SOUND EFFECTS: NO
-        MOV     A, D
+        MOV     L, C            ;ONE NOTE MORE ON THIS CHANNEL
+        MVI     H, POLY>>8
+        INR     M
+        MOV     A, M
+        CPI     CHORD
+        JNZ     NOTEO7
+        MOV     A, C            ;CHORDS GIVE WAY BEFORE ALL OTHERS
+        ADI     RANK&0FFH
+        MOV     L, A
+        MOV     A, M
+        ADI     8
+        MOV     M, A
+NOTEO7: MOV     A, D
         ANI     0FH
         MOV     L, A
         LXI     D, VARS+4       ;DOES THIS NOTE SOUND ALREADY?
@@ -1463,23 +1545,144 @@ LOW:    LDA     VARS+8
         ORA     A
         JM      TAKE4
 ;
-BUSY:   MVI     E, 4            ;ONE THAT ONLY THE PEDAL HOLDS?
+BUSY:   CALL    POLL            ;THIS TAKES A WHILE
+        MVI     E, 4            ;ONE THAT ONLY THE PEDAL HOLDS?
         LDA     VARS+6
         ORA     A
-        JNZ     TAKE1
+        JM      TAKE1
         MVI     E, 12
         LDA     VARS+14
         ORA     A
-        JNZ     TAKE1
+        JM      TAKE1
         MVI     E, 8
         LDA     VARS+10
         ORA     A
-        JNZ     TAKE1
+        JM      TAKE1
 ;
-; ALL BUSY: THE LOWEST AND THE HIGHEST NOTE STAY, THE MIDDLE ONE GOES. BUT NOT
-; IF IT JUST BEGAN AND THE NEW ONE IS IN BETWEEN AS WELL
+; WHICH VOICE PLAYS WHAT MATTERS LEAST? IF THERE ARE SEVERAL, THE LOWEST NOTE
 ;
+        MVI     H, RANK>>8
+        LDA     VARS+5
+        ADI     RANK&0FFH
+        MOV     L, A
+        MOV     D, M            ;1
+        LDA     VARS+9
+        ADI     RANK&0FFH
+        MOV     L, A
+        MOV     E, M            ;2
+        LDA     VARS+13
+        ADI     RANK&0FFH
+        MOV     L, A
+        MOV     A, M            ;3
+        CMP     D
+        JNZ     BUSY1
+        CMP     E
+        JNZ     BUSY1
+        MOV     D, A            ;ALL THREE THE SAME
+        MOV     A, C
+        ADI     RANK&0FFH
+        MOV     L, A
+        MOV     A, M
+        CMP     D
+        JZ      MIDDLE
+        JNC     SHOWN
+        CALL    LOW12
+        LDA     VARS+12
+        CMP     L
+        JC      BUSY5
+        JMP     BUSY6
+BUSY1:  CMP     D
+        JC      BUSY2
+        JZ      BUSY3
+        CMP     E
+        JC      BUSY8           ;2 IS THE HIGHEST
+        MOV     H, A
+        JNZ     BUSY5           ;3 IS
+        LDA     VARS+8          ;2 AND 3
+        MOV     L, A
+        LDA     VARS+12
+        CMP     L
+        JC      BUSY5
+        JMP     BUSY8
+BUSY2:  MOV     A, D            ;1 IS HIGHER THAN 3
+        CMP     E
+        JC      BUSY8
+        JNZ     BUSY7
+        CALL    LOW12           ;1 AND 2
+        MOV     H, D
+        JMP     BUSY6
+BUSY3:  CMP     E               ;1 AND 3
+        JC      BUSY8
         LDA     VARS+4
+        MOV     L, A
+        LDA     VARS+12
+        CMP     L
+        JNC     BUSY7
+BUSY5:  MVI     A, 12
+        JMP     BUSY9
+BUSY7:  MVI     A, 4
+        JMP     BUSY9
+BUSY8:  MVI     A, 8
+        JMP     BUSY9
+BUSY6:  LDA     LOWV
+BUSY9:  STA     LOWV            ;THIS ONE. NOW WE
+        ADI     1
+        MOV     L, A
+        MVI     H, VARS>>8
+        MOV     A, M
+        ADI     RANK&0FFH
+        MOV     L, A
+        MVI     H, RANK>>8
+        MOV     D, M
+        MOV     A, C
+        ADI     RANK&0FFH
+        MOV     L, A
+        MOV     A, M
+        CMP     D
+        JC      BUSYA           ;THE NEW NOTE MATTERS MORE
+        JNZ     SHOWN           ;IT MATTERS LESS THAN ALL OF THEM
+        LDA     LOWV            ;THE SAME: THE LOWER ONE GOES, UNLESS IT JUST BEGAN
+        MOV     L, A            ;AND THE NEW ONE IS EVEN LOWER
+        MVI     H, VARS>>8
+        MOV     A, M
+        CMP     B
+        JC      BUSYA
+        CALL    LOWEST
+        CALL    JUSTNO
+        JC      SHOWN
+BUSYA:  CALL    LOWEST
+        JMP     TAKE1
+LOW12:  MVI     A, 4            ;THE LOWER NOTE OF VOICE 1 AND 2: L. ITS VOICE: LOWV
+        STA     LOWV
+        LDA     VARS+4
+        MOV     L, A
+        LDA     VARS+8
+        CMP     L
+        RNC
+        MOV     L, A
+        MVI     A, 8
+        STA     LOWV
+        RET
+LOWEST: LDA     LOWV
+        MOV     E, A
+        MVI     D, VARS>>8
+        RET
+;
+; NO VOICE FOR THIS ONE. IT IS ONLY SHOWN, AND IT WAITS
+;
+SHOWN:  LDA     PARAM
+        MOV     D, A
+        CALL    WAIT
+        MOV     C, B
+        MVI     B, 84H
+        CALL    EMIT
+        JMP     NOTEX
+;
+; ALL THREE ARE THE SAME, AS IN A PIECE FOR PIANO: THE LOWEST AND THE HIGHEST NOTE
+; STAY, THE MIDDLE ONE GOES. BUT NOT IF IT JUST BEGAN AND THE NEW ONE IS IN BETWEEN
+; AS WELL
+;
+MIDDLE: LDA     VARS+4
         LXI     H, 4<<8|8       ;H = LOWER, L = HIGHER OF 1 AND 2
         LXI     D, VARS+8
         XCHG
@@ -1528,44 +1731,126 @@ STEAL4: POP     B               ;E = MIDDLE, H = LOWEST, L = HIGHEST
         SUB     L
         CPI     3
         JNC     STEAL5
-        POP     D               ;NO VOICE FOR THIS ONE, IT IS ONLY SHOWN
-        MOV     C, B
-        MVI     B, 84H
-        CALL    EMIT
-        JMP     NOTEX
+        POP     D
+        JMP     SHOWN
 STEAL5: POP     D
         JMP     TAKE1
 ;
-UNISON: PUSH    D               ;ANOTHER CHANNEL AT THE SAME TIME: ONE VOICE IS ENOUGH
-        INR     E
-        INR     E
-        INR     E
+; THE NOTE SOUNDS ALREADY, ON VOICE DE, AND ONE VOICE IS ENOUGH FOR IT. IF ANOTHER
+; CHANNEL PLAYS IT, THE ONE THAT MATTERS MORE GETS IT
+;
+UNISON: INR     E
         LDAX    D
-        MOV     L, A
+        DCR     E
+        CMP     C
+        JZ      UNISO2
+        PUSH    D
+        CALL    RANKOF
+        MOV     D, A
+        MOV     A, C
+        PUSH    D
+        CALL    RANKOF
         POP     D
-        LDA     PT
-        SUB     L
-        CPI     3
+        CMP     D
+        POP     D
+        JC      TAKE1
+        JZ      UNISO1
+        LDA     PARAM
+        MOV     D, A
+        CALL    WAIT
+        JMP     NOTEX
+UNISO1: CALL    JUSTNO
         JC      NOTEX
-TAKE1:  XCHG                    ;IT STILL PLAYS SOMETHING ELSE
+        JMP     TAKE1
+UNISO2: CALL    JUSTNO          ;THE SAME CHANNEL: IT BEGINS AGAIN
+        JC      NOTEX
+        JMP     TAKE2
+;
+JUSTNO: MOV     A, E            ;CARRY: VOICE DE BEGAN LESS THAN 3 FRAMES AGO
+        ADI     3
+        MOV     L, A
+        MOV     H, D
+        LDA     PT
+        SUB     M
+        CPI     3
+        RET
+;
+TAKE1:  CALL    PARK
+TAKE2:  CALL    POLL
+        MOV     A, E            ;DID THAT NOTE BEGIN IN THIS VERY FRAME?
+        ADI     3
+        MOV     L, A
+        MOV     H, D
+        LDA     PT
+        CMP     M
+        JNZ     TAKE3
+        DCR     L
+        LDA     PT+1
+        CMP     M
+        JNZ     TAKE3
+        PUSH    D               ;THEN ITS EVENT BECOMES OURS
+        MOV     A, E
+        RRC
+        RRC
+        ORI     80H
+        LHLD    WPTR
+        MOV     D, A
+        MVI     E, 8
+TAKE5:  MOV     A, L
+        ORA     A
+        JZ      TAKE6           ;IT IS ON ANOTHER PAGE, OR MANY EVENTS AGO: THE LONG WAY
+        DCR     L
+        DCR     L
+        DCR     L
+        MOV     A, M
+        CMP     D
+        JZ      TAKE7
+        DCR     L
+        DCR     E
+        JNZ     TAKE5
+TAKE6:  POP     D
+TAKE3:  XCHG                    ;IT STILL PLAYS SOMETHING ELSE
         PUSH    H
         CALL    FREE
         POP     D
         JMP     TAKE
+TAKE7:  INR     L
+        POP     D
+        MOV     A, M            ;THE OTHER NOTE
+        PUSH    PSW
+        MOV     M, B
+        INR     L
+        LDA     PARAM
+        MOV     M, A
+        CALL    SETVOI
+        POP     PSW
+        MOV     C, A            ;IS ONLY SHOWN
+        MVI     B, 84H
+        CALL    EMIT
+        JMP     NOTEX
 TAKE4:  MVI     E, 4
         JMP     TAKE
 TAKE8:  MVI     E, 8
-TAKE:   LHLD    CHANP
+TAKE:   CALL    SETVOI
+        CALL    EMIT
+NOTEX:  POP     H
+        JMP     NEXT
+;
+; VOICE DE GETS NOTE B, CHANNEL C, LEVEL+INSTRUMENT PARAM. RETURNS ITS EVENT
+;
+SETVOI: LHLD    CHANP
         MOV     A, M
         ANI     40H
         ORA     E
         MOV     M, A
-        XCHG                    ;HL: THE VOICE
+        XCHG
         MOV     M, B
         INR     L
         MOV     M, C
         INR     L
-        MVI     M, 0
+        LDA     PT+1
+        ANI     7FH
+        MOV     M, A
         INR     L
         LDA     PT
         MOV     M, A
@@ -1573,14 +1858,259 @@ TAKE:   LHLD    CHANP
         RRC
         RRC
         ANI     3
+        MOV     L, A
         ORI     80H
         MOV     C, B
         MOV     B, A
         LDA     PARAM
+        MOV     M, A
         MOV     D, A
+        RET
+;
+; HOW SOON DOES CHANNEL A GIVE WAY?
+;
+RANKOF: ADI     RANK&0FFH
+        MOV     L, A
+        MVI     H, RANK>>8
+        MOV     A, M
+        RET
+;
+; THE NOTE OF VOICE DE LOSES IT. WHAT ONLY THE PEDAL HOLDS DOES NOT COME BACK
+;
+PARK:   PUSH    B
+        PUSH    D
+        XCHG
+        MOV     B, M
+        INR     L
+        MOV     C, M
+        INR     L
+        MOV     A, M
+        ORA     A
+        JM      PARK1
+        MOV     A, L
+        RRC
+        RRC
+        ANI     3
+        MOV     L, A
+        MOV     D, M
+        CALL    WAIT
+PARK1:  POP     D
+        POP     B
+        RET
+;
+; NOTE B OF CHANNEL C WAITS FOR A VOICE, LEVEL+INSTRUMENT D. UNLESS IT WOULD HAVE
+; FADED BY THEN
+;
+WAIT:   LDA     SLOW            ;THERE ARE SO MANY NOTES THAT THERE IS NO TIME FOR THIS
+        ORA     A
+        RNZ
+        MOV     A, D
+        ANI     0FH
+        ADD     A
+        ADD     A
+        ADI     INSTR&0FFH
+        MOV     L, A
+        MVI     H, INSTR>>8
+        MOV     A, M
+        CPI     8
+        RC
+        LDA     NWAIT
+        ORA     A
+        CNZ     UNWAIT          ;NEVER TWICE
+        LXI     H, NWAIT
+        MOV     A, M
+        CPI     8
+        RNC
+        INR     M
+        ADI     WAITL&0FFH
+        MOV     L, A
+        MVI     H, WAITL>>8
+        MOV     M, B
+        ADI     8
+        MOV     L, A
+        MOV     M, C
+        ADI     8
+        MOV     L, A
+        MOV     M, D
+        RET
+;
+; NOTE B OF CHANNEL C WAITS NO LONGER. A = NWAIT, NOT 0. KEEPS D
+;
+UNWAIT: MOV     E, A
+        LXI     H, WAITL
+        MOV     A, B
+UNWAI1: CMP     M
+        JZ      UNWAI3
+UNWAI2: INR     L
+        DCR     E
+        JNZ     UNWAI1
+        RET
+UNWAI3: MOV     A, L
+        ADI     8
+        MOV     L, A
+        MOV     A, M
+        CMP     C
+        MOV     A, L
+        JZ      UNWAI4
+        SUI     8
+        MOV     L, A
+        MOV     A, B
+        JMP     UNWAI2
+UNWAI4: SUI     8
+        MOV     L, A
+;
+; ENTRY HL LEAVES THE LIST: THE LAST ONE MOVES TO ITS PLACE
+;
+UNWAI5: PUSH    D
+        LDA     NWAIT
+        DCR     A
+        STA     NWAIT
+        ADI     WAITL&0FFH
+        MOV     E, A
+        MOV     D, H
+        LDAX    D
+        MOV     M, A
+        MOV     A, L
+        ADI     8
+        MOV     L, A
+        MOV     A, E
+        ADI     8
+        MOV     E, A
+        LDAX    D
+        MOV     M, A
+        MOV     A, L
+        ADI     8
+        MOV     L, A
+        MOV     A, E
+        ADI     8
+        MOV     E, A
+        LDAX    D
+        MOV     M, A
+        POP     D
+        RET
+;
+; A VOICE IS FREE. IF THAT LASTS FOR SOME FRAMES, ONE OF THE NOTES THAT WAIT GETS IT
+;
+FREED:  LDA     NWAIT
+        ORA     A
+        RZ
+        LDA     PT
+        ADI     HOLDOF
+        STA     RTIME
+        RET
+;
+RESUME: LDA     NWAIT
+        ORA     A
+        CNZ     RESUM0
+        LHLD    PT
+        RET
+RESUM0: CALL    POLL
+        LDA     NWAIT
+        MOV     C, A
+        MVI     E, 4
+        LDA     VARS+4
+        ORA     A
+        JM      RESUM1
+        MVI     E, 12
+        LDA     VARS+12
+        ORA     A
+        JM      RESUM1
+        MVI     E, 8
+        LDA     VARS+8
+        ORA     A
+        RP
+RESUM1: MOV     A, E
+        STA     LOWV
+        MVI     B, 255          ;THE ONE THAT MATTERS MOST, OR THE HIGHEST
+        LXI     H, WAITL
+RESUM2: PUSH    H
+        MOV     A, L
+        ADI     8
+        MOV     L, A
+        MOV     A, M
+        CALL    RANKOF
+        POP     H
+        CMP     B
+        JC      RESUM3
+        JNZ     RESUM4
+        LDA     LOWN
+        CMP     M
+        JNC     RESUM4
+        MOV     A, B
+RESUM3: MOV     B, A
+        MOV     A, M
+        STA     LOWN
+        MOV     A, L
+        STA     COUNT
+RESUM4: INR     L
+        DCR     C
+        JNZ     RESUM2
+        LDA     COUNT
+        MOV     L, A
+        MOV     B, M
+        ADI     8
+        MOV     L, A
+        MOV     C, M
+        ADI     8
+        MOV     L, A
+        MOV     D, M
+        SUI     16
+        MOV     L, A
+        CALL    UNWAI5
+        PUSH    B
+        PUSH    D
+        MOV     C, B            ;IT IS GRAY NO LONGER
+        MVI     B, 4
         CALL    EMIT
-NOTEX:  POP     H
-        JMP     NEXT
+        POP     D
+        POP     B
+        LDA     LOWV
+        MOV     L, A
+        MVI     H, VARS>>8
+        MOV     M, B
+        INR     L
+        MOV     M, C
+        INR     L
+        LDA     PT+1
+        ANI     7FH
+        MOV     M, A
+        INR     L
+        LDA     PT
+        MOV     M, A
+        INR     A
+        STA     RTIME           ;AND THE NEXT ONE, IF THERE IS ANOTHER FREE VOICE
+        MOV     A, L
+        RRC
+        RRC
+        ANI     3
+        MOV     L, A
+        MOV     M, D
+        ORI     80H
+        MOV     C, B
+        MOV     B, A
+        MOV     A, D            ;AS LOUD AS IF IT HAD GONE ON ALL THE TIME
+        ANI     0FH
+        MOV     E, A
+        ADD     A
+        ADD     A
+        ADI     INSTR&0FFH
+        MOV     L, A
+        MVI     H, INSTR>>8
+        MOV     A, D
+        ANI     0F0H
+        ORA     M
+        MOV     L, A
+        MVI     H, SCALE>>8
+        MOV     A, M
+        ADD     A
+        ADD     A
+        ADD     A
+        ADD     A
+        ORA     E
+        MOV     D, A
+        JMP     EMIT
+;
+; THERE IS ONE VOICE FOR THE DRUMS. A HIGHER NUMBER MATTERS MORE
 ;
 DRUMON: MOV     A, B
         ADI     128
@@ -1590,6 +2120,51 @@ DRUMON: MOV     A, B
         ORA     A
         JZ      NOTEX
         MOV     C, A
+        LHLD    DRUNT           ;DOES THE LAST ONE NEED SOME MORE TIME?
+        XCHG
+        LHLD    PT
+        MOV     A, L
+        SUB     E
+        MOV     A, H
+        SBB     D
+        JNC     DRUMO1
+        LDA     DRLAST
+        DCR     A
+        CMP     C
+        JNC     NOTEX           ;YES, AND IT MATTERS MORE
+DRUMO1: MOV     A, C
+        STA     DRLAST
+        ADD     A
+        ADD     A
+        ADD     A
+        ADI     (DRUMS+5)&0FFH
+        MOV     L, A
+        MVI     H, DRUMS>>8
+        MOV     E, M
+        MVI     D, 0
+        LHLD    PT
+        DAD     D
+        SHLD    DRUNT
+        LHLD    DRAT
+        XCHG
+        LHLD    PT
+        MOV     A, L
+        CMP     E
+        JNZ     DRUMO2
+        MOV     A, H
+        CMP     D
+        JNZ     DRUMO2
+        LHLD    DRPTR           ;AT THE SAME TIME AS THE LAST ONE: IN ITS PLACE
+        INR     L
+        INR     L
+        MOV     M, C
+        INR     L
+        LDA     PARAM
+        MOV     M, A
+        JMP     NOTEX
+DRUMO2: SHLD    DRAT
+        LHLD    WPTR
+        SHLD    DRPTR
         MVI     B, 80H
         LDA     PARAM
         MOV     D, A
@@ -1638,6 +2213,13 @@ OPEN1:  MVI     M, 0
         INX     H
         DCR     C
         JNZ     OPEN1
+        LDA     RANKS
+        LXI     H, RANK
+        MVI     C, 16
+OPEN0:  MOV     M, A
+        INX     H
+        DCR     C
+        JNZ     OPEN0
         LXI     H, ORDER
         SHLD    OPTR
         LXI     H, SONG+14
@@ -2011,7 +2593,26 @@ LEAVE:  XRA     A
         MVI     A, TEXT
         DW      REBOOT          ;STARTS AT 100H
 ;
-BACK:   MVI     A, 255          ;AN EMPTY SCREEN FOR THE CONSOLE
+BACK:   IN      VIDR            ;AN EMPTY SCREEN FOR THE CONSOLE. EVERY CHARACTER HAS ITS
+        ADD     A               ;OWN COLOR, IN FRONT OF IT. 0 WOULD BE BLACK ON BLACK
+        MOV     E, A
+        IN      VIDL
+        ADD     A
+        MOV     L, A
+        MVI     H, 0
+BACK1:  PUSH    D
+        PUSH    H
+        IN      CONF
+        LXI     B, 128<<8|1
+        CALL    BOTH
+        POP     H
+        POP     D
+        INR     L
+        INR     L
+        MOV     A, L
+        CMP     E
+        JC      BACK1
+        MVI     A, 255
         OUT     VSTART
         XRA     A
         OUT     CONY
