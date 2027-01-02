@@ -120,6 +120,56 @@ Row B2 of video memory can hide columns. It has a size for every column of the s
 
 VSPR uses the rows 00 to 0F and 20 to 77 of the zero page, which are not saved in a context switch. So only one program at a time can use it.
 
+## Sound
+
+Voices 1 to 3 play notes, and voice 0 is for noise. Each of them has an envelope.
+
+| Code | Name | What it does | Time |
+|---|---|---|---|
+| DD 40 to 43 | VOICE | Sets the wave and the envelope of voice 0 to 3 | 46 µs |
+| DD 49 to 4B | NOTE | Sets the note of voice 1 to 3, A = MIDI number | 29 µs |
+| DD 4C to 4F | GATE on | Voice 0 to 3: attack, then decay to the sustain level | 21 µs |
+| DD 44 to 47 | GATE off | Voice 0 to 3: release, back to zero | 21 µs |
+| DD 48 | LEVEL | Sets the level of voice 3, A = 0 to 15 | 26 µs |
+
+| Register | For VOICE |
+|---|---|
+| A | Wave. 0: sine, 1: sawtooth, 2: square, 14: noise |
+| B, C | Attack and decay, 0 to 15 |
+| D, E | Sustain and release, 0 to 15 |
+
+The level of a voice is 0 to 15, and the envelope moves it 15 times a second. Attack, decay and release are what it adds or takes away each time. So with 15 the whole way is one step, and with 1 it takes a second.
+
+- MIDI numbers go from 0 to 127: 60 is middle C, 69 is A at 440 Hz. Add 128 in the video modes with 60 Hz.
+- NOTE picks the version of the sawtooth or square that has no harmonics above half the sample rate (4.8 kHz), so nothing aliases. From note 92 on a square is a sine, a sawtooth from 99 on. The voice stays a sine then, until the next VOICE.
+- NOTE also sets the level of a sawtooth or square back to 0, and the envelope brings it up again. A sine or noise only changes its pitch.
+- Short notes work best with GATE off, NOTE, GATE on. The next step goes straight to the sustain level then, without attack and decay. Grazer plays all its notes like that.
+- The pitch of voice 0 is fixed, it is the frequency of the picture. The code that would be its NOTE is LEVEL, for voice 3: in the video modes with 60 Hz the envelope of voice 3 does not move.
+
+Port 0A sets the audio mode. Only the kernel can write to it, so a program with sound has to run there, like the games. VOICE, NOTE and GATE work in every context.
+
+| Audio mode | |
+|---|---|
+| 0 | Off |
+| 1, 2, 3 | Voice 0 and one, two or three of the others |
+| 4 to 7 | [Samples](#samples) |
+
+```
+VOICE1  EQU     41DDH
+NOTE1   EQU     49DDH
+ON1     EQU     4DDDH
+        ...
+        MVI     A,2             ;voices 0, 1 and 2
+        OUT     0AH
+        MVI     A,2             ;square
+        LXI     B,0F02H         ;attack 15, decay 2
+        LXI     D,0804H         ;sustain 8, release 4
+        DW      VOICE1
+        MVI     A,69            ;A, 440 Hz
+        DW      NOTE1
+        DW      ON1
+```
+
 ## Noise
 
 Voice 0 is for percussion and explosions. It has an envelope but no pitch, and its wave has to be 14. An explosion is VOICE with A = 14, attack 15, decay 3, sustain 1 and release 15, then GATE on, and GATE off half a second later. With sustain 0 nothing happens, because GATE on starts a voice only if its level is below the sustain level. The other voices can play wave 14 and 15 at any pitch.
@@ -128,16 +178,24 @@ Voice 0 starts the noise again in every frame, which would be heard as a buzz. S
 
 ## Samples
 
-Audio modes 4 to 7 play a recording from video memory. A page is columns 00 to EF of one row, 240 bytes.
+Audio modes 4 to 7 play a recording from video memory. A page is columns 00 to EF of one row, 240 bytes. Up to 128 rows can play in one go, which leaves the other half of the memory for the picture.
 
-| Mode | Sample | Rate | One row lasts |
-|---|---|---|---|
-| 4 | 8 bits, linear | 9600 per second | 25 ms |
-| 5 | 4 bits, logarithmic, two in a byte | 9600 per second | 50 ms |
-| 6 | 8 bits, linear | 4800 per second | 50 ms |
-| 7 | 4 bits, logarithmic, two in a byte | 4800 per second | 100 ms |
+| Mode | Sample | Rate | One row lasts | 128 rows |
+|---|---|---|---|---|
+| 4 | 8 bits, linear | 9600 per second | 25 ms | 3.2 s |
+| 5 | 4 bits, logarithmic, two in a byte | 9600 per second | 50 ms | 6.4 s |
+| 6 | 8 bits, linear | 4800 per second | 50 ms | 6.4 s |
+| 7 | 4 bits, logarithmic, two in a byte | 4800 per second | 100 ms | 12.8 s |
 
-To start, write the mode to port 0A, then the last row to port 0C, then the first row to port 0D. Port 0D counts up while it plays. When it is past the last row the player stops, and it goes on as soon as port 0C is set to a later row. (In the 640 × 480 modes with 60 Hz the rates are 11% higher.)
+With half the rate the sound ends at 2.4 kHz, somewhat as if it came from under water.
+
+The 4-bit samples are [companded](https://en.wikipedia.org/wiki/Companding): three bits for the logarithm, one for the sign. A sample becomes the next level away from zero, so 32 to 63 are all stored as 6 and play as 63. The lower half of a byte plays first.
+
+| Stored | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Plays | 0 | 1 | 3 | 7 | 15 | 31 | 63 | 127 | −128 | −64 | −32 | −16 | −8 | −4 | −2 | −1 |
+
+To start, write the mode to port 0A, then the last row to port 0C, then the first row to port 0D. Port 0D counts up while it plays. When it is past the last row the player stops, and it goes on as soon as port 0C is set to a later row. (In the 640 × 480 modes with 60 Hz the rates are 9% higher.)
 
 ## The user space: 3D library
 
@@ -193,11 +251,7 @@ The library belongs to the CP/M Novasaur. HWSTAT says platform 0 and firmware 1 
 | DD 18, 19 | SHMRD, SHMWR | | E = byte D of the shared memory, and back. The kernel names the context in A, all others get their own |
 | DD 1A | RAND | | BC = next random number |
 | DD 1C | SAA | | Sexagesimal adjust, like DAA for minutes and seconds |
-| DD 40 to 43 | VOICE | | Wave A and envelope BCDE for voice 0 to 3 |
-| DD 44 to 47 | GATE | | Voice 0 to 3 off |
-| DD 48 | LEVEL | | Level of voice 3 from the lower half of A, for audio modes without envelope |
-| DD 49 to 4B | NOTE | | MIDI note A for voice 1 to 3 |
-| DD 4C to 4F | GATE | | Voice 0 to 3 on |
+| DD 40 to 4F | VOICE, GATE, LEVEL, NOTE | | Sound, see above |
 | DD 50 | GLYPH | | A = row B of character C in the font |
 | DD 51 to ED 58 | | | See above |
 | DD 59 | VSPR | | Scaled sprite, see above |
