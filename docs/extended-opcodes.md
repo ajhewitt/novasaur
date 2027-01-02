@@ -120,6 +120,12 @@ Row B2 of video memory can hide columns. It has a size for every column of the s
 
 VSPR uses the rows 00 to 0F and 20 to 77 of the zero page, which are not saved in a context switch. So only one program at a time can use it.
 
+## Noise
+
+Voice 0 is for percussion and explosions. It has an envelope but no pitch, and its wave has to be 14. An explosion is VOICE with A = 14, attack 15, decay 3, sustain 1 and release 15, then GATE on, and GATE off half a second later. With sustain 0 nothing happens, because GATE on starts a voice only if its level is below the sustain level. The other voices can play wave 14 and 15 at any pitch.
+
+Voice 0 starts the noise again in every frame, which would be heard as a buzz. So wave 15 is wave 14 upside down, and the sign of the other voices picks one of them for each sample. Something has to play for that: a bass, the rumble of an explosion, or a noise that is too quiet to hear, like voice 1 with wave 14, sustain 4, release 15 and note 28. GATE off and then on takes it straight to that level. GATE on alone would go up to the full level first.
+
 ## Samples
 
 Audio modes 4 to 7 play a recording from video memory. A page is columns 00 to EF of one row, 240 bytes.

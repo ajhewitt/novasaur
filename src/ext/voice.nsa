@@ -1,4 +1,4 @@
-# Config voice: Acc=wave (0=sine,1=saw,2=sqr,14/15=noise), BCDE=ADSR (0-15)
+# Config voice: Acc=wave (0=sine,1=saw,2=sqr,14/15=noise, voice 0: 14), BCDE=ADSR (0-15)
 INCLUDE ../inc/unary.nsa
 INCLUDE ../inc/zpage.nsa
 INCLUDE ../inc/pages.nsa
