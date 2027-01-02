@@ -1,61 +1,87 @@
-# Novasaur
-Retrocomputer built from late‑70's TTL logic chips
-```
-                                                   ...
-          |--------------->S->|------->F=}->video   ^
-          |  H->|  +-+        |  +-+     ^         GPU
-          |->V->|->|R|        |  |R|  |->G->audio   v
-          |        |A|<>|->B->|->|O|->|            ...
-          |->X->|->|M|  |     |  |M|  |             ^
-          |->Y->|  +-+  | fn->|  +-+  |->C->[ECU]   :
-          |--------->A->|     |{=HL<--|            CPU
-          |     Rx->Ei->|     |<-PC<--|->Eo->Tx     :
-          |          I->|     |<-Pg<--|->O          v
-          |___________________________|            ...
-```
+![The front panel of the Novasaur, with its name milled into it](assets/readme/front.jpg)
 
-The Novasaur is a full‑featured personal computer built from fewer than three dozen Advanced Schottky TTL chips (circa 1979). It supports an 80‑column SVGA text display, PS/2 keyboard, programmable sound generator, RS232 serial, and an Intel 8080 byte‑code interpreter. The machine can run early 80's computer games and CP/M using a built‑in 252k RAM disk.
+# A personal computer without a microprocessor
 
-## Repository Overview
+The Novasaur is built from 34 TTL chips of the kind you could buy in 1979. It doesn't even have an ALU: a ROM knows every result in advance. It still runs CP/M and BASIC, shows 256 colors on a VGA monitor, plays music with four voices, and there is a 3D shooter for it.
 
-This repository contains the firmware, build tools and hardware designs for the Novasaur retro‑computer. At the root you'll find directories for build scripts, hardware CAD, documentation, fonts, libraries, sources and tests:
+![Three screens: CP/M with BASIC, the 3D shooter Pest Ctrl, and the maze game Grazer](assets/readme/screens.png)
+
+## Try it in your browser
+
+The [emulator](emulator/README.md) is a web page with the whole machine in it, and it runs the same ROM. It takes Ruby, Node 18 and three commands:
 
 ```
-LICENSE     assets/    build/     cad/      docs/
-README.md   burn_rom   emulator/  fonts/    lib/
-make_rom    src/       test/
+git clone https://github.com/ajhewitt/novasaur.git && cd novasaur
+./make_rom -n
+node emulator/build.js
 ```
 
-### Key Directories
+Open `build/output/emulator.html`. The games are in the list of programs, `DIR B:` shows what else is in the ROM, and `B:BASIC` starts BASIC.
 
-- **build/** – Ruby and AWK utilities that convert source files into Intel HEX for ROM programming. Scripts such as `asm_hex.rb` form a small assembler for the project’s custom instruction set. `make_rom` assembles all firmware and prepares a ROM image. `asm8080.js` assembles the 8080 programs in `src` and gives the same bytes as ASM80.
-- **emulator/** – The whole machine in a web page, running the ROM from `make_rom`. The same code tests the firmware without a board, and GitHub does that for every pull request. See [its README](emulator/README.md).
-- **src/** – The firmware itself. Subdirectories hold BASIC programs, demos, extended opcodes, hardware drivers and the operating system. The games in `src/games` have a README each: [Pest Ctrl](src/games/pestctrl/README.md) and [Grazer](src/games/grazer/README.md).
-- **docs/** – Architecture and timing diagrams (open with Draw.io) and the reference of the [extended opcodes](docs/extended-opcodes.md): multiplication, block copies, sprites, samples, and the space for your own, where a 3D library sits.
-- **assets/** – Pictures, pages and print files for website, presentations, guides and games, with their sources. See [its README](assets/README.md).
-- **fonts/** – Text versions of the PC fonts used by the video subsystem.
-- **cad/** – Hardware design files including CUPL logic equations and KiCad schematics.
-- **test/** – Ruby scripts for experimenting with the CPU and video/audio timing.
+## Games
 
-### Build & ROM Creation
+![The boxes of Pest Ctrl and Grazer](assets/readme/games.jpg)
 
-Running `make_rom` invokes the assembler scripts on the firmware directories, combines prebuilt binaries from `lib/`, generates ALU and font data, and finally calls `burn_rom`, which erases the chip in the programmer, checks that it is blank, writes and verifies (with `minipro`). `make_rom -n` stops after the image.
+- **[Pest Ctrl](src/games/pestctrl/README.md)**, a 3D shooter: five floors of giant beetles
+- **[Grazer](src/games/grazer/README.md)**, a maze game: a small dinosaur, a lot of seeds, and four beetles
 
-### Learning Path
+Both are 8080 programs for CP/M. The machine has [extra instructions](docs/extended-opcodes.md) for what has to be fast, and your own programs can use them, too.
 
-1. Review the assembler scripts in `build/` to understand instruction encoding and macro expansion.
-2. Explore the OS sources in `src/os/` to see how the system boots and handles messages.
-3. Examine the hardware schematics in `cad/` alongside the CUPL logic to learn how the CPU and GPU are implemented.
-4. Read the documentation diagrams in `docs/` for big‑picture architecture and memory layout.
-5. Try the simulation scripts in `test/` to become familiar with instruction execution and video/audio timing.
+## How it works
 
----
+![The data path: GPU and CPU take turns on the same RAM and ROM](assets/readme/datapath.svg)
 
-## License Info
+| GPU | | CPU | |
+|---|---|---|---|
+| `H` | Horizontal memory index, a counter | `X`, `Y` | Memory index, low and high |
+| `V` | Vertical memory index | `A` | Accumulator |
+| `S` | Scan line, V-sync | `HL` | ALU operand, high/low nibble |
+| `F` | Colors, font select | `PC`, `Pg` | Program counter and page |
+| `G` | Glyph, audio sample during H-sync | `C` | Control word, includes ALU function `Fn` |
+| `B` | Pipeline cache, for GPU and CPU | `Ei`, `Eo`, `I`, `O` | Serial port, keyboard, expansion |
 
-[![License](https://img.shields.io/badge/license-GPLv3-brightgreen.svg)](https://www.gnu.org/licenses/gpl-3.0.en.html)
-- Copyright 2024 © Solid State Machines LLC.
+**The ROM does the math.** Two numbers and a function make an address, and the result is what is stored there.
 
-The pictures in `assets` are [not under this license](assets/README.md#license).
+**GPU and CPU take turns.** Each of them gets the memory 8 million times a second. The picture never waits, and the CPU never notices.
 
-The font files (TTF and FON remakes and enhancements) come from [_The Ultimate Oldschool PC Font Pack_](http://int10h.org/oldschool-pc-fonts/), copyright 2016 VileR, and licensed under a [Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0/).
+**The 8080 is a program.** The native code in the ROM reads 8080 instructions and carries them out. So CP/M from 1979 runs here, and there is room for instructions that Intel never had.
+
+**There are seven of them.** One is the kernel, two run CP/M, on the screen and on the serial port, and four are the disk drive. They only talk to each other in messages.
+
+**The rest is software, too.** There is no sound chip, no UART and no keyboard controller. The firmware does their work while the picture is drawn.
+
+## Hardware
+
+![The open case: rows of TTL chips, VGA and a keyboard plugged in, the red light is on](assets/readme/novasaur.jpg)
+
+- **Logic:** 34 TTL chips (74F), 22 for the CPU and 12 for the GPU, and one GAL
+- **Memory:** 512k RAM and 256k ROM
+- **Clock:** 33 MHz for the dots, 8.25 MHz for GPU and CPU
+- **Text:** 80 × 36 and up to 104 × 60 characters
+- **Graphics:** up to 208 × 160 in 256 colors, or 416 × 240 in 8 colors
+- **Sound:** four voices with wavetables and envelopes, and samples
+- **Disk:** 250k in RAM, kept by a battery
+- **Ports:** VGA, PS/2 keyboard, RS-232, audio, expansion
+
+The schematics are in `cad/kicad`, and the logic of the GAL is in `cad/cupl`. The ROM of each version is under [Releases](https://github.com/ajhewitt/novasaur/releases), and `make_rom` builds the next one and burns it with [minipro](https://gitlab.com/DavidGriffith/minipro).
+
+## What is where
+
+- `src`: the firmware, CP/M and its tools, and the games
+- `build`: the assemblers, one for native code and one for the 8080
+- `emulator`: the machine as a web page, which also [tests](emulator/README.md#tests) every change
+- `docs`: diagrams for [draw.io](https://www.drawio.com), and the [extra instructions](docs/extended-opcodes.md)
+- `cad`: schematics, the GAL, and the panels of the case
+- `lib`, `fonts`: programs that go into the ROM, and the character sets
+- `test`: Ruby scripts for experiments with the processor and the timing
+- [`assets`](assets/README.md): pictures, game boxes and print files
+
+## Read and watch
+
+- [The build log on Hackaday.io](https://hackaday.io/project/164212-novasaur-cpm-ttl-retrocomputer/logs), since 2019
+- [Novasaur TTL Retrocomputer](https://www.youtube.com/watch?v=J4ykbJM90S0), the talk at VCF East 2023
+- [Booting from the Metal Up](https://www.youtube.com/watch?v=en0spJzeoUU), the talk at VCF East 2025
+
+## License
+
+[GPLv3](LICENSE), copyright 2024 Solid State Machines LLC. The pictures in `assets` are [not under this license](assets/README.md#license). The character sets come from [The Ultimate Oldschool PC Font Pack](http://int10h.org/oldschool-pc-fonts/) by VileR, under [CC BY-SA 4.0](http://creativecommons.org/licenses/by-sa/4.0/).

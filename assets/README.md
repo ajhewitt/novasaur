@@ -9,6 +9,7 @@ Pictures, pages and print files that show or explain the Novasaur, together with
 | `assembly-guide/` | Photos and drawings for building the board |
 | `user-guide/` | Pictures for using the machine |
 | `games/` | A folder for each game: box, artwork, screenshots |
+| `readme/` | Pictures of the README at the top |
 | `common/` | What all of them share: logos, and the scripts for boxes and 3D scenes |
 
 Git keeps no empty folders, so each one appears with its first file. So far there are two boxes: [Grazer](games/grazer/README.md) in the style of 1983, and [Pest Ctrl](games/pest-ctrl/README.md) in the style of 1993. They are also the example for the others.

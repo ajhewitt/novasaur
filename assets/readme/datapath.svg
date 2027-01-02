@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 371" text-anchor="middle" font-size="16" font-weight="600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+  <title>The data path of the Novasaur</title>
+  <rect width="900" height="371" fill="#f6e4c3"/>
+  <!-- buses -->
+  <g fill="none" stroke="#e3cd9f" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 34V348H644V178" stroke="#cfae78"/>
+    <path d="M644 104V170"/>
+    <path d="M160 69V209"/>
+    <path d="M338 139V314"/>
+    <path d="M466 34V314"/>
+  </g>
+  <g fill="#532e1b" font-size="13">
+    <text x="338" y="352.5">ROM data (transmission line)</text>
+    <text transform="translate(164.5 139) rotate(-90)">RAM address</text>
+    <text transform="translate(342.5 226.5) rotate(-90)">RAM data</text>
+    <text transform="translate(470.5 174) rotate(-90)">ROM address</text>
+  </g>
+  <!-- the driver of the long line -->
+  <path fill="#532e1b" d="M631 163h26l-13 22z"/>
+  <!-- arrows -->
+  <path fill="none" stroke="#532e1b" stroke-width="2" d="M169 139H196M302 139H321M347 139H372M424 139H449M475 139H502M600 139H627M41 34H372M424 34H449M118 69H143M41 104H66M118 104H143M475 34H680M732 28H754M732 40H754M766 34H780M653 104H680M732 104H780M760 104V54M41 174H66M118 174H143M41 209H66M118 209H143M41 244H219M271 244H321M271 279H321M271 314H321M201 279H219M201 314H219M414 209H449M533 238H521M533 250H521M509 244H483M635 244H585M635 279H585M533 279H483M635 314H585M533 314H483M653 209H680M732 209H756M653 279H680M732 279H780M653 314H680M732 314H780"/>
+  <path fill="#532e1b" d="M204 139l-9-5v10zM329 139l-9-5v10zM294 139l9-5v10zM380 139l-9-5v10zM457 139l-9-5v10zM510 139l-9-5v10zM635 139l-9-5v10zM380 34l-9-5v10zM457 34l-9-5v10zM151 69l-9-5v10zM74 104l-9-5v10zM151 104l-9-5v10zM688 34l-9-5v10zM788 34l-9-5v10zM688 104l-9-5v10zM788 104l-9-5v10zM760 46l-5 9h10zM74 174l-9-5v10zM151 174l-9-5v10zM74 209l-9-5v10zM151 209l-9-5v10zM227 244l-9-5v10zM329 244l-9-5v10zM329 279l-9-5v10zM329 314l-9-5v10zM227 279l-9-5v10zM227 314l-9-5v10zM457 209l-9-5v10zM475 244l9-5v10zM577 244l9-5v10zM577 279l9-5v10zM475 279l9-5v10zM577 314l9-5v10zM475 314l9-5v10zM688 209l-9-5v10zM764 209l-9-5v10zM688 279l-9-5v10zM788 279l-9-5v10zM688 314l-9-5v10zM788 314l-9-5v10z"/>
+  <!-- memories and registers -->
+  <g>
+    <rect x="380" y="126" width="44" height="26" rx="6" fill="#dba326"/>
+    <rect x="380" y="21" width="44" height="26" rx="6" fill="#bb5e25"/>
+    <rect x="74" y="56" width="44" height="26" rx="6" fill="#bb5e25"/>
+    <rect x="74" y="91" width="44" height="26" rx="6" fill="#bb5e25"/>
+    <rect x="688" y="21" width="44" height="26" rx="6" fill="#bb5e25"/>
+    <path d="M754 19l12 7v16l-12 7z" fill="#bb5e25"/>
+    <rect x="688" y="91" width="44" height="26" rx="6" fill="#bb5e25"/>
+    <rect x="74" y="161" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <rect x="74" y="196" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <rect x="227" y="231" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <rect x="227" y="266" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <rect x="227" y="301" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <path d="M521 229l-12 7v16l12 7z" fill="#6b6a29"/>
+    <rect x="533" y="231" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <rect x="533" y="266" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <rect x="533" y="301" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <rect x="688" y="196" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <rect x="688" y="266" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <rect x="688" y="301" width="44" height="26" rx="6" fill="#6b6a29"/>
+    <rect x="764" y="196" width="50" height="26" fill="#6b6a29"/>
+    <rect x="204" y="55" width="90" height="168" rx="10" fill="#532e1b"/>
+    <rect x="510" y="55" width="90" height="168" rx="10" fill="#532e1b"/>
+  </g>
+  <g fill="#532e1b">
+    <text x="402" y="144.5" fill="#532e1b">B</text>
+    <text x="402" y="39.5" fill="#f6e4c3">S</text>
+    <text x="96" y="74.5" fill="#f6e4c3">H</text>
+    <text x="96" y="109.5" fill="#f6e4c3">V</text>
+    <text x="710" y="39.5" fill="#f6e4c3">F</text>
+    <text x="710" y="109.5" fill="#f6e4c3">G</text>
+    <text x="795" y="39.5" text-anchor="start" font-weight="400">video</text>
+    <text x="795" y="109.5" text-anchor="start" font-weight="400">audio</text>
+    <text x="96" y="179.5" fill="#f6e4c3">X</text>
+    <text x="96" y="214.5" fill="#f6e4c3">Y</text>
+    <text x="249" y="249.5" fill="#f6e4c3">A</text>
+    <text x="249" y="284.5" fill="#f6e4c3">Ei</text>
+    <text x="249" y="319.5" fill="#f6e4c3">I</text>
+    <text x="195" y="284.5" text-anchor="end" font-weight="400">serial, keyboard</text>
+    <text x="195" y="319.5" text-anchor="end" font-weight="400">expansion</text>
+    <text x="398" y="214.5">Fn</text>
+    <text x="555" y="249.5" fill="#f6e4c3">HL</text>
+    <text x="555" y="284.5" fill="#f6e4c3">PC</text>
+    <text x="555" y="319.5" fill="#f6e4c3">Pg</text>
+    <text x="710" y="214.5" fill="#f6e4c3">C</text>
+    <text x="710" y="284.5" fill="#f6e4c3">Eo</text>
+    <text x="710" y="319.5" fill="#f6e4c3">O</text>
+    <text x="789" y="214.5" fill="#f6e4c3">GAL</text>
+    <text x="795" y="284.5" text-anchor="start" font-weight="400">serial</text>
+    <text x="795" y="319.5" text-anchor="start" font-weight="400">expansion</text>
+    <text x="858" y="76.5" font-size="23" fill="#bb5e25">GPU</text>
+    <text x="858" y="251.5" font-size="23" fill="#6b6a29">CPU</text>
+    <text x="249" y="138" font-size="25" fill="#f6e4c3">RAM</text>
+    <text x="249" y="162" font-weight="400" fill="#f6e4c3">512k</text>
+    <text x="555" y="138" font-size="25" fill="#f6e4c3">ROM</text>
+    <text x="555" y="162" font-weight="400" fill="#f6e4c3">256k</text>
+  </g>
+</svg>
